@@ -212,6 +212,29 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
       padding: 6px 10px; white-space: nowrap; text-align: left; vertical-align: middle; min-width: 155px;
     }
+
+    .tt-grid { display: grid; grid-template-columns: repeat(7, minmax(105px, 1fr)); gap: 6px; }
+    .tt-dow { text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
+    .tt-day {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+      min-height: 98px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .tt-day:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(15,76,58,0.08); }
+    .tt-day.other-month { background: #faf9f6; opacity: 0.55; }
+    .tt-day.is-today { border: 2px solid var(--primary); background: #f2f9f6; }
+    .tt-day.is-holiday { background: var(--amber-bg); border-color: rgba(154,91,19,0.45); }
+    .tt-day-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; }
+    .tt-today-dot { background: var(--primary); color: #fff; padding: 1px 6px; border-radius: 999px; font-size: 0.65rem; }
+    .tt-hol-pill { background: rgba(154,91,19,0.16); color: var(--amber); font-size: 0.66rem; font-weight: 700; padding: 2px 5px; border-radius: 5px; }
+    .tt-shift-pill {
+      font-size: 0.68rem; font-weight: 700; padding: 3px 6px; border-radius: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .calc-box { background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .legal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .legal-card { background: #faf9f6; border-left: 3px solid var(--primary); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: 0.83rem; line-height: 1.65; }
   </style>
 </head>
 <body>
@@ -252,16 +275,17 @@
 
     <section class="card no-print">
       <div class="card-header">
-        <h2 class="card-title" id="calTitle">📅 真實 6 週排班日曆與「468 滾動 4 週計分區」（點擊任一週即選為匯入週）</h2>
-        <div class="btn-row">
-          <button class="sm" id="calPrevBtn" onclick="shiftCalendarWeeks(-1)">◀ 上一週</button>
-          <button class="sm" id="calTodayBtn" onclick="jumpCalendarToDec2026()">回到本週</button>
-          <button class="sm primary" id="calNextBtn" onclick="shiftCalendarWeeks(1)">下一週 ▶</button>
+        <h2 class="card-title" id="calTitle">📅 TimeTree 風格實時排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）</h2>
+        <div class="btn-row" style="align-items:center">
+          <button class="sm" id="calPrevBtn" onclick="changeCalendarMonth(-1)">◀ 上個月</button>
+          <strong id="calMonthLabel" style="min-width:118px;text-align:center;font-size:0.95rem"></strong>
+          <button class="sm" id="calTodayBtn" onclick="jumpCalendarToRealToday()">回到今天</button>
+          <button class="sm primary" id="calNextBtn" onclick="changeCalendarMonth(1)">下個月 ▶</button>
         </div>
       </div>
       <div class="cal-grid-wrap" id="visualCalendarWrap"></div>
-      <div class="small-note" id="calLegend" style="margin-top:8px">
-        圖例：淺翡翠綠底色 ＝ <strong>納入本次 468 滾動 4 週計算區間</strong>｜深綠框 ＝ <strong>本週（最新週）</strong>｜琥珀金 ＝ <strong>2026 年香港法定假日</strong>（點擊日曆任一列即可指定為 WhatsApp 報更匯入週）。
+      <div class="small-note" id="calLegend" style="margin-top:10px">
+        操作提示：日曆自動跟隨系統真實日期並內建 2026–2027 香港法定假日。<strong>點擊任何一天</strong>即可新增／移除當日員工色塊更期（自動寫入對應週次並即時更新 468 計算）。
       </div>
     </section>
 
@@ -334,6 +358,32 @@
       <div class="small-note" style="margin-top:10px;line-height:1.6">
         法律及會計分離說明：「近 4 週實發薪金」為淨工時 × 時薪 ＋ 額外津貼補水；「713 法定福利年度參考估算」僅供僱主財務預算參考，法定假日薪酬及年假薪酬須按《僱傭條例》過去 12 個月平均日薪（剔除無薪日）核實計算。
       </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title" id="moneyLegalTitle">💰 713 法定假日／病假／年假薪酬計算機 ＋ ⚖️ 香港勞工法合規指引</h2>
+      </div>
+      <div class="calc-grid no-print" style="margin-bottom:14px">
+        <div class="calc-box">
+          <label class="small-note" id="mlEmpLbl">選擇員工（自動帶入近 4 週數據）：</label>
+          <select id="mlEmpSelect" onchange="syncMoneyCalcFromEmp()" style="width:100%;margin-top:6px"></select>
+        </div>
+        <div class="calc-box">
+          <label class="small-note" id="mlWageLbl">過去期內總工資 (HK$)：</label>
+          <input type="number" id="mlTotalWage" value="7800" style="width:100%;margin-top:6px" oninput="renderMoneyLegalCalc()" />
+        </div>
+        <div class="calc-box">
+          <label class="small-note" id="mlDaysLbl">期內總日數（已剔除無薪日）：</label>
+          <input type="number" id="mlTotalDays" value="28" style="width:100%;margin-top:6px" oninput="renderMoneyLegalCalc()" />
+        </div>
+        <div class="calc-box">
+          <label class="small-note" id="mlYearsLbl">服務年資（用於遣散／長服金試算）：</label>
+          <input type="number" step="0.5" id="mlYears" value="2" style="width:100%;margin-top:6px" oninput="renderMoneyLegalCalc()" />
+        </div>
+      </div>
+      <div class="calc-grid" id="mlResultsGrid"></div>
+      <div class="legal-grid" id="legalAdviceGrid"></div>
     </section>
 
     <section class="card">
@@ -470,6 +520,30 @@
     </div>
   </div>
 
+  
+  <!-- TimeTree 點擊日期快速排班 Modal -->
+  <div class="modal-backdrop" id="dayShiftModal">
+    <div class="modal">
+      <h3 id="dsModalTitle" style="margin:0 0 8px">📅 新增當日排班</h3>
+      <div id="dsExistingList" style="margin-bottom:12px"></div>
+      <div style="display:grid;gap:10px;background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px">
+        <div>
+          <label class="small-note">選擇員工：</label>
+          <select id="dsEmpSelect" style="width:100%;margin-top:4px"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div><label class="small-note">開始時間</label><input type="text" id="dsStart" value="15:30" style="width:100%;margin-top:4px" /></div>
+          <div><label class="small-note">結束時間</label><input type="text" id="dsEnd" value="20:30" style="width:100%;margin-top:4px" /></div>
+          <div><label class="small-note">扣飯鐘(h)</label><input type="number" step="0.5" id="dsBreak" value="0.5" style="width:100%;margin-top:4px" /></div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button onclick="closeDayShiftModal()">關閉</button>
+        <button class="primary" onclick="saveDayShift()">＋ 加入月曆並同步 468</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -493,7 +567,7 @@
             id: 1,
             name: "旺角星光補習中心",
             plan: "pro",
-            currentWeekStart: "2026-11-30",
+            currentWeekStart: getRealTodayMondayISO(),
             employees: [
               { id: 101, name: "Miss Chan", isNewHire: true, rate: 120, breakPerWeek: 0, allowance: 200, weeks: [18, 18, 18, 14, 19, 17] },
               { id: 102, name: "阿軒導師", isNewHire: false, rate: 100, breakPerWeek: 3, allowance: 0, weeks: [19, 19, 19, 19, 19, 19] },
@@ -506,7 +580,7 @@
             id: 2,
             name: "銅鑼灣街角咖啡（免費試用）",
             plan: "free",
-            currentWeekStart: "2026-11-30",
+            currentWeekStart: getRealTodayMondayISO(),
             employees: [
               { id: 201, name: "阿傑", isNewHire: false, rate: 75, breakPerWeek: 1, allowance: 100, weeks: [18, 18, 17, 16, 18, 17] },
               { id: 202, name: "Mandy", isNewHire: true, rate: 72, breakPerWeek: 0, allowance: 0, weeks: [18, 18, 18, 14, 16, 15] },
@@ -788,7 +862,7 @@
     function createBranch() {
       const name = prompt("請輸入新分店名稱：", "尖沙咀分店");
       if (!name) return;
-      const nb = { id: Date.now(), name: name.trim(), plan: "free", currentWeekStart: "2026-11-30", employees: [], auditLogs: [] };
+      const nb = { id: Date.now(), name: name.trim(), plan: "free", currentWeekStart: getRealTodayMondayISO(), employees: [], auditLogs: [] };
       state.branches.push(nb);
       state.activeBranchId = nb.id;
       saveDB(); render(); showToast("已建立新分店（免費試用版，上限 3 人）");
@@ -1282,7 +1356,7 @@
       const en = currentLang === "en";
       const shopName = prompt(en ? "Enter your shop / centre name:" : "請輸入你的分店／公司名稱：", en ? "My HK Shop" : "我的分店");
       if (!shopName) return;
-      const nb = { id: Date.now(), name: shopName.trim(), plan: "free", currentWeekStart: "2026-11-30", employees: [], auditLogs: [] };
+      const nb = { id: Date.now(), name: shopName.trim(), plan: "free", currentWeekStart: getRealTodayMondayISO(), employees: [], auditLogs: [] };
       state.branches = [nb];
       state.activeBranchId = nb.id;
       saveDB();
@@ -1407,6 +1481,255 @@
         : `已點選匯入週次：${cal[idx].label}`);
     }
 
+
+    // 擴充 2027 年香港法定假日，確保跨年自動切換準確無誤
+    Object.assign(HK_HOLIDAYS_2026, {
+      "2027-01-01": "一月一日", "2027-02-06": "農曆年初一", "2027-02-08": "農曆年初三",
+      "2027-02-09": "農曆年初四", "2027-03-26": "耶穌受難節", "2027-03-29": "復活節星期一",
+      "2027-04-05": "清明節", "2027-05-01": "勞動節", "2027-05-13": "佛誕",
+      "2027-06-09": "端午節", "2027-07-01": "特區成立紀念日", "2027-09-16": "中秋節翌日",
+      "2027-10-01": "國慶日", "2027-10-08": "重陽節", "2027-12-25": "聖誕節"
+    });
+
+    const EMP_COLORS = [
+      { bg: "#e7f6ef", fg: "#0f4c3a" },
+      { bg: "#e8f0fe", fg: "#1e40af" },
+      { bg: "#fef3c7", fg: "#92400e" },
+      { bg: "#fce7f3", fg: "#9d174d" },
+      { bg: "#ede9fe", fg: "#5b21b6" },
+      { bg: "#ffedd5", fg: "#9a3412" }
+    ];
+
+    function getRealTodayMondayISO() {
+      const now = new Date();
+      const day = now.getDay(); // 0=Sun, 1=Mon
+      const diff = (day === 0 ? -6 : 1 - day);
+      const mon = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + diff));
+      return mon.toISOString().slice(0, 10);
+    }
+
+    function getRealTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+    }
+
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth(); // 0-indexed
+    let activeDayISO = null;
+
+    function changeCalendarMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderTimeTreeCalendar(getActiveBranch());
+    }
+
+    function jumpCalendarToRealToday() {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      const b = getActiveBranch();
+      b.currentWeekStart = getRealTodayMondayISO();
+      saveDB();
+      render();
+      showToast(currentLang === "en" ? "Synced to today's real calendar!" : "已同步至今天真實日期！");
+    }
+
+    function ensureDayShifts(branch) {
+      if (!branch.dayShifts) {
+        branch.dayShifts = {};
+        // 自動為本週放幾個示範色塊，讓用戶一開就見到 TimeTree 視覺效果
+        const mon = getRealTodayMondayISO();
+        if (branch.employees[0]) {
+          branch.dayShifts[mon] = [{ empId: branch.employees[0].id, name: branch.employees[0].name, start: "15:30", end: "20:30", brk: 0.5, net: 4.5 }];
+          branch.dayShifts[addDaysISO(mon, 2)] = [{ empId: branch.employees[0].id, name: branch.employees[0].name, start: "15:30", end: "20:30", brk: 0.5, net: 4.5 }];
+        }
+        if (branch.employees[1]) {
+          branch.dayShifts[addDaysISO(mon, 1)] = [{ empId: branch.employees[1].id, name: branch.employees[1].name, start: "18:00", end: "22:00", brk: 0, net: 4.0 }];
+          branch.dayShifts[addDaysISO(mon, 5)] = [{ empId: branch.employees[1].id, name: branch.employees[1].name, start: "11:00", end: "20:00", brk: 1, net: 8.0 }];
+        }
+      }
+      return branch.dayShifts;
+    }
+
+    function openDayShiftModal(iso) {
+      activeDayISO = iso;
+      const b = getActiveBranch();
+      const shifts = ensureDayShifts(b)[iso] || [];
+      const en = currentLang === "en";
+      const hol = HK_HOLIDAYS_2026[iso];
+      document.getElementById("dsModalTitle").textContent = (en ? "📅 Shifts on " : "📅 安排當日更期：") + iso + (hol ? ` (🎉 ${hol})` : "");
+      document.getElementById("dsExistingList").innerHTML = shifts.length === 0
+        ? `<span class="small-note">${en ? "No shifts scheduled on this day yet." : "當日暫未安排兼職更期。"}</span>`
+        : shifts.map((s, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#faf9f6;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem"><span><strong>${escapeHtml(s.name)}</strong> ${escapeHtml(s.start)}–${escapeHtml(s.end)} (淨 ${s.net}h)</span><button class="danger sm" onclick="removeDayShift(${idx})">移除</button></div>`).join("");
+      document.getElementById("dsEmpSelect").innerHTML = b.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join("");
+      document.getElementById("dayShiftModal").classList.add("open");
+    }
+
+    function closeDayShiftModal() { document.getElementById("dayShiftModal").classList.remove("open"); }
+
+    function parseHHMM(str) {
+      const m = str.trim().match(/^(\d{1,2})(?::(\d{2}))?$/);
+      if (!m) return 0;
+      return parseInt(m[1], 10) + (m[2] ? parseInt(m[2], 10) / 60 : 0);
+    }
+
+    function saveDayShift() {
+      const b = getActiveBranch();
+      const empId = parseInt(document.getElementById("dsEmpSelect").value, 10);
+      const emp = b.employees.find(e => e.id === empId);
+      if (!emp) return;
+      const start = document.getElementById("dsStart").value.trim();
+      const end = document.getElementById("dsEnd").value.trim();
+      const brk = Math.max(0, parseFloat(document.getElementById("dsBreak").value) || 0);
+      let sH = parseHHMM(start), eH = parseHHMM(end);
+      if (eH < sH) eH += 24;
+      const gross = Math.max(0, Number((eH - sH).toFixed(2)));
+      const net = Math.max(0, Number((gross - brk).toFixed(2)));
+
+      const map = ensureDayShifts(b);
+      if (!map[activeDayISO]) map[activeDayISO] = [];
+      map[activeDayISO].push({ empId: emp.id, name: emp.name, start, end, brk, net });
+
+      // 若該日期落在當前 6 週日曆內，自動累加該週工時！
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const wIdx = cal.findIndex(w => activeDayISO >= w.start && activeDayISO <= addDaysISO(w.start, 6));
+      if (wIdx >= 0) {
+        emp.weeks[wIdx] = Number((emp.weeks[wIdx] + gross).toFixed(2));
+      }
+      saveDB();
+      openDayShiftModal(activeDayISO);
+      render();
+      showToast(currentLang === "en" ? `Added ${emp.name} (${net}h net) on ${activeDayISO}` : `已於 ${activeDayISO} 加入 ${emp.name}（淨 ${net}h）並同步 468！`);
+    }
+
+    function removeDayShift(idx) {
+      const b = getActiveBranch();
+      const map = ensureDayShifts(b);
+      if (map[activeDayISO]) map[activeDayISO].splice(idx, 1);
+      saveDB();
+      openDayShiftModal(activeDayISO);
+      render();
+    }
+
+    function renderTimeTreeCalendar(branch) {
+      const wrap = document.getElementById("visualCalendarWrap");
+      if (!wrap) return;
+      const en = currentLang === "en";
+      const monthNamesEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const lbl = document.getElementById("calMonthLabel");
+      if (lbl) lbl.textContent = en ? `${monthNamesEn[calViewMonth]} ${calViewYear}` : `${calViewYear} 年 ${calViewMonth + 1} 月`;
+
+      const titleEl = document.getElementById("calTitle");
+      if (titleEl) titleEl.textContent = en
+        ? "📅 TimeTree-Style Live Monthly Shift Calendar (Click Any Day to Add Shifts)"
+        : "📅 TimeTree 風格實時排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）";
+      const prevBtn = document.getElementById("calPrevBtn");
+      const todayBtn = document.getElementById("calTodayBtn");
+      const nextBtn = document.getElementById("calNextBtn");
+      if (prevBtn) prevBtn.textContent = en ? "◀ Prev Month" : "◀ 上個月";
+      if (todayBtn) todayBtn.textContent = en ? "Today" : "回到今天";
+      if (nextBtn) nextBtn.textContent = en ? "Next Month ▶" : "下個月 ▶";
+
+      const dayMap = ensureDayShifts(branch);
+      const todayISO = getRealTodayISO();
+      const firstOfMonth = new Date(Date.UTC(calViewYear, calViewMonth, 1));
+      const startDow = firstOfMonth.getUTCDay(); // 0=Sun..6=Sat
+      const offsetToMon = startDow === 0 ? -6 : 1 - startDow;
+      const gridStart = new Date(firstOfMonth.getTime() + offsetToMon * 86400000);
+
+      const dows = en ? ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] : ["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+      let htmlOut = `<div class="tt-grid">${dows.map(d => `<div class="tt-dow">${d}</div>`).join("")}`;
+
+      for (let i = 0; i < 42; i++) {
+        const cur = new Date(gridStart.getTime() + i * 86400000);
+        const iso = cur.toISOString().slice(0, 10);
+        const inMonth = cur.getUTCMonth() === calViewMonth;
+        const isToday = iso === todayISO;
+        const hol = HK_HOLIDAYS_2026[iso];
+        const shifts = dayMap[iso] || [];
+
+        const pills = shifts.map(s => {
+          const eIdx = Math.max(0, branch.employees.findIndex(e => e.id === s.empId));
+          const col = EMP_COLORS[eIdx % EMP_COLORS.length];
+          return `<div class="tt-shift-pill" style="background:${col.bg};color:${col.fg}">${escapeHtml(s.name)} ${escapeHtml(s.start)} (${s.net}h)</div>`;
+        }).join("");
+
+        htmlOut += `
+          <div class="tt-day ${inMonth ? "" : "other-month"} ${isToday ? "is-today" : ""} ${hol ? "is-holiday" : ""}" onclick="openDayShiftModal('${iso}')">
+            <div class="tt-day-head">
+              <span>${cur.getUTCDate()}</span>
+              ${isToday ? `<span class="tt-today-dot">${en ? "Today" : "今天"}</span>` : ""}
+            </div>
+            ${hol ? `<div class="tt-hol-pill">🎉 ${escapeHtml(hol.replace("（2026新增）",""))}</div>` : ""}
+            ${pills}
+          </div>`;
+      }
+      htmlOut += "</div>";
+      wrap.innerHTML = htmlOut;
+    }
+
+    // === 713 法定假日／病假／年假薪酬計算機 ＋ 香港勞工法實戰指引 ===
+    function syncMoneyCalcFromEmp() {
+      const b = getActiveBranch();
+      const sel = document.getElementById("mlEmpSelect");
+      const e = b.employees[parseInt(sel?.value, 10) || 0];
+      if (!e) return;
+      const ev = evaluateEmployee468(e);
+      document.getElementById("mlTotalWage").value = Math.round(ev.actualPayroll);
+      document.getElementById("mlTotalDays").value = 28;
+      renderMoneyLegalCalc();
+    }
+
+    function renderMoneyLegalCalc() {
+      const en = currentLang === "en";
+      const titleEl = document.getElementById("moneyLegalTitle");
+      if (titleEl) titleEl.textContent = en
+        ? "💰 713 Statutory Holiday, Leave & Pay Calculator + ⚖️ HK Employment Law Guide"
+        : "💰 713 法定假日／病假／年假薪酬計算機 ＋ ⚖️ 香港勞工法合規指引";
+
+      const wage = Math.max(0, parseFloat(document.getElementById("mlTotalWage")?.value) || 0);
+      const days = Math.max(1, parseFloat(document.getElementById("mlTotalDays")?.value) || 28);
+      const years = Math.max(0, parseFloat(document.getElementById("mlYears")?.value) || 0);
+
+      const adw = wage / days; // 713 條例每日平均工資 (ADW)
+      const holidayPay1d = Math.round(adw);
+      const sickPay1d = Math.round(adw * 0.8); // 4/5 疾病津貼
+      const annualLeave7d = Math.round(adw * 7);
+      const approxMonthly = adw * 30;
+      const spLsp = years >= 2 ? Math.round(Math.min(22500, approxMonthly) * (2/3) * years) : 0;
+
+      const resGrid = document.getElementById("mlResultsGrid");
+      if (resGrid) {
+        resGrid.innerHTML = en ? `
+          <div class="kpi-card"><div class="kpi-label">713 Average Daily Wage (ADW)</div><div class="kpi-value">HK$${holidayPay1d.toLocaleString()}</div><div class="kpi-sub">100% ADW per Statutory Holiday</div></div>
+          <div class="kpi-card"><div class="kpi-label">Sickness Allowance (4/5 ADW)</div><div class="kpi-value">HK$${sickPay1d.toLocaleString()}/day</div><div class="kpi-sub">Applies to ≥4 consecutive sick days with med cert</div></div>
+          <div class="kpi-card"><div class="kpi-label">Year-1 Annual Leave (7 Days)</div><div class="kpi-value">HK$${annualLeave7d.toLocaleString()}</div><div class="kpi-sub">After 12 months under continuous contract</div></div>
+          <div class="kpi-card"><div class="kpi-label">Est. Severance / LSP (${years} yrs)</div><div class="kpi-value">HK$${spLsp.toLocaleString()}</div><div class="kpi-sub">Post-May 2025 MPF offsetting abolished (≥2 yrs SP)</div></div>
+        ` : `
+          <div class="kpi-card"><div class="kpi-label">713 每日平均工資（ADW）</div><div class="kpi-value">HK$${holidayPay1d.toLocaleString()}</div><div class="kpi-sub">單日法定假日全薪（100% ADW）</div></div>
+          <div class="kpi-card"><div class="kpi-label">有薪病假津貼（4/5 薪金）</div><div class="kpi-value">HK$${sickPay1d.toLocaleString()}/日</div><div class="kpi-sub">連續病假 ≥4 日並具醫生紙適用</div></div>
+          <div class="kpi-card"><div class="kpi-label">首年 7 天有薪年假總額</div><div class="kpi-value">HK$${annualLeave7d.toLocaleString()}</div><div class="kpi-sub">按連續性合約受僱滿 12 個月享有</div></div>
+          <div class="kpi-card"><div class="kpi-label">遣散費／長服金參考（${years} 年）</div><div class="kpi-value">HK$${spLsp.toLocaleString()}</div><div class="kpi-sub">2025 年 5 月起已取消強積金對沖（滿 2 年遣散）</div></div>
+        `;
+      }
+
+      const legalEl = document.getElementById("legalAdviceGrid");
+      if (legalEl) {
+        legalEl.innerHTML = en ? `
+          <div class="legal-card"><strong>⚖️ 1. 468 Continuous Contract (Eff. 18 Jan 2026)</strong><br/>Qualifies after 4+ weeks if ≥17h/week OR ≥68h across any rolling 4 weeks (first 3 weeks of employment require ≥17h/week). In any dispute, the legal burden of proof rests on the employer.</div>
+          <div class="legal-card"><strong>⚖️ 2. Unpaid Meal Breaks & Time Records</strong><br/>Only genuinely unpaid rest/meal breaks clearly stated in the employment contract may be excluded from 468 hours. Always retain signed net-hour records.</div>
+          <div class="legal-card"><strong>⚖️ 3. 2026 Statutory Holidays & 713 Pay</strong><br/>Hong Kong added Easter Monday in 2026 (15 statutory holidays total). Staff under continuous contract for ≥3 months receive full ADW holiday pay (excluding unpaid leave days in the 713 denominator).</div>
+          <div class="legal-card"><strong>⚖️ 4. Anti-Evasion & Disclaimer</strong><br/>Do not unilaterally alter existing contracts or force staff into fake self-employment to evade 468. This tool provides operational guidance only and does not constitute formal legal advice.</div>
+        ` : `
+          <div class="legal-card"><strong>⚖️ 1. 「468」連續性合約（2026 年 1 月 18 日生效）</strong><br/>受僱滿 4 週，每週淨工時 ≥17 小時，或第 4 週起滾動 4 週合計 ≥68 小時即達標（入職首 3 週須每週 ≥17 小時）。遇勞資爭議時，舉證責任全在僱主一方。</div>
+          <div class="legal-card"><strong>⚖️ 2. 無薪飯鐘與工時留痕重點</strong><br/>唯有在合約或更表明確訂明為「無薪休息／午膳時段」方可從 468 工時剔除。建議每月保留員工確認之淨工時紀錄以防拗數。</div>
+          <div class="legal-card"><strong>⚖️ 3. 2026 法定假日（15 天）與 713 計薪法</strong><br/>2026 年新增復活節星期一，全年共 15 天法定假日。按連續性合約受僱滿 3 個月即享全薪，計算每日平均工資時須剔除無薪假與休息日。</div>
+          <div class="legal-card"><strong>⚖️ 4. 避免違規紅線及免責聲明</strong><br/>切勿單方面更改既有合約條款或強迫兼職轉為「假自僱」規避 468。本欄資訊僅供香港中小企合規營運參考，不構成正式法律意見。</div>
+        `;
+      }
+    }
+
     function renderVisualCalendar(branch) {
       const wrap = document.getElementById("visualCalendarWrap");
       if (!wrap) return;
@@ -1485,7 +1808,7 @@
         const tag = c.index === 5 ? (currentLang === "en" ? "Current Week" : "本週") : c.index === 4 ? (currentLang === "en" ? "Last Week" : "上週") : c.code;
         return `<option value="${c.index}" ${c.index === selectedImportWeekIdx ? "selected" : ""}>${c.label} (${tag})</option>`;
       }).join("");
-      renderVisualCalendar(b);
+      renderTimeTreeCalendar(b);
 
       let cc = 0, warn = 0, totalPay = 0, total713 = 0, signed = 0;
       b.employees.forEach(e => {
@@ -1556,6 +1879,13 @@
       simSel.value = b.employees[prev] ? prev : "0";
       renderSimulator();
       renderAIAdvisor(b);
+      const mlSel = document.getElementById("mlEmpSelect");
+      if (mlSel) {
+        const prevMl = mlSel.value || "0";
+        mlSel.innerHTML = b.employees.map((e, i) => `<option value="${i}">${escapeHtml(e.name)}</option>`).join("");
+        mlSel.value = b.employees[prevMl] ? prevMl : "0";
+        syncMoneyCalcFromEmp();
+      }
 
       const auditEl = document.getElementById("auditList");
       auditEl.innerHTML = b.auditLogs.length === 0
