@@ -1455,7 +1455,7 @@
           : inRolling
           ? (en ? "✅ In 4-Week 468 Window" : "✅ 計入 468 近 4 週")
           : (en ? "History Reference" : "歷史參考週");
-        const selTag = isSelected ? (en ? "<span class="small-note" style="color:var(--primary);font-weight:700">🎯 Import Target</span>" : "<span class="small-note" style="color:var(--primary);font-weight:700">🎯 當前匯入目標週</span>") : "";
+        const selTag = isSelected ? (en ? '<span class="small-note" style="color:var(--primary);font-weight:700">🎯 Import Target</span>' : '<span class="small-note" style="color:var(--primary);font-weight:700">🎯 當前匯入目標週</span>') : "";
 
         rowsHtml += `<tr class="${rowCls}" onclick="selectCalendarWeek(${wIdx})">${cells}<td class="cal-tag-cell"><strong>${w.label}</strong><span class="small-note">${roleText}</span>${selTag}</td></tr>`;
       });
