@@ -168,7 +168,7 @@
         <p id="brandSub">專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證</p>
       </div>
       <div class="btn-row no-print">
-        <a href="./tutorial.html" id="guideLink" style="display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);padding:8px 13px;border-radius:9px;font-size:0.82rem;font-weight:600">📖 使用教學</a>
+        <button id="guideLink" onclick="toggleView()">📖 使用教學</button>
         <button id="langBtn" onclick="toggleLang()">🌐 English</button>
         <button onclick="exportBackupJSON()" data-i18n="btnExportJson">匯出備份檔</button>
         <button onclick="document.getElementById('importFile').click()">還原同步檔</button>
@@ -178,6 +178,7 @@
       </div>
     </header>
 
+    <div id="dashboardView">
     <section class="toolbar no-print">
       <div class="toolbar-group">
         <strong>切換分店：</strong>
@@ -272,6 +273,72 @@
       </div>
       <div class="audit-list" id="auditList"></div>
     </section>
+  </div>
+
+    <!-- 內嵌整合雙語使用教學頁（零跳轉，即時與儀表板切換） -->
+    <div id="tutorialView" style="display:none">
+      <div id="tutZh">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📖 ShiftGuard 468 使用教學指南（60 秒上手）</h2>
+            <button class="primary" onclick="toggleView('dashboard')">← 返回主儀表板</button>
+          </div>
+          <div style="display:grid;gap:14px;font-size:0.9rem;line-height:1.75">
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">步驟 1｜清空範例、建立你的分店</strong><br/>
+              點擊工具列的<strong>「🧹 清空範例，由我間舖開始」</strong>（或「＋ 新增分店」），即可開始輸入自己分店的兼職員工，所有紀錄會自動儲存。
+            </div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">步驟 2｜直接貼上 WhatsApp 報更，或用廣東話語音輸入</strong><br/>
+              在第 1 區先選取目標週次（預設為本週 W6，不會覆蓋 W1–W5 歷史），直接貼上 WhatsApp 轉發文字或按<strong>「🎙️ 廣東話語音報更」</strong>，支援中英文口語與時間戳：<br/>
+              <code>[06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘</code><br/>
+              <code>Alex: Mon, Wed, Fri 3:30pm-8:30pm -0.5h $110/h</code>
+            </div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">步驟 3｜睇懂 468 紅綠燈與下週 What-If 模擬</strong><br/>
+              <span style="color:var(--red);font-weight:700">🔴 已達 468 連續性合約</span>：連續受僱滿 4 週，每週淨工時 ≥ 17h 或滾動 4 週合計 ≥ 68h（入職首 3 週須每週 ≥ 17h）。<br/>
+              <span style="color:var(--amber);font-weight:700">🟠 下週預警</span>：近 3 週工時偏高，可於第 2 區拖拉 <strong>What-If 滑桿</strong>即時預演下週排幾多小時會達 68h。<br/>
+              <span style="color:var(--green);font-weight:700">🟢 安全範圍</span>：未達門檻，表格同步算出「近 4 週實發薪金（月結參考）」。
+            </div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">步驟 4｜自然 AI 語音播報 ＋ 每週歸檔存證</strong><br/>
+              在 AI 風險顧問右上角可選擇 <strong>🇭🇰 廣東話</strong>、<strong>🇬🇧 British</strong> 或 <strong>🇺🇸 American</strong> 口音點擊<strong>「🔊 語音播報風險簡報」</strong>；每逢星期一按<strong>「⏭️ 一鍵進入下一週」</strong>自動歸檔 W1，並可一鍵匯出 CSV 或列印 PDF 存證。
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="tutEn" style="display:none">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">📖 ShiftGuard 468 User Tutorial Guide (60-Second Walkthrough)</h2>
+            <button class="primary" onclick="toggleView('dashboard')">← Back to Dashboard</button>
+          </div>
+          <div style="display:grid;gap:14px;font-size:0.9rem;line-height:1.75">
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">Step 1 | Clear Samples & Start Your Own Store</strong><br/>
+              Click <strong>"🧹 Clear Samples & Start Fresh"</strong> (or "+ Add Branch") in the toolbar to set up your real shop. All changes auto-save in your browser.
+            </div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">Step 2 | Paste WhatsApp Rosters or Use Voice Input</strong><br/>
+              Pick your target week (defaults to W6 so W1–W5 history stays untouched), then paste English or Cantonese WhatsApp forwards—or tap <strong>"🎙️ Voice Roster Input"</strong>:<br/>
+              <code>Alex: Mon, Wed, Fri 3:30pm-8:30pm -0.5h $110/h</code><br/>
+              <code>[06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘</code>
+            </div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">Step 3 | Read 468 Alerts & Preview Next Week</strong><br/>
+              <span style="color:var(--red);font-weight:700">🔴 Qualified (468 Rule)</span>: 4+ weeks meeting ≥17h/week or ≥68h over 4 rolling weeks (first 3 weeks require ≥17h/week).<br/>
+              <span style="color:var(--amber);font-weight:700">🟠 Next-Week Alert</span>: Drag the Section 2 <strong>What-If Slider</strong> to preview exact hours that trigger 68h next week.<br/>
+              <span style="color:var(--green);font-weight:700">🟢 Safe Range</span>: Below threshold, with 4-week monthly-equivalent payroll calculated automatically.
+            </div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+              <strong style="color:var(--primary)">Step 4 | Natural AI Voice Briefing & Weekly Archive</strong><br/>
+              Choose <strong>🇭🇰 Cantonese</strong>, <strong>🇬🇧 British</strong>, or <strong>🇺🇸 American</strong> accent in the AI Advisor bar and tap <strong>"🔊 Play AI Voice Briefing"</strong>. Click <strong>"Advance to Next Week"</strong> every Monday to archive W1 automatically and export CSV/PDF audit logs anytime.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <!-- 商業收費閘門 Modal -->
@@ -813,6 +880,21 @@
     let lastAdvisorPlainZh = "";
     let lastAdvisorPlainEn = "";
 
+    let activeView = "dashboard";
+    function toggleView(force) {
+      activeView = force ? force : (activeView === "dashboard" ? "tutorial" : "dashboard");
+      const isTut = activeView === "tutorial";
+      document.getElementById("dashboardView").style.display = isTut ? "none" : "block";
+      document.getElementById("tutorialView").style.display = isTut ? "block" : "none";
+      const en = currentLang === "en";
+      document.getElementById("tutZh").style.display = en ? "none" : "block";
+      document.getElementById("tutEn").style.display = en ? "block" : "none";
+      document.getElementById("guideLink").textContent = isTut
+        ? (en ? "📊 Back to Dashboard" : "📊 返回儀表板")
+        : (en ? "📖 Tutorial Guide" : "📖 使用教學");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function toggleLang() {
       currentLang = currentLang === "zh" ? "en" : "zh";
       applyLanguageUI();
@@ -846,7 +928,11 @@
         : "4. 員工工時確認與歷史週次稽核存證紀錄";
       document.getElementById("ttsBtn").textContent = en ? "🔊 Play AI Voice Briefing" : "🔊 語音播報風險簡報";
       document.getElementById("voiceBtn").textContent = en ? "🎙️ Voice Roster Input" : "🎙️ 廣東話語音報更";
-      document.getElementById("guideLink").textContent = en ? "📖 Tutorial Guide" : "📖 使用教學";
+      document.getElementById("guideLink").textContent = activeView === "tutorial"
+        ? (en ? "📊 Back to Dashboard" : "📊 返回儀表板")
+        : (en ? "📖 Tutorial Guide" : "📖 使用教學");
+      document.getElementById("tutZh").style.display = en ? "none" : "block";
+      document.getElementById("tutEn").style.display = en ? "block" : "none";
       document.getElementById("addBranchBtn").textContent = en ? "+ Add Branch" : "＋ 新增分店";
       document.getElementById("clearSampleBtn").textContent = en ? "🧹 Clear Samples & Start Fresh" : "🧹 清空範例，由我間舖開始";
       document.getElementById("stopTtsBtn").textContent = en ? "⏹ Stop" : "⏹ 停止";
