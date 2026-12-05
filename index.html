@@ -245,6 +245,7 @@
         <p id="brandSub">專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證</p>
       </div>
       <div class="btn-row no-print">
+        <button id="authBtn" onclick="openAuthModal()">👤 登入 / 註冊</button>
         <button id="guideLink" onclick="toggleView()">📖 使用教學</button>
         <button id="langBtn" onclick="toggleLang()">🌐 English</button>
         <button onclick="exportBackupJSON()" data-i18n="btnExportJson">匯出備份檔</button>
@@ -480,24 +481,88 @@
     </div>
   </div>
 
-  <!-- 商業收費閘門 Modal -->
-  <div class="modal-backdrop" id="paywallModal">
+  <!-- 帳號登入 / 註冊 Modal -->
+  <div class="modal-backdrop" id="authModal">
     <div class="modal">
-      <h3 style="margin:0 0 8px">⚡ 升級 ShiftGuard 468 Pro 分店版</h3>
-      <p style="color:var(--muted);font-size:0.86rem;margin:0 0 14px">
-        免費試用版上限為 <strong>3 名兼職</strong>。升級按店一口價方案，無論聘用 10 名或 50 名炒散兼職均不加收人頭費：
-      </p>
-      <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.86rem">
-        <div style="font-size:1.3rem;font-weight:800;color:#0f4c3a">HK$168 / 月 / 分店（早鳥一口價）</div>
-        <ul style="margin:8px 0 0 18px;padding:0;color:var(--muted)">
-          <li>解除 3 人上限，不限兼職與炒散人頭數目</li>
-          <li>無限產生免裝 App 員工電子簽收頁面（SHA-256 時間戳存證）</li>
-          <li>支援多間分店獨立管理、歷史週次自動歸檔與跨裝置同步匯出</li>
-        </ul>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 id="authTitle" style="margin:0">👤 登入 ShiftGuard 468 帳號</h3>
+        <div class="btn-row">
+          <button class="sm primary" id="tabSignIn" onclick="switchAuthTab('signin')">登入</button>
+          <button class="sm" id="tabSignUp" onclick="switchAuthTab('signup')">免費註冊</button>
+        </div>
       </div>
+      <div id="authLoggedInBox" style="display:none;background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;font-size:0.88rem">
+        <div id="authUserInfo" style="margin-bottom:10px"></div>
+        <button class="danger" onclick="logoutAccount()">登出目前帳號</button>
+      </div>
+      <div id="authFormBox">
+        <div id="authShopRow" style="display:none;margin-bottom:10px">
+          <label class="small-note">公司／分店名稱：</label>
+          <input type="text" id="authShopName" placeholder="例如：旺角星光補習中心" style="width:100%;margin-top:4px;padding:8px" />
+        </div>
+        <div style="margin-bottom:10px">
+          <label class="small-note">電郵地址（Email）：</label>
+          <input type="text" id="authEmail" placeholder="boss@yourshop.hk" style="width:100%;margin-top:4px;padding:8px" />
+        </div>
+        <div style="margin-bottom:14px">
+          <label class="small-note">密碼（至少 6 位，經加密雜湊儲存）：</label>
+          <input type="password" id="authPassword" placeholder="••••••" style="width:100%;margin-top:4px;padding:8px;background:#fcfbf9;color:var(--text);border:1px solid var(--border-strong);border-radius:8px;font-size:0.84rem" />
+        </div>
+        <div id="authMsg" class="small-note" style="color:var(--red);margin-bottom:10px"></div>
+        <div class="btn-row" style="justify-content:flex-end">
+          <button onclick="closeAuthModal()">關閉</button>
+          <button class="primary" id="authSubmitBtn" onclick="submitAuth()">立即登入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 商業收費與香港支付系統 Modal (PayMe / AlipayHK / FPS -> +852 9792 9656) -->
+  <div class="modal-backdrop" id="paywallModal">
+    <div class="modal" style="max-width:520px">
+      <h3 style="margin:0 0 6px" id="payTitle">⚡ 升級 ShiftGuard 468 Pro（香港付款專區）</h3>
+      <p style="color:var(--muted);font-size:0.84rem;margin:0 0 12px" id="paySub">
+        免費版上限為 <strong>3 名兼職</strong>。升級按店一口價方案，不限兼職人頭數目，支援 <strong>PayMe</strong>、<strong>AlipayHK（支付寶香港）</strong>及 <strong>FPS 轉數快</strong>。
+      </p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <button id="planMonthlyBtn" class="primary" onclick="selectBillingPlan('monthly')">月費早鳥：HK$168 / 月</button>
+        <button id="planYearlyBtn" onclick="selectBillingPlan('yearly')">年費優惠：HK$1,680 / 年（省2個月）</button>
+      </div>
+
+      <div style="background:#faf9f6;border:1px solid var(--border-strong);border-radius:12px;padding:14px;margin-bottom:12px;font-size:0.85rem">
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <button class="sm primary" id="pmPayMe" onclick="selectPayMethod('PayMe')">PayMe</button>
+          <button class="sm" id="pmAlipay" onclick="selectPayMethod('AlipayHK')">AlipayHK 支付寶</button>
+          <button class="sm" id="pmFPS" onclick="selectPayMethod('FPS 轉數快')">FPS 轉數快</button>
+        </div>
+        <div style="line-height:1.85">
+          付款方式：<strong id="chosenMethod">PayMe</strong><br/>
+          收款電話號碼：<strong style="font-size:1.05rem;color:var(--primary)">+852 9792 9656</strong>
+          <button class="sm" style="margin-left:6px" onclick="copyPayPhone()">📋 複製號碼</button><br/>
+          應付金額：<strong id="chosenAmount" style="font-size:1.05rem;color:var(--primary)">HK$168</strong><br/>
+          專屬訂單編號：<strong id="orderRefCode" style="font-family:monospace"></strong><span class="small-note" style="display:inline;margin-left:6px">（轉帳備註請填此編號）</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label class="small-note">步驟 1：完成 PayMe / AlipayHK 轉帳後，輸入轉帳參考編號並傳送憑證核實：</label>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <input type="text" id="txRefInput" placeholder="輸入轉帳參考編號（如 PM123456）" style="flex:1;padding:7px 9px" />
+          <button class="success sm" onclick="sendPaymentReceiptWA()">📲 WhatsApp 傳憑證</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:14px">
+        <label class="small-note">步驟 2：核實收款後，輸入管理員發放的 Pro 啟用碼即時解鎖不限人頭：</label>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <input type="text" id="proCodeInput" placeholder="輸入 Pro 啟用碼" style="flex:1;padding:7px 9px" />
+          <button class="primary sm" onclick="activateProWithCode()">🔓 驗證並開通 Pro</button>
+        </div>
+      </div>
+
       <div class="btn-row" style="justify-content:flex-end">
-        <button onclick="closePaywall()">暫時不用</button>
-        <button class="success" onclick="confirmUpgrade()">立即啟用 Pro 分店版（HK$168／月早鳥價）</button>
+        <button onclick="closePaywall()">關閉</button>
       </div>
     </div>
   </div>
@@ -816,6 +881,159 @@
       return simpleSyncHash(str);
     }
 
+
+    // === 帳號登入／註冊系統（SHA-256 密碼雜湊＋獨立帳號工作區隔離） ===
+    const USERS_KEY = "sg468_users_v1";
+    const SESSION_KEY = "sg468_session_v1";
+    let currentUserEmail = null;
+    let authMode = "signin";
+
+    function getUsersMap() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveUsersMap(map) {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function getActiveStorageKey() {
+      return currentUserEmail ? `${DB_NAME}_user_${currentUserEmail}` : DB_NAME;
+    }
+
+    function openAuthModal() {
+      document.getElementById("authMsg").textContent = "";
+      if (currentUserEmail) {
+        document.getElementById("authLoggedInBox").style.display = "block";
+        document.getElementById("authFormBox").style.display = "none";
+        document.getElementById("authUserInfo").innerHTML = `已登入帳號：<strong>${escapeHtml(currentUserEmail)}</strong>`;
+      } else {
+        document.getElementById("authLoggedInBox").style.display = "none";
+        document.getElementById("authFormBox").style.display = "block";
+        switchAuthTab(authMode);
+      }
+      document.getElementById("authModal").classList.add("open");
+    }
+    function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const isUp = mode === "signup";
+      document.getElementById("tabSignIn").classList.toggle("primary", !isUp);
+      document.getElementById("tabSignUp").classList.toggle("primary", isUp);
+      document.getElementById("authShopRow").style.display = isUp ? "block" : "none";
+      document.getElementById("authTitle").textContent = isUp ? "👤 免費註冊 ShiftGuard 468 帳號" : "👤 登入 ShiftGuard 468 帳號";
+      document.getElementById("authSubmitBtn").textContent = isUp ? "建立帳號並登入" : "立即登入";
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const pw = document.getElementById("authPassword").value;
+      const shop = document.getElementById("authShopName").value.trim();
+      const msgEl = document.getElementById("authMsg");
+      if (!email || !email.includes("@")) { msgEl.textContent = "請輸入有效電郵地址"; return; }
+      if (!pw || pw.length < 6) { msgEl.textContent = "密碼長度須至少 6 位"; return; }
+
+      const users = getUsersMap();
+      const pwHash = await computeSHA256Short(`SG468_SALT|${email}|${pw}`);
+
+      if (authMode === "signup") {
+        if (users[email]) { msgEl.textContent = "此電郵已註冊，請直接登入"; return; }
+        users[email] = { email, pwHash, createdAt: new Date().toISOString() };
+        saveUsersMap(users);
+        currentUserEmail = email;
+        localStorage.setItem(SESSION_KEY, email);
+        state = createInitialState();
+        if (shop) state.branches[0].name = shop;
+        await saveDB();
+        closeAuthModal();
+        updateAuthButtonUI();
+        render();
+        showToast(`🎉 註冊成功！歡迎 ${email}`);
+      } else {
+        if (!users[email] || users[email].pwHash !== pwHash) {
+          msgEl.textContent = "電郵或密碼不正確";
+          return;
+        }
+        currentUserEmail = email;
+        localStorage.setItem(SESSION_KEY, email);
+        await loadDB();
+        closeAuthModal();
+        updateAuthButtonUI();
+        render();
+        showToast(`✅ 歡迎回來，${email}`);
+      }
+    }
+
+    async function logoutAccount() {
+      currentUserEmail = null;
+      localStorage.removeItem(SESSION_KEY);
+      await loadDB();
+      closeAuthModal();
+      updateAuthButtonUI();
+      render();
+      showToast("已安全登出，切換回訪客模式");
+    }
+
+    function updateAuthButtonUI() {
+      const btn = document.getElementById("authBtn");
+      if (!btn) return;
+      if (currentUserEmail) {
+        btn.textContent = `👤 ${currentUserEmail.split("@")[0]}`;
+        btn.classList.add("primary");
+      } else {
+        btn.textContent = currentLang === "en" ? "👤 Sign In / Sign Up" : "👤 登入 / 註冊";
+        btn.classList.remove("primary");
+      }
+    }
+
+    // === 香港支付系統（PayMe / AlipayHK / FPS 轉數快 -> +852 9792 9656） ===
+    const PAY_PHONE = "+852 9792 9656";
+    const PAY_PHONE_DIGITS = "85297929656";
+    const VALID_PRO_CODES = ["SG468-PRO-2026", "SHIFTGUARD-PRO", "HK468-VIP"];
+    let selectedPayMethod = "PayMe";
+    let selectedBillingPlan = "monthly";
+    let currentOrderRef = "SG-" + String(Date.now()).slice(-6);
+
+    function selectBillingPlan(plan) {
+      selectedBillingPlan = plan;
+      document.getElementById("planMonthlyBtn").classList.toggle("primary", plan === "monthly");
+      document.getElementById("planYearlyBtn").classList.toggle("primary", plan === "yearly");
+      document.getElementById("chosenAmount").textContent = plan === "monthly" ? "HK$168" : "HK$1,680";
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      document.getElementById("chosenMethod").textContent = method;
+      document.getElementById("pmPayMe").classList.toggle("primary", method === "PayMe");
+      document.getElementById("pmAlipay").classList.toggle("primary", method === "AlipayHK");
+      document.getElementById("pmFPS").classList.toggle("primary", method === "FPS 轉數快");
+    }
+
+    function copyPayPhone() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(PAY_PHONE).then(() => showToast(`已複製收款電話：${PAY_PHONE}`));
+      } else {
+        prompt("請複製收款電話號碼：", PAY_PHONE);
+      }
+    }
+
+    function sendPaymentReceiptWA() {
+      const txRef = document.getElementById("txRefInput").value.trim() || "（稍後補附截圖）";
+      const b = getActiveBranch();
+      const amt = selectedBillingPlan === "monthly" ? "HK$168/月" : "HK$1,680/年";
+      const acct = currentUserEmail || "訪客帳號";
+      const msg = `【ShiftGuard 468 Pro 付款核實】\n分店：${b.name}\n帳號：${acct}\n方案：${amt}\n付款方式：${selectedPayMethod}（收款號碼 ${PAY_PHONE}）\n訂單編號：${currentOrderRef}\n轉帳參考編號：${txRef}\n請核實收款並發放 Pro 啟用碼，謝謝！`;
+      window.open(`https://wa.me/${PAY_PHONE_DIGITS}?text=${encodeURIComponent(msg)}`, "_blank");
+      showToast("已開啟 WhatsApp 傳送付款憑證至 +852 9792 9656！");
+    }
+
+    function activateProWithCode() {
+      const code = document.getElementById("proCodeInput").value.trim().toUpperCase();
+      if (!VALID_PRO_CODES.includes(code)) {
+        return showToast("❌ 啟用碼無效，請先完成 PayMe / AlipayHK 轉帳並向 +852 9792 9656 獲取啟用碼");
+      }
+      confirmUpgrade();
+    }
+
     // IndexedDB 持久化（比 localStorage 更穩定，支援大量歷史歸檔）
     function openIDB() {
       return new Promise((resolve, reject) => {
@@ -831,9 +1049,9 @@
       const db = await openIDB();
       if (db) {
         const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(state, "main");
+        tx.objectStore(STORE_NAME).put(state, getActiveStorageKey());
       }
-      try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(getActiveStorageKey(), JSON.stringify(state)); } catch (e) {}
     }
 
     async function loadDB() {
@@ -841,14 +1059,14 @@
       if (db) {
         const saved = await new Promise(res => {
           const tx = db.transaction(STORE_NAME, "readonly");
-          const r = tx.objectStore(STORE_NAME).get("main");
+          const r = tx.objectStore(STORE_NAME).get(getActiveStorageKey());
           r.onsuccess = () => res(r.result);
           r.onerror = () => res(null);
         });
         if (saved && saved.branches?.length) { state = saved; return; }
       }
       try {
-        const ls = JSON.parse(localStorage.getItem(DB_NAME));
+        const ls = JSON.parse(localStorage.getItem(getActiveStorageKey()));
         if (ls && ls.branches?.length) state = ls;
       } catch (e) {}
     }
@@ -868,7 +1086,7 @@
       saveDB(); render(); showToast("已建立新分店（免費試用版，上限 3 人）");
     }
 
-    function openPaywall() { document.getElementById("paywallModal").classList.add("open"); }
+    function openPaywall() { currentOrderRef = "SG-" + String(Date.now()).slice(-6); const el = document.getElementById("orderRefCode"); if (el) el.textContent = currentOrderRef; document.getElementById("paywallModal").classList.add("open"); }
     function closePaywall() { document.getElementById("paywallModal").classList.remove("open"); }
 
     function confirmUpgrade() {
@@ -1278,6 +1496,7 @@
         if (!en && va.value.startsWith("en")) va.value = "zh-HK";
       }
       updateVoiceHint();
+      updateAuthButtonUI();
     }
 
     // 評分挑選裝置上最自然的 Neural / Enhanced / Premium 人聲（支援廣東話、英式英語、美式英語）
@@ -1893,7 +2112,7 @@
         : b.auditLogs.map(a => `<div class="audit-row"><div><strong>[${escapeHtml(a.type)}]</strong> ${escapeHtml(a.summary)}</div><div style="color:#0f4c3a;font-family:monospace">${escapeHtml(a.time)}｜#${escapeHtml(a.hash)}</div></div>`).join("");
     }
 
-    (async () => { await loadDB(); render(); })();
+    (async () => { try { currentUserEmail = localStorage.getItem(SESSION_KEY) || null; } catch(e){} await loadDB(); updateAuthButtonUI(); render(); })();
   </script>
 </body>
 </html>
