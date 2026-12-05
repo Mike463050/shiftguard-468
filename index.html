@@ -200,8 +200,9 @@
             只寫入目標週次：
             <select id="targetWeekSelect"></select>
           </label>
-          <button onclick="fillSample()">填入廣東話時段範例</button>
-          <button class="primary" onclick="submitWhatsApp()">解析並更新指定週</button>
+          <button id="voiceBtn" onclick="toggleCantoneseVoice()">🎙️ 廣東話語音報更</button>
+          <button onclick="fillSample()">填入實戰 WhatsApp 範例</button>
+          <button class="primary" onclick="submitWhatsApp()">🤖 AI 智能解析並寫入</button>
         </div>
       </div>
       <textarea id="waInput" placeholder="直接貼上本週廣東話更表，系統只會更新上方指定的單一週次，絕不覆蓋歷史 W1–W5：&#10;Miss Chan：星期二四 18:00-22:00，星期六 10:00-18:00 扣0鐘 時薪120&#10;阿軒導師：星期一三五 15:00-21:00 扣3鐘 時薪100"></textarea>
@@ -225,6 +226,13 @@
         </div>
         <div id="simResult"></div>
       </div>
+    </section>
+
+    <section class="card no-print">
+      <div class="card-header">
+        <h2 class="card-title">🤖 AI 智能排班與 468 風險顧問（即時自動診斷）</h2>
+      </div>
+      <div id="aiAdvisorBox" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:0.86rem;line-height:1.8"></div>
     </section>
 
     <section class="card">
@@ -429,10 +437,36 @@
       return { net: net.slice(0, 6), rolling4Latest, isCC, risk, statusLabel, detail, last3Sum, nextTrigger, actualPayroll, estAnnual713 };
     }
 
+    // AI 廣東話口語預處理：清除 WhatsApp 轉發時間戳，將「下晝3點半」「6pm」「扣半個鐘」「80蚊個鐘」標準化
+    function normalizeCantoneseShiftText(raw) {
+      let s = raw.replace(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4},?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|上午|下午)?\]?\s*[-–]?\s*/i, "");
+      s = s.replace(/扣半(?:個)?鐘|扣半小時/g, "扣0.5鐘")
+           .replace(/扣一個半鐘|扣1個半鐘/g, "扣1.5鐘")
+           .replace(/扣一個鐘/g, "扣1鐘")
+           .replace(/扣兩個鐘/g, "扣2鐘")
+           .replace(/唔扣飯鐘|免扣飯鐘/g, "扣0鐘")
+           .replace(/(\d+(?:\.\d+)?)\s*蚊(?:一個鐘|個鐘|\/h|\/hr)?/gi, "時薪$1");
+      // 轉換口語時間：下晝/下午/夜晚 X點半 -> 24小時制
+      s = s.replace(/(下晝|下午|夜晚|晚上)\s*(\d{1,2})\s*點\s*(半)?/g, (_, p, hr, half) => {
+        let h = parseInt(hr, 10);
+        if (h < 12) h += 12;
+        return `${h}:${half ? "30" : "00"}`;
+      });
+      s = s.replace(/(朝早|早上|上午)?\s*(\d{1,2})\s*點\s*(半)?/g, (_, p, hr, half) => `${parseInt(hr, 10)}:${half ? "30" : "00"}`);
+      s = s.replace(/(\d{1,2})(?::(\d{2}))?\s*pm/gi, (_, hr, min) => {
+        let h = parseInt(hr, 10);
+        if (h < 12) h += 12;
+        return `${h}:${min || "00"}`;
+      });
+      s = s.replace(/(\d{1,2})(?::(\d{2}))?\s*am/gi, (_, hr, min) => `${parseInt(hr, 10)}:${min || "00"}`);
+      return s;
+    }
+
     function parseTimeRangeHours(text) {
+      const norm = normalizeCantoneseShiftText(text);
       const rx = /(?:星期|禮拜|週)?([一二三四五六日天][一二三四五六日天、,，\/\s]*?)\s*(\d{1,2})(?::(\d{2}))?\s*[-–至到]\s*(\d{1,2})(?::(\d{2}))?/g;
       let m, total = 0, found = false;
-      while ((m = rx.exec(text)) !== null) {
+      while ((m = rx.exec(norm)) !== null) {
         found = true;
         const days = (m[1].match(/[一二三四五六日天]/g) || []).length;
         const s = parseInt(m[2], 10) + (m[3] ? parseInt(m[3], 10) / 60 : 0);
@@ -447,7 +481,8 @@
     function applyWhatsAppToBranch(branch, rawText, targetWeekIdx) {
       let updated = 0, created = 0, paywallHit = false;
       const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      for (const line of lines) {
+      for (const rawLine of lines) {
+        const line = normalizeCantoneseShiftText(rawLine);
         const m = line.match(/^([^:：\d]+?)\s*[:：]\s*(.+)$/) || line.match(/^([^\s:：\d]+)\s+(.+)$/);
         if (!m) continue;
         const name = m[1].trim();
@@ -631,7 +666,7 @@
 
     function fillSample() {
       document.getElementById("waInput").value =
-        "Miss Chan：星期二四 18:00-22:00，星期六 10:00-18:00 扣0鐘 時薪120\n阿軒導師：星期一三五 15:00-21:00 扣3鐘 時薪100";
+        "[06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘\n[06/12/2026, 01:18] 阿軒導師: 星期二四 6pm-10pm，星期六 11點到8點 扣一個鐘 100蚊個鐘";
     }
 
     function submitWhatsApp() {
@@ -744,6 +779,57 @@
       document.getElementById("simResult").innerHTML = `<span class="badge ${cls}">${txt}</span><span class="small-note">W4–W6 近 3 週淨工時 ${evaluateEmployee468(e).last3Sum}h｜預計額外時薪 HK$${(simH * e.rate).toLocaleString()}</span>`;
     }
 
+
+    // === 廣東話瀏覽器語音報更（免 API Key，支援 Chrome / Safari zh-HK） ===
+    let voiceRec = null;
+    function toggleCantoneseVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast("此瀏覽器暫不支援語音輸入，請使用 Chrome 或 Safari");
+      const btn = document.getElementById("voiceBtn");
+      if (voiceRec) {
+        voiceRec.stop();
+        voiceRec = null;
+        btn.textContent = "🎙️ 廣東話語音報更";
+        return;
+      }
+      voiceRec = new SR();
+      voiceRec.lang = "zh-HK";
+      voiceRec.continuous = false;
+      voiceRec.interimResults = false;
+      btn.textContent = "🔴 聆聽廣東話中…（再按停止）";
+      voiceRec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const box = document.getElementById("waInput");
+        box.value = (box.value ? box.value + "\n" : "") + transcript;
+        showToast("🎙️ 已辨識廣東話語音：" + transcript);
+      };
+      voiceRec.onend = () => {
+        voiceRec = null;
+        btn.textContent = "🎙️ 廣東話語音報更";
+      };
+      voiceRec.start();
+    }
+
+    // === AI 智能排班與 468 風險診斷引擎 ===
+    function renderAIAdvisor(branch) {
+      const box = document.getElementById("aiAdvisorBox");
+      if (!box) return;
+      const tips = [];
+      branch.employees.forEach(e => {
+        const ev = evaluateEmployee468(e);
+        if (ev.isCC) {
+          tips.push(`🔴 <strong>${escapeHtml(e.name)}</strong> 已達 468 連續性合約（近 4 週 ${ev.rolling4Latest}h），請確認已納入 2026 年 15 天法定假日及有薪病假保障，並預留約 <strong>HK$${ev.estAnnual713.toLocaleString()}/年</strong> 福利預算。`);
+        } else if (ev.risk === "warning") {
+          const safeCap = Math.max(0, Number((ev.nextTrigger - 0.5).toFixed(1)));
+          tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> 處於高度預警區（近 3 週已累積 ${ev.last3Sum}h）：下週排滿 <strong>${ev.nextTrigger}h</strong> 即會跨過 68h 門檻；如需控制成本，建議下週上限留意 <strong>${safeCap}h</strong> 內，或提前規劃福利預算。`);
+        }
+      });
+      if (tips.length === 0) {
+        tips.push("🟢 本分店目前所有兼職員工均處於安全工時範圍，暫無 468 突發福利成本風險。");
+      }
+      box.innerHTML = tips.map(t => `<div style="margin-bottom:4px">${t}</div>`).join("");
+    }
+
     function render() {
       const b = getActiveBranch();
       const cal = get6WeekCalendar(b.currentWeekStart);
@@ -822,6 +908,7 @@
       simSel.innerHTML = b.employees.map((e, i) => `<option value="${i}">${escapeHtml(e.name)}</option>`).join("");
       simSel.value = b.employees[prev] ? prev : "0";
       renderSimulator();
+      renderAIAdvisor(b);
 
       const auditEl = document.getElementById("auditList");
       auditEl.innerHTML = b.auditLogs.length === 0
