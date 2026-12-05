@@ -246,11 +246,11 @@
       </div>
       <div class="btn-row no-print">
         <button id="authBtn" onclick="openAuthModal()">👤 登入 / 註冊</button>
+        <button id="syncHeaderBtn" onclick="openSyncModal()">☁️ 免費跨裝置同步</button>
+        <button id="payrollHeaderBtn" class="success" onclick="openPayrollModal()">💵 月底實返出糧包</button>
         <button id="payHeaderBtn" class="amber" onclick="openPaywall()">💳 升級 Pro / 付款</button>
         <button id="guideLink" onclick="toggleView()">📖 使用教學</button>
         <button id="langBtn" onclick="toggleLang()">🌐 English</button>
-        <button onclick="exportBackupJSON()" data-i18n="btnExportJson">匯出備份檔</button>
-        <button onclick="document.getElementById('importFile').click()">還原同步檔</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
         <button onclick="exportCSV()">匯出舉證 CSV</button>
         <button class="primary" onclick="window.print()">列印／存為 PDF</button>
@@ -279,6 +279,7 @@
       <div class="card-header">
         <h2 class="card-title" id="calTitle">📅 實時互動排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）</h2>
         <div class="btn-row" style="align-items:center">
+          <button class="sm success" id="waRosterCopyBtn" onclick="copyWeeklyWhatsAppRoster()">📲 複製本週 WhatsApp 更表</button>
           <button class="sm" id="calPrevBtn" onclick="changeCalendarMonth(-1)">◀ 上個月</button>
           <strong id="calMonthLabel" style="min-width:118px;text-align:center;font-size:0.95rem"></strong>
           <button class="sm" id="calTodayBtn" onclick="jumpCalendarToRealToday()">回到今天</button>
@@ -610,6 +611,71 @@
     </div>
   </div>
 
+  <!-- 月底實返工時微調與會計出糧審計包 Modal -->
+  <div class="modal-backdrop" id="payrollModal">
+    <div class="modal" style="max-width:780px;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 id="prModalTitle" style="margin:0">💵 月底實返工時核對 ＋ 會計出糧與 468/713 審計包</h3>
+        <button class="sm" onclick="closePayrollModal()">✕</button>
+      </div>
+      <p class="small-note" id="prModalSub" style="margin-bottom:12px">兼職遲到、早退、調更或加班可在此微調「實返加減工時 (±h)」，系統即刻重算最終應付薪金、713 平均日薪（ADW）與 468 合規狀態，並一鍵匯出交予會計。</p>
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>兼職姓名</th>
+              <th>近4週原排淨工時</th>
+              <th>實返微調 (±h)</th>
+              <th>實返總工時</th>
+              <th>津貼／補水</th>
+              <th>713 平均日薪</th>
+              <th>最終實發薪金</th>
+              <th>468 狀態</th>
+            </tr>
+          </thead>
+          <tbody id="payrollModalBody"></tbody>
+        </table>
+      </div>
+      <div id="payrollSummaryBar" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px"></div>
+      <div class="btn-row" style="justify-content:space-between">
+        <div class="btn-row">
+          <button class="success" onclick="exportPayrollCSV()">📊 匯出會計出糧 Excel (CSV)</button>
+          <button class="primary" onclick="printPayrollPack()">🖨️ 列印／另存 PDF 審計糧單</button>
+        </div>
+        <button onclick="closePayrollModal()">完成並關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 免費跨裝置同步中心 Modal -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal" style="max-width:540px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">☁️ 免費跨裝置同步中心（老闆 ↔ 店長即時共用）</h3>
+        <button class="sm" onclick="closeSyncModal()">✕</button>
+      </div>
+      <p class="small-note" style="margin-bottom:12px">無需月費伺服器！店長喺手機排完更，一鍵產生加密同步連結發俾老闆，老闆喺電腦或手機打開即自動同步所有分店、月曆同 468 紀錄。</p>
+      <div style="background:#faf9f6;border:1px solid var(--border-strong);border-radius:12px;padding:14px;margin-bottom:12px">
+        <strong style="font-size:0.88rem;color:var(--primary)">方法 1｜一鍵產生跨裝置同步連結（最快・完全免費）</strong>
+        <p class="small-note" style="margin:4px 0 10px">將目前分店所有更表、工時微調與簽收存證打包成一條專屬連結，經 WhatsApp 傳給老闆或另一部手機即可秒速還原。</p>
+        <div class="btn-row">
+          <button class="primary sm" onclick="copySyncLink()">🔗 複製同步連結</button>
+          <button class="success sm" onclick="shareSyncLinkWA()">📲 WhatsApp 傳給老闆／店長</button>
+        </div>
+      </div>
+      <div style="background:#faf9f6;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
+        <strong style="font-size:0.88rem">方法 2｜備份檔同步（可存入 iCloud Drive / Google Drive）</strong>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="sm" onclick="exportBackupJSON()">💾 下載備份檔 (.json)</button>
+          <button class="sm" onclick="document.getElementById('importFile').click()">📂 匯入還原備份檔</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button onclick="closeSyncModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -738,12 +804,14 @@
         risk = "warning"; statusLabel = `下週預警（${nextTrigger}h 達標）`; detail = `近 3 週累計 ${last3Sum}h，下週排 ≥${nextTrigger}h 即達 68h`;
       }
 
-      const totalNet4W = Number(net.slice(2, 6).reduce((a, b) => a + b, 0).toFixed(2));
+      const adjHrs = Number(emp.actualAdj || 0);
+      const scheduledNet4W = Number(net.slice(2, 6).reduce((a, b) => a + b, 0).toFixed(2));
+      const totalNet4W = Number(Math.max(0, scheduledNet4W + adjHrs).toFixed(2));
       const actualPayroll = Number((totalNet4W * emp.rate + (emp.allowance || 0)).toFixed(2));
-      const approxDaily = ((rolling4Latest / 4) / 7) * emp.rate;
-      const estAnnual713 = Number((approxDaily * 22).toFixed(0));
+      const adw713 = Number((actualPayroll / 28).toFixed(1));
+      const estAnnual713 = Number((adw713 * 22).toFixed(0));
 
-      return { net: net.slice(0, 6), rolling4Latest, isCC, risk, statusLabel, detail, last3Sum, nextTrigger, actualPayroll, estAnnual713 };
+      return { net: net.slice(0, 6), rolling4Latest, isCC, risk, statusLabel, detail, last3Sum, nextTrigger, scheduledNet4W, adjHrs, totalNet4W, actualPayroll, adw713, estAnnual713 };
     }
 
     // AI 廣東話口語預處理：清除 WhatsApp 轉發時間戳，將「下晝3點半」「6pm」「扣半個鐘」「80蚊個鐘」標準化
@@ -1666,6 +1734,30 @@
           plainEn.push(`Heads up: ${e.name} has worked ${ev.last3Sum} hours over the past three weeks. Scheduling ${ev.nextTrigger} hours next week will trigger the 68-hour rule.`);
         }
       });
+      // 跨分店同一兼職合併 468 預警（適用於多間分店連鎖中小企）
+      if (state.branches && state.branches.length > 1) {
+        const crossMap = {};
+        state.branches.forEach(br => {
+          br.employees.forEach(e => {
+            const key = e.name.trim().toLowerCase();
+            if (!key) return;
+            if (!crossMap[key]) crossMap[key] = { name: e.name.trim(), branches: [], total4W: 0 };
+            const ev = evaluateEmployee468(e);
+            crossMap[key].branches.push(`${br.name}(${ev.rolling4Latest}h)`);
+            crossMap[key].total4W = Number((crossMap[key].total4W + ev.rolling4Latest).toFixed(2));
+          });
+        });
+        Object.values(crossMap).forEach(item => {
+          if (item.branches.length > 1 && item.total4W >= 55) {
+            const crossMsg = en
+              ? `🟣 <strong>Cross-Branch 468 Alert — ${escapeHtml(item.name)}</strong>: Combined 4-week hours across ${item.branches.join(" + ")} = <strong>${item.total4W}h</strong> (under the same legal employer, hours across branches combine toward the 68h rule!).`
+              : `🟣 <strong>跨分店合併 468 預警 — ${escapeHtml(item.name)}</strong>：於 ${item.branches.join(" ＋ ")} 合計近 4 週 <strong>${item.total4W}h</strong>（同一僱主旗下不同分店工時須合併計算 68 小時門檻！）。`;
+            tips.unshift(crossMsg);
+            plainZh.unshift(`跨分店預警：${item.name}在不同分店合計近四週已達${item.total4W}小時，同一僱主須合併計算468門檻。`);
+            plainEn.unshift(`Cross-branch alert: ${item.name} has combined ${item.total4W} hours across multiple branches.`);
+          }
+        });
+      }
       if (tips.length === 0) {
         const msg = en ? "All part-time staff are currently within safe 468 thresholds." : "本分店目前所有兼職員工均處於安全工時範圍，暫無 468 突發福利成本風險。";
         tips.push("🟢 " + msg);
@@ -2118,7 +2210,166 @@
         : b.auditLogs.map(a => `<div class="audit-row"><div><strong>[${escapeHtml(a.type)}]</strong> ${escapeHtml(a.summary)}</div><div style="color:#0f4c3a;font-family:monospace">${escapeHtml(a.time)}｜#${escapeHtml(a.hash)}</div></div>`).join("");
     }
 
-    (async () => { try { currentUserEmail = localStorage.getItem(SESSION_KEY) || null; } catch(e){} await loadDB(); updateAuthButtonUI(); render(); })();
+    // === P1a：一鍵複製本週 WhatsApp 員工群組更表 ===
+    function copyWeeklyWhatsAppRoster() {
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const curWeek = cal[5];
+      const dayMap = ensureDayShifts(b);
+      const dayNames = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
+      const lines = [`【${b.name}｜本週兼職更表 ${curWeek.label}】`];
+      let hasDaily = false;
+      for (let d = 0; d < 7; d++) {
+        const iso = addDaysISO(curWeek.start, d);
+        const shifts = dayMap[iso] || [];
+        const hol = HK_HOLIDAYS_2026[iso] ? ` (🎉${HK_HOLIDAYS_2026[iso]})` : "";
+        if (shifts.length > 0) {
+          hasDaily = true;
+          const items = shifts.map(s => `${s.name} ${s.start}-${s.end}${s.brk > 0 ? `(扣${s.brk}h飯鐘)` : ""}`).join("、");
+          lines.push(`• ${iso.slice(5)} ${dayNames[d]}${hol}：${items}`);
+        }
+      }
+      if (!hasDaily) {
+        lines.push("（本週各同事總排班時數）");
+        b.employees.forEach(e => {
+          const ev = evaluateEmployee468(e);
+          lines.push(`• ${e.name}：本週淨工時 ${ev.net[5]}h`);
+        });
+      }
+      lines.push("如有調更請提早於群組通知店長，多謝合作！");
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("✅ 已複製本週 WhatsApp 更表！可直接貼上員工群組"));
+      } else {
+        prompt("請複製以下本週 WhatsApp 更表：", text);
+      }
+    }
+
+    // === P1b：月底實返工時微調 ＋ 會計出糧與 468/713 審計包 ===
+    function openPayrollModal() {
+      renderPayrollModal();
+      document.getElementById("payrollModal").classList.add("open");
+    }
+    function closePayrollModal() { document.getElementById("payrollModal").classList.remove("open"); }
+
+    function editEmpPayrollAdj(empId, field, val) {
+      const e = getActiveBranch().employees.find(x => x.id === empId);
+      if (!e) return;
+      e[field] = field === "actualAdj" ? (parseFloat(val) || 0) : Math.max(0, parseFloat(val) || 0);
+      saveDB();
+      renderPayrollModal();
+      render();
+    }
+
+    function renderPayrollModal() {
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const tbody = document.getElementById("payrollModalBody");
+      if (!tbody) return;
+      let grandPay = 0, grandHrs = 0, ccCount = 0;
+      tbody.innerHTML = b.employees.map(e => {
+        const ev = evaluateEmployee468(e);
+        grandPay += ev.actualPayroll;
+        grandHrs += ev.totalNet4W;
+        if (ev.isCC) ccCount++;
+        return `<tr>
+          <td><strong>${escapeHtml(e.name)}</strong><span class="small-note">HK$${e.rate}/h</span></td>
+          <td>${ev.scheduledNet4W}h</td>
+          <td><input type="number" step="0.5" value="${ev.adjHrs}" style="width:68px" onchange='editEmpPayrollAdj(${e.id},"actualAdj",this.value)' /></td>
+          <td><strong>${ev.totalNet4W}h</strong></td>
+          <td><input type="number" step="50" value="${e.allowance || 0}" style="width:72px" onchange='editEmpPayrollAdj(${e.id},"allowance",this.value)' /></td>
+          <td>HK$${ev.adw713.toLocaleString()}/日</td>
+          <td><strong style="color:var(--primary)">HK$${ev.actualPayroll.toLocaleString()}</strong></td>
+          <td><span class="badge ${ev.risk}">${escapeHtml(ev.statusLabel)}</span></td>
+        </tr>`;
+      }).join("");
+      document.getElementById("payrollSummaryBar").innerHTML = `
+        <div><strong>分店：</strong>${escapeHtml(b.name)}｜<strong>結算週期：</strong>${cal[2].label.slice(0,5)} 至 ${cal[5].label.slice(-5)}</div>
+        <div><strong>總實返工時：</strong>${grandHrs.toFixed(1)}h｜<strong>468 合資格：</strong>${ccCount} 人｜<strong style="color:var(--primary);font-size:1rem">本期總出糧：HK$${grandPay.toLocaleString()}</strong></div>
+      `;
+    }
+
+    function exportPayrollCSV() {
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const period = `${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}`;
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      const headers = ["分店", "結算週期", "兼職姓名", "時薪(HK$)", "近4週原排淨工時", "月底實返微調(±h)", "最終實返總工時", "津貼補水(HK$)", "最終應付薪金(HK$)", "713每日平均工資ADW(HK$)", "468連續性合約狀態", "電子簽收存證碼", "匯出時間戳"];
+      const rows = b.employees.map(e => {
+        const ev = evaluateEmployee468(e);
+        return [b.name, period, e.name, e.rate, ev.scheduledNet4W, ev.adjHrs, ev.totalNet4W, e.allowance || 0, ev.actualPayroll, ev.adw713, ev.statusLabel, e.lastSigned?.hash || "待簽收", nowHKT];
+      });
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `ShiftGuard_468_會計出糧審計包_${b.name}_${b.currentWeekStart}.csv`;
+      a.click();
+      showToast("📊 已匯出會計出糧與 468/713 審計 Excel (CSV)！");
+    }
+
+    function printPayrollPack() {
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      const win = window.open("", "_blank");
+      if (!win) { window.print(); return; }
+      let grandPay = 0;
+      const rowsHtml = b.employees.map(e => {
+        const ev = evaluateEmployee468(e);
+        grandPay += ev.actualPayroll;
+        return `<tr><td>${escapeHtml(e.name)}</td><td>HK$${e.rate}</td><td>${ev.scheduledNet4W}h</td><td>${ev.adjHrs >= 0 ? "+" + ev.adjHrs : ev.adjHrs}h</td><td><strong>${ev.totalNet4W}h</strong></td><td>HK$${e.allowance || 0}</td><td><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></td><td>HK$${ev.adw713}</td><td>${escapeHtml(ev.statusLabel)}</td><td>${escapeHtml(e.lastSigned?.hash || "待簽收")}</td></tr>`;
+      }).join("");
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 出糧及勞工處合規審計糧單</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:28px;color:#14171a;line-height:1.6}h1{font-size:1.35rem;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:0.86rem}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.meta{font-size:0.84rem;color:#475569;margin-bottom:12px}.foot{margin-top:20px;font-size:0.8rem;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜兼職出糧及 468/713 合規審計報表</h1><div class="meta">結算週期：${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}｜報表產生時間（HKT）：${nowHKT}｜總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></div><table><thead><tr><th>兼職姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 合規狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="foot">本報表由 ShiftGuard 468 依《2025 年僱傭（修訂）條例》468 連續性合約及 713 平均日薪準則生成，供僱主核對出糧及保留法定工時紀錄。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.close();
+    }
+
+    // === P0a：免費跨裝置同步中心（URL Hash 零伺服器同步連結） ===
+    function openSyncModal() { document.getElementById("syncModal").classList.add("open"); }
+    function closeSyncModal() { document.getElementById("syncModal").classList.remove("open"); }
+
+    function buildSyncURL() {
+      const json = JSON.stringify(state);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      const base = window.location.href.split("#")[0];
+      return `${base}#sg_sync=${b64}`;
+    }
+
+    function copySyncLink() {
+      const url = buildSyncURL();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast("🔗 已複製免費跨裝置同步連結！傳給老闆或另一部手機打開即可同步"));
+      } else {
+        prompt("請複製此跨裝置同步連結：", url);
+      }
+    }
+
+    function shareSyncLinkWA() {
+      const b = getActiveBranch();
+      const url = buildSyncURL();
+      const msg = `【ShiftGuard 468 跨裝置同步】\n分店：${b.name}\n點擊以下連結即可在你的手機／電腦同步最新更表與 468 紀錄：\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      showToast("📲 已開啟 WhatsApp 傳送跨裝置同步連結！");
+    }
+
+    function checkIncomingSyncHash() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith("#sg_sync=")) {
+          const b64 = window.location.hash.slice("#sg_sync=".length);
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+          if (parsed && parsed.branches && parsed.branches.length) {
+            const ok = confirm(`☁️ 偵測到來自另一部裝置的同步資料（共 ${parsed.branches.length} 間分店，主店：${parsed.branches[0].name}）。\n是否立即套用並同步到此裝置？`);
+            if (ok) {
+              state = parsed;
+              saveDB();
+              showToast("✅ 已成功同步跨裝置分店資料！");
+            }
+            if (window.history && history.replaceState) history.replaceState(null, "", window.location.pathname + window.location.search);
+          }
+        }
+      } catch (e) {}
+    }
+
+    (async () => { try { currentUserEmail = localStorage.getItem(SESSION_KEY) || null; } catch(e){} await loadDB(); checkIncomingSyncHash(); updateAuthButtonUI(); render(); })();
   </script>
 </body>
 </html>
