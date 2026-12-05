@@ -246,6 +246,7 @@
       </div>
       <div class="btn-row no-print">
         <button id="authBtn" onclick="openAuthModal()">👤 登入 / 註冊</button>
+        <button id="payHeaderBtn" class="amber" onclick="openPaywall()">💳 升級 Pro / 付款</button>
         <button id="guideLink" onclick="toggleView()">📖 使用教學</button>
         <button id="langBtn" onclick="toggleLang()">🌐 English</button>
         <button onclick="exportBackupJSON()" data-i18n="btnExportJson">匯出備份檔</button>
@@ -276,7 +277,7 @@
 
     <section class="card no-print">
       <div class="card-header">
-        <h2 class="card-title" id="calTitle">📅 TimeTree 風格實時排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）</h2>
+        <h2 class="card-title" id="calTitle">📅 實時互動排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）</h2>
         <div class="btn-row" style="align-items:center">
           <button class="sm" id="calPrevBtn" onclick="changeCalendarMonth(-1)">◀ 上個月</button>
           <strong id="calMonthLabel" style="min-width:118px;text-align:center;font-size:0.95rem"></strong>
@@ -586,7 +587,7 @@
   </div>
 
   
-  <!-- TimeTree 點擊日期快速排班 Modal -->
+  <!-- 點擊日期快速排班 Modal -->
   <div class="modal-backdrop" id="dayShiftModal">
     <div class="modal">
       <h3 id="dsModalTitle" style="margin:0 0 8px">📅 新增當日排班</h3>
@@ -903,7 +904,7 @@
       if (currentUserEmail) {
         document.getElementById("authLoggedInBox").style.display = "block";
         document.getElementById("authFormBox").style.display = "none";
-        document.getElementById("authUserInfo").innerHTML = `已登入帳號：<strong>${escapeHtml(currentUserEmail)}</strong>`;
+        document.getElementById("authUserInfo").innerHTML = `已登入帳號：<strong>${escapeHtml(currentUserEmail)}</strong><br/><span class="small-note" style="color:var(--green)">✅ 本帳號所有分店、月曆更期與簽收紀錄已自動綁定並即時儲存。</span>`;
       } else {
         document.getElementById("authLoggedInBox").style.display = "none";
         document.getElementById("authFormBox").style.display = "block";
@@ -1046,29 +1047,33 @@
     }
 
     async function saveDB() {
+      const key = getActiveStorageKey();
+      // 先同步寫入 localStorage，確保即使即時刷新或切換帳號亦絕不遺失資料
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
       const db = await openIDB();
       if (db) {
         const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(state, getActiveStorageKey());
+        tx.objectStore(STORE_NAME).put(state, key);
       }
-      try { localStorage.setItem(getActiveStorageKey(), JSON.stringify(state)); } catch (e) {}
     }
 
     async function loadDB() {
+      const key = getActiveStorageKey();
+      try {
+        const ls = JSON.parse(localStorage.getItem(key));
+        if (ls && ls.branches?.length) { state = ls; return; }
+      } catch (e) {}
       const db = await openIDB();
       if (db) {
         const saved = await new Promise(res => {
           const tx = db.transaction(STORE_NAME, "readonly");
-          const r = tx.objectStore(STORE_NAME).get(getActiveStorageKey());
+          const r = tx.objectStore(STORE_NAME).get(key);
           r.onsuccess = () => res(r.result);
           r.onerror = () => res(null);
         });
         if (saved && saved.branches?.length) { state = saved; return; }
       }
-      try {
-        const ls = JSON.parse(localStorage.getItem(getActiveStorageKey()));
-        if (ls && ls.branches?.length) state = ls;
-      } catch (e) {}
+      state = createInitialState();
     }
 
     function getActiveBranch() {
@@ -1481,6 +1486,7 @@
         : "4. 員工工時確認與歷史週次稽核存證紀錄";
       document.getElementById("ttsBtn").textContent = en ? "🔊 Play AI Voice Briefing" : "🔊 語音播報風險簡報";
       document.getElementById("voiceBtn").textContent = en ? "🎙️ Voice Roster Input" : "🎙️ 廣東話語音報更";
+      const ph = document.getElementById("payHeaderBtn"); if (ph) ph.textContent = en ? "💳 Billing / Upgrade Pro" : "💳 升級 Pro / 付款";
       document.getElementById("guideLink").textContent = activeView === "tutorial"
         ? (en ? "📊 Back to Dashboard" : "📊 返回儀表板")
         : (en ? "📖 Tutorial Guide" : "📖 使用教學");
@@ -1740,7 +1746,7 @@
       calViewMonth += delta;
       if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
       if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
-      renderTimeTreeCalendar(getActiveBranch());
+      renderMonthlyCalendar(getActiveBranch());
     }
 
     function jumpCalendarToRealToday() {
@@ -1757,7 +1763,7 @@
     function ensureDayShifts(branch) {
       if (!branch.dayShifts) {
         branch.dayShifts = {};
-        // 自動為本週放幾個示範色塊，讓用戶一開就見到 TimeTree 視覺效果
+        // 自動為本週放幾個示範色塊，讓用戶一開就見到 月曆色塊視覺效果
         const mon = getRealTodayMondayISO();
         if (branch.employees[0]) {
           branch.dayShifts[mon] = [{ empId: branch.employees[0].id, name: branch.employees[0].name, start: "15:30", end: "20:30", brk: 0.5, net: 4.5 }];
@@ -1831,7 +1837,7 @@
       render();
     }
 
-    function renderTimeTreeCalendar(branch) {
+    function renderMonthlyCalendar(branch) {
       const wrap = document.getElementById("visualCalendarWrap");
       if (!wrap) return;
       const en = currentLang === "en";
@@ -1841,8 +1847,8 @@
 
       const titleEl = document.getElementById("calTitle");
       if (titleEl) titleEl.textContent = en
-        ? "📅 TimeTree-Style Live Monthly Shift Calendar (Click Any Day to Add Shifts)"
-        : "📅 TimeTree 風格實時排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）";
+        ? "📅 Live Interactive Monthly Shift Calendar (Click Any Day to Add Shifts)"
+        : "📅 實時互動排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）";
       const prevBtn = document.getElementById("calPrevBtn");
       const todayBtn = document.getElementById("calTodayBtn");
       const nextBtn = document.getElementById("calNextBtn");
@@ -2027,7 +2033,7 @@
         const tag = c.index === 5 ? (currentLang === "en" ? "Current Week" : "本週") : c.index === 4 ? (currentLang === "en" ? "Last Week" : "上週") : c.code;
         return `<option value="${c.index}" ${c.index === selectedImportWeekIdx ? "selected" : ""}>${c.label} (${tag})</option>`;
       }).join("");
-      renderTimeTreeCalendar(b);
+      renderMonthlyCalendar(b);
 
       let cc = 0, warn = 0, totalPay = 0, total713 = 0, signed = 0;
       b.employees.forEach(e => {
