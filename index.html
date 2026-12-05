@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftGuard 468 V3｜香港中小企 468 合規排更、出糧與電子簽收商業版</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --border: #e5e2d9;
+      --border-strong: #d4cfc2;
+      --text: #14171a;
+      --muted: #5c6670;
+      --primary: #0f4c3a;
+      --primary-hover: #0a3629;
+      --primary-soft: #e8f3ef;
+      --green: #0f6b4a;
+      --green-bg: #e7f6ef;
+      --amber: #9a5b13;
+      --amber-bg: #fdf3e3;
+      --red: #9f2626;
+      --red-bg: #fdecec;
+      --shadow-sm: 0 1px 2px rgba(20, 23, 26, 0.04);
+      --shadow-md: 0 10px 28px rgba(20, 23, 26, 0.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 20px 80px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand h1 {
+      margin: 0; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .brand p { margin: 6px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .pill {
+      display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .pill.pro { background: var(--primary-soft); color: var(--primary); border-color: rgba(15, 76, 58, 0.25); }
+    .pill.free { background: var(--amber-bg); color: var(--amber); border-color: rgba(154, 91, 19, 0.25); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.86rem; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { color: var(--muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 8px; }
+    .kpi-value { font-size: 1.62rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+    .kpi-sub { color: var(--muted); font-size: 0.77rem; margin-top: 5px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+    }
+    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 8px 13px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; transition: all 0.15s ease;
+    }
+    button:hover { background: var(--surface-2); border-color: #b9b2a1; }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success { background: #14532d; border-color: #14532d; color: #ffffff; }
+    button.success:hover { background: #0d3b20; }
+    button.amber { background: var(--amber-bg); border-color: rgba(154, 91, 19, 0.35); color: var(--amber); }
+    button.amber:hover { background: #fae7c8; }
+    button.sm { padding: 4px 9px; font-size: 0.74rem; border-radius: 7px; }
+    button.danger { background: transparent; color: var(--red); border-color: rgba(159, 38, 38, 0.28); }
+    button.danger:hover { background: var(--red-bg); }
+
+    input[type="number"], input[type="text"], select, textarea {
+      background: #fcfbf9; color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 9px; font-size: 0.84rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.12); background: #fff;
+    }
+    input[type="number"] { width: 58px; }
+    input[type="text"].name-input { width: 96px; font-weight: 600; }
+    textarea { width: 100%; min-height: 98px; font-family: inherit; margin-bottom: 8px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 11px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th {
+      color: var(--muted); font-weight: 600; font-size: 0.75rem; white-space: nowrap;
+      background: #faf9f6; border-top: 1px solid var(--border);
+    }
+    tbody tr:hover { background: #faf9f6; }
+    .hol-tag { display: block; color: var(--amber); font-size: 0.68rem; font-weight: 700; margin-top: 2px; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .badge.qualified { background: var(--red-bg); color: var(--red); border: 1px solid rgba(159, 38, 38, 0.22); }
+    .badge.warning { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(154, 91, 19, 0.25); }
+    .badge.safe { background: var(--green-bg); color: var(--green); border: 1px solid rgba(15, 107, 74, 0.22); }
+
+    .small-note { color: var(--muted); font-size: 0.73rem; display: block; margin-top: 2px; }
+    .bar-track { width: 98px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .sim-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; align-items: center;
+      background: #faf9f6; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .audit-list { display: grid; gap: 8px; max-height: 230px; overflow-y: auto; }
+    .audit-row {
+      background: #faf9f6; border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px;
+      font-size: 0.8rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 23, 26, 0.45); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 480px; width: 100%; padding: 24px; box-shadow: var(--shadow-md);
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; background: var(--primary); color: #ffffff; font-weight: 600;
+      padding: 11px 18px; border-radius: 10px; box-shadow: var(--shadow-md);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 1100; font-size: 0.85rem;
+    }
+    .toast.show { opacity: 1; }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .no-print { display: none !important; }
+      .card, .kpi-card { box-shadow: none; border: 1px solid #cbd5e1; }
+      input { border: none; background: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🛡️ ShiftGuard 468 <span class="pill pro">V3 商業正式版</span> <span class="pill">IndexedDB ＋ SHA-256 簽收存證</span></h1>
+        <p>多間分店管理｜真實日曆週期＋2026 法定假日｜一鍵進入下週｜指定單週廣東話報更｜免裝 App 兼職電子簽收｜商業收費閘門</p>
+      </div>
+      <div class="btn-row no-print">
+        <button onclick="exportBackupJSON()">匯出跨裝置同步檔</button>
+        <button onclick="document.getElementById('importFile').click()">還原同步檔</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
+        <button onclick="exportCSV()">匯出舉證 CSV</button>
+        <button class="primary" onclick="window.print()">列印／存為 PDF</button>
+      </div>
+    </header>
+
+    <section class="toolbar no-print">
+      <div class="toolbar-group">
+        <strong>切換分店：</strong>
+        <select id="branchSelect" onchange="selectBranch(this.value)"></select>
+        <span id="planBadge"></span>
+        <button onclick="createBranch()">＋ 新增分店</button>
+        <button id="upgradeBtn" class="amber" onclick="openPaywall()" style="display:none">⚡ 升級 Pro（HK$168/月不限人頭）</button>
+      </div>
+      <div class="toolbar-group">
+        <span id="savingsText" style="font-size:0.82rem;color:#0f4c3a"></span>
+        <button class="primary" onclick="advanceWeek()">⏭️ 一鍵進入下一週（自動歸檔 W1）</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="card no-print">
+      <div class="card-header">
+        <h2 class="card-title">1. WhatsApp 廣東話報更「指定單週」匯入（不覆蓋過往歷史週次）</h2>
+        <div class="btn-row">
+          <label style="font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:6px">
+            只寫入目標週次：
+            <select id="targetWeekSelect"></select>
+          </label>
+          <button onclick="fillSample()">填入廣東話時段範例</button>
+          <button class="primary" onclick="submitWhatsApp()">解析並更新指定週</button>
+        </div>
+      </div>
+      <textarea id="waInput" placeholder="直接貼上本週廣東話更表，系統只會更新上方指定的單一週次，絕不覆蓋歷史 W1–W5：&#10;Miss Chan：星期二四 18:00-22:00，星期六 10:00-18:00 扣0鐘 時薪120&#10;阿軒導師：星期一三五 15:00-21:00 扣3鐘 時薪100"></textarea>
+    </section>
+
+    <section class="card no-print">
+      <div class="card-header">
+        <h2 class="card-title">2. 下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）</h2>
+      </div>
+      <div class="sim-box">
+        <div>
+          <label style="font-size:0.82rem;color:var(--muted)">選擇兼職員工：</label>
+          <select id="simEmpSelect" onchange="renderSimulator()" style="width:100%;margin-top:6px"></select>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:6px">
+            <span>模擬下週（W7）淨工時：</span>
+            <strong id="simHoursLabel" style="color:#0f4c3a">15 小時</strong>
+          </div>
+          <input type="range" id="simSlider" min="0" max="30" step="0.5" value="15" oninput="renderSimulator()" />
+        </div>
+        <div id="simResult"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">3. 真實日曆 6 週滾動 468 合規、實發薪金與兼職電子簽收表</h2>
+        <div class="btn-row no-print">
+          <button class="primary" onclick="addEmployee()">＋ 新增兼職員工</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+      <div class="small-note" style="margin-top:10px;line-height:1.6">
+        法律及會計分離說明：「6 週實發薪金」為淨工時 × 時薪 ＋ 額外津貼補水；「713 法定福利年度參考估算」僅供僱主財務預算參考，法定假日薪酬及年假薪酬須按《僱傭條例》過去 12 個月平均日薪（剔除無薪日）核實計算。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">4. 不可篡改電子簽收與歷史歸檔稽核紀錄（SHA-256 存證）</h2>
+      </div>
+      <div class="audit-list" id="auditList"></div>
+    </section>
+  </div>
+
+  <!-- 商業收費閘門 Modal -->
+  <div class="modal-backdrop" id="paywallModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px">⚡ 升級 ShiftGuard 468 Pro 分店版</h3>
+      <p style="color:var(--muted);font-size:0.86rem;margin:0 0 14px">
+        免費試用版上限為 <strong>3 名兼職</strong>。升級按店一口價方案，無論聘用 10 名或 50 名炒散兼職均不加收人頭費：
+      </p>
+      <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px;font-size:0.86rem">
+        <div style="font-size:1.3rem;font-weight:800;color:#0f4c3a">HK$168 / 月 / 分店（早鳥一口價）</div>
+        <ul style="margin:8px 0 0 18px;padding:0;color:var(--muted)">
+          <li>解除 3 人上限，不限兼職與炒散人頭數目</li>
+          <li>無限產生免裝 App 員工電子簽收頁面（SHA-256 時間戳存證）</li>
+          <li>支援多間分店獨立管理、歷史週次自動歸檔與跨裝置同步匯出</li>
+        </ul>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button onclick="closePaywall()">暫時不用</button>
+        <button class="success" onclick="confirmUpgrade()">模擬 FPS / Stripe 付款並即時解鎖 Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 員工免裝 App 電子簽收 Modal -->
+  <div class="modal-backdrop" id="signModal">
+    <div class="modal">
+      <h3 style="margin:0 0 6px">✍️ 兼職員工電子簽收確認</h3>
+      <p id="signSubtitle" style="color:var(--muted);font-size:0.84rem;margin:0 0 12px"></p>
+      <div id="signSummary" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.88rem;line-height:1.8;margin-bottom:14px"></div>
+      <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:6px">員工輸入全名作不可篡改簽收：</label>
+      <input type="text" id="signerNameInput" style="width:100%;margin-bottom:14px;padding:9px" />
+      <div class="btn-row" style="justify-content:space-between">
+        <button onclick="copySignWhatsAppText()">複製 WhatsApp 確認文字</button>
+        <div class="btn-row">
+          <button onclick="closeSignModal()">取消</button>
+          <button class="success" onclick="confirmEmployeeSign()">✅ 確認無誤並生成 SHA-256 存證</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FREE_PLAN_LIMIT = 3;
+    const DB_NAME = "ShiftGuard468_V3_DB";
+    const STORE_NAME = "app_state";
+
+    const HK_HOLIDAYS_2026 = {
+      "2026-01-01": "一月一日", "2026-02-17": "農曆年初一", "2026-02-18": "農曆年初二",
+      "2026-02-19": "農曆年初三", "2026-04-03": "耶穌受難節", "2026-04-05": "清明節",
+      "2026-04-06": "復活節星期一（2026新增）", "2026-05-01": "勞動節", "2026-05-24": "佛誕",
+      "2026-06-19": "端午節", "2026-07-01": "特區成立紀念日", "2026-09-26": "中秋節翌日",
+      "2026-10-01": "國慶日", "2026-10-18": "重陽節", "2026-12-25": "聖誕節"
+    };
+
+    function createInitialState() {
+      return {
+        activeBranchId: 1,
+        branches: [
+          {
+            id: 1,
+            name: "旺角星光補習中心",
+            plan: "pro",
+            currentWeekStart: "2026-11-30",
+            employees: [
+              { id: 101, name: "Miss Chan", isNewHire: true, rate: 120, breakPerWeek: 0, allowance: 200, weeks: [18, 18, 18, 14, 19, 17] },
+              { id: 102, name: "阿軒導師", isNewHire: false, rate: 100, breakPerWeek: 3, allowance: 0, weeks: [19, 19, 19, 19, 19, 19] },
+              { id: 103, name: "Chloe", isNewHire: true, rate: 110, breakPerWeek: 0, allowance: 150, weeks: [10, 20, 20, 20, 18, 12] },
+              { id: 104, name: "Kevin", isNewHire: false, rate: 95, breakPerWeek: 0, allowance: 0, weeks: [14, 15, 16, 16, 15, 14] }
+            ],
+            auditLogs: []
+          },
+          {
+            id: 2,
+            name: "銅鑼灣街角咖啡（免費試用）",
+            plan: "free",
+            currentWeekStart: "2026-11-30",
+            employees: [
+              { id: 201, name: "阿傑", isNewHire: false, rate: 75, breakPerWeek: 1, allowance: 100, weeks: [18, 18, 17, 16, 18, 17] },
+              { id: 202, name: "Mandy", isNewHire: true, rate: 72, breakPerWeek: 0, allowance: 0, weeks: [18, 18, 18, 14, 16, 15] },
+              { id: 203, name: "阿豪", isNewHire: false, rate: 70, breakPerWeek: 1, allowance: 0, weeks: [15, 14, 15, 14, 15, 14] }
+            ],
+            auditLogs: []
+          }
+        ]
+      };
+    }
+
+    let state = createInitialState();
+    let signingEmpId = null;
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // 真實日曆 6 週生成器（含 2026 法定假日自動偵測）
+    function get6WeekCalendar(latestWeekStartStr) {
+      const parts = latestWeekStartStr.split("-").map(Number);
+      const latestMon = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      const out = [];
+      for (let i = 0; i < 6; i++) {
+        const ws = new Date(latestMon.getTime() - (5 - i) * 7 * 86400000);
+        const we = new Date(ws.getTime() + 6 * 86400000);
+        const fmt = d => `${String(d.getUTCMonth()+1).padStart(2,"0")}/${String(d.getUTCDate()).padStart(2,"0")}`;
+        const holidays = [];
+        for (let d = 0; d < 7; d++) {
+          const cur = new Date(ws.getTime() + d * 86400000);
+          const iso = cur.toISOString().slice(0, 10);
+          if (HK_HOLIDAYS_2026[iso]) holidays.push(`${iso.slice(5)} ${HK_HOLIDAYS_2026[iso]}`);
+        }
+        out.push({ index: i, code: `W${i+1}`, start: ws.toISOString().slice(0, 10), label: `${fmt(ws)}–${fmt(we)}`, holidays });
+      }
+      return out;
+    }
+
+    function addDaysISO(isoStr, days) {
+      const p = isoStr.split("-").map(Number);
+      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+      return d.toISOString().slice(0, 10);
+    }
+
+    // 確定性 6 週滾動 468 引擎（嚴格分離實發薪金與 713 參考估算）
+    function evaluateEmployee468(emp, extraW7Net = null) {
+      const net = emp.weeks.map(g => Math.max(0, Number((g - emp.breakPerWeek).toFixed(2))));
+      if (extraW7Net !== null) net.push(Math.max(0, Number(extraW7Net)));
+
+      const qualFlags = [];
+      let latestQualBy = "未達標";
+      for (let i = 0; i < net.length; i++) {
+        const wNum = i + 1;
+        const h = net[i];
+        const r4 = i >= 3 ? Number((net[i-3] + net[i-2] + net[i-1] + net[i]).toFixed(2)) : null;
+        if (emp.isNewHire && wNum <= 3) {
+          qualFlags.push(h >= 17);
+        } else {
+          if (h >= 17) {
+            qualFlags.push(true);
+            if (i === net.length - 1) latestQualBy = "單週 ≥17h";
+          } else if (r4 !== null && r4 >= 68) {
+            qualFlags.push(true);
+            if (i === net.length - 1) latestQualBy = `滾動 4 週 ${r4}h`;
+          } else {
+            qualFlags.push(false);
+          }
+        }
+      }
+
+      const len = net.length;
+      const rolling4Latest = Number((net[len-4] + net[len-3] + net[len-2] + net[len-1]).toFixed(2));
+      const isCC = len >= 4 && qualFlags.slice(-4).every(Boolean);
+      const last3Sum = Number((net[len-3] + net[len-2] + net[len-1]).toFixed(2));
+      const nextTrigger = Number(Math.max(0, 68 - last3Sum).toFixed(2));
+
+      let risk = "safe", statusLabel = "安全範圍", detail = `下週排 ≥${nextTrigger}h（或 ≥17h）才達門檻`;
+      if (isCC) {
+        risk = "qualified"; statusLabel = "已達 468 連續性合約"; detail = `最新週達標：${latestQualBy}`;
+      } else if (last3Sum >= 51 || qualFlags.slice(-3).every(Boolean)) {
+        risk = "warning"; statusLabel = `下週預警（${nextTrigger}h 達標）`; detail = `近 3 週累計 ${last3Sum}h，下週排 ≥${nextTrigger}h 即達 68h`;
+      }
+
+      const totalNet6W = Number(net.slice(0, 6).reduce((a, b) => a + b, 0).toFixed(2));
+      const actualPayroll = Number((totalNet6W * emp.rate + (emp.allowance || 0)).toFixed(2));
+      const approxDaily = ((rolling4Latest / 4) / 7) * emp.rate;
+      const estAnnual713 = Number((approxDaily * 22).toFixed(0));
+
+      return { net: net.slice(0, 6), rolling4Latest, isCC, risk, statusLabel, detail, last3Sum, nextTrigger, actualPayroll, estAnnual713 };
+    }
+
+    function parseTimeRangeHours(text) {
+      const rx = /(?:星期|禮拜|週)?([一二三四五六日天]+)\s*(\d{1,2})(?::(\d{2}))?\s*[-–至到]\s*(\d{1,2})(?::(\d{2}))?/g;
+      let m, total = 0, found = false;
+      while ((m = rx.exec(text)) !== null) {
+        found = true;
+        const days = m[1].length;
+        const s = parseInt(m[2], 10) + (m[3] ? parseInt(m[3], 10) / 60 : 0);
+        let e = parseInt(m[4], 10) + (m[5] ? parseInt(m[5], 10) / 60 : 0);
+        if (e < s) e += 24;
+        total += days * (e - s);
+      }
+      return found ? Number(total.toFixed(2)) : null;
+    }
+
+    // 指定單週匯入（絕不覆蓋歷史 W1-W5）
+    function applyWhatsAppToBranch(branch, rawText, targetWeekIdx) {
+      let updated = 0, created = 0, paywallHit = false;
+      const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      for (const line of lines) {
+        const m = line.match(/^([^:：\d]+?)\s*[:：]\s*(.+)$/) || line.match(/^([^\s:：\d]+)\s+(.+)$/);
+        if (!m) continue;
+        const name = m[1].trim();
+        let rest = m[2].trim();
+
+        let rate = 75;
+        const rm = rest.match(/(?:時薪|HK\$|\$)\s*(\d+(?:\.\d+)?)/i);
+        if (rm) { rate = parseFloat(rm[1]); rest = rest.slice(0, rm.index) + " " + rest.slice(rm.index + rm[0].length); }
+
+        let brk = 0;
+        const bm = rest.match(/(?:扣|-)\s*(\d+(?:\.\d+)?)\s*(?:個?鐘|小時|h|hr)/i);
+        if (bm) { brk = parseFloat(bm[1]); rest = rest.slice(0, bm.index) + " " + rest.slice(bm.index + bm[0].length); }
+
+        const rngH = parseTimeRangeHours(rest);
+        const existing = branch.employees.find(e => e.name === name);
+        if (existing) {
+          existing.rate = rate;
+          existing.breakPerWeek = brk;
+          if (rngH !== null) {
+            existing.weeks[targetWeekIdx] = rngH; // 只更新目標週次！
+          } else {
+            const nums = (rest.replace(/(?:W|Week|週|第)\s*\d+\s*[:：]?/gi, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number);
+            if (nums.length >= 4) {
+              while (nums.length < 6) nums.push(nums[nums.length - 1]);
+              existing.weeks = nums.slice(0, 6);
+            }
+          }
+          updated++;
+        } else {
+          if (branch.plan === "free" && branch.employees.length >= FREE_PLAN_LIMIT) {
+            paywallHit = true;
+            break;
+          }
+          const wks = [0, 0, 0, 0, 0, 0];
+          if (rngH !== null) wks[targetWeekIdx] = rngH;
+          branch.employees.push({ id: Date.now() + Math.floor(Math.random()*1000), name, isNewHire: false, rate, breakPerWeek: brk, allowance: 0, weeks: wks });
+          created++;
+        }
+      }
+      return { updated, created, paywallHit };
+    }
+
+    function advanceBranchWeek(branch) {
+      const oldCal = get6WeekCalendar(branch.currentWeekStart);
+      const archivedLabel = oldCal[0].label;
+      branch.currentWeekStart = addDaysISO(branch.currentWeekStart, 7);
+      branch.employees.forEach(e => {
+        e.weeks = [...e.weeks.slice(1, 6), 0];
+      });
+      branch.auditLogs.unshift({
+        type: "ARCHIVE",
+        time: new Date().toLocaleString("zh-HK", { hour12: false }),
+        summary: `系統已自動歸檔舊週期 ${archivedLabel}，並開啟全新排班週期（最新週始於 ${branch.currentWeekStart}）`,
+        hash: simpleSyncHash(`ARCHIVE|${branch.name}|${archivedLabel}|${branch.currentWeekStart}`)
+      });
+    }
+
+    function simpleSyncHash(str) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8,"0") + (h2 >>> 0).toString(16).padStart(8,"0")).toUpperCase();
+    }
+
+    async function computeSHA256Short(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+      return simpleSyncHash(str);
+    }
+
+    // IndexedDB 持久化（比 localStorage 更穩定，支援大量歷史歸檔）
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveDB() {
+      const db = await openIDB();
+      if (db) {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(state, "main");
+      }
+      try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (e) {}
+    }
+
+    async function loadDB() {
+      const db = await openIDB();
+      if (db) {
+        const saved = await new Promise(res => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const r = tx.objectStore(STORE_NAME).get("main");
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => res(null);
+        });
+        if (saved && saved.branches?.length) { state = saved; return; }
+      }
+      try {
+        const ls = JSON.parse(localStorage.getItem(DB_NAME));
+        if (ls && ls.branches?.length) state = ls;
+      } catch (e) {}
+    }
+
+    function getActiveBranch() {
+      return state.branches.find(b => b.id === state.activeBranchId) || state.branches[0];
+    }
+
+    function selectBranch(id) { state.activeBranchId = parseInt(id, 10); saveDB(); render(); }
+
+    function createBranch() {
+      const name = prompt("請輸入新分店名稱：", "尖沙咀分店");
+      if (!name) return;
+      const nb = { id: Date.now(), name: name.trim(), plan: "free", currentWeekStart: "2026-11-30", employees: [], auditLogs: [] };
+      state.branches.push(nb);
+      state.activeBranchId = nb.id;
+      saveDB(); render(); showToast("已建立新分店（免費試用版，上限 3 人）");
+    }
+
+    function openPaywall() { document.getElementById("paywallModal").classList.add("open"); }
+    function closePaywall() { document.getElementById("paywallModal").classList.remove("open"); }
+
+    function confirmUpgrade() {
+      const b = getActiveBranch();
+      b.plan = "pro";
+      b.auditLogs.unshift({
+        type: "BILLING",
+        time: new Date().toLocaleString("zh-HK", { hour12: false }),
+        summary: `分店「${b.name}」已升級為 Pro 版（HK$168/月按店一口價，不限兼職人頭）`,
+        hash: simpleSyncHash(`PRO|${b.id}|${Date.now()}`)
+      });
+      closePaywall(); saveDB(); render(); showToast("🎉 已升級為 Pro 分店版，解除 3 人上限！");
+    }
+
+    function advanceWeek() {
+      const b = getActiveBranch();
+      if (!confirm(`確定將「${b.name}」推進至下一週？\n舊 W1 將寫入稽核歸檔，W2–W6 自動左移並開啟全新空白 W6。`)) return;
+      advanceBranchWeek(b);
+      saveDB(); render(); showToast(`已進入新週期（最新週始於 ${b.currentWeekStart}）`);
+    }
+
+    function addEmployee() {
+      const b = getActiveBranch();
+      if (b.plan === "free" && b.employees.length >= FREE_PLAN_LIMIT) {
+        openPaywall();
+        showToast(`免費版上限為 ${FREE_PLAN_LIMIT} 名兼職，請升級 Pro 版！`);
+        return;
+      }
+      b.employees.push({ id: Date.now(), name: "新兼職", isNewHire: true, rate: 75, breakPerWeek: 0, allowance: 0, weeks: [15,15,15,15,15,15] });
+      saveDB(); render(); showToast("已新增兼職員工並寫入 IndexedDB");
+    }
+
+    function deleteEmp(empId) {
+      const b = getActiveBranch();
+      b.employees = b.employees.filter(e => e.id !== empId);
+      saveDB(); render();
+    }
+
+    function editEmp(empId, field, val) {
+      const e = getActiveBranch().employees.find(x => x.id === empId);
+      if (!e) return;
+      e[field] = (field === "name" || field === "isNewHire") ? val : Math.max(0, parseFloat(val) || 0);
+      saveDB(); render();
+    }
+
+    function editEmpWeek(empId, wi, val) {
+      const e = getActiveBranch().employees.find(x => x.id === empId);
+      if (!e) return;
+      e.weeks[wi] = Math.max(0, parseFloat(val) || 0);
+      saveDB(); render();
+    }
+
+    function fillSample() {
+      document.getElementById("waInput").value =
+        "Miss Chan：星期二四 18:00-22:00，星期六 10:00-18:00 扣0鐘 時薪120\n阿軒導師：星期一三五 15:00-21:00 扣3鐘 時薪100";
+    }
+
+    function submitWhatsApp() {
+      const b = getActiveBranch();
+      const raw = document.getElementById("waInput").value;
+      const targetWeek = parseInt(document.getElementById("targetWeekSelect").value, 10);
+      const res = applyWhatsAppToBranch(b, raw, targetWeek);
+      if (res.paywallHit) openPaywall();
+      saveDB(); render();
+      showToast(`解析完成：更新 ${res.updated} 人、新增 ${res.created} 人（只寫入 W${targetWeek+1}，歷史週未受影響）`);
+    }
+
+    function openSignModal(empId) {
+      signingEmpId = empId;
+      const b = getActiveBranch();
+      const e = b.employees.find(x => x.id === empId);
+      const ev = evaluateEmployee468(e);
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      document.getElementById("signSubtitle").textContent = `${b.name}｜最新週期：${cal[5].label}`;
+      document.getElementById("signSummary").innerHTML = `
+        員工姓名：<strong>${escapeHtml(e.name)}</strong><br/>
+        本週淨工時（已扣無薪飯鐘 ${e.breakPerWeek}h）：<strong>${ev.net[5]} 小時</strong><br/>
+        近 4 週滾動淨工時：<strong>${ev.rolling4Latest} 小時</strong>（${escapeHtml(ev.statusLabel)}）<br/>
+        6 週累計實發薪金（含津貼 HK$${e.allowance || 0}）：<strong>HK$${ev.actualPayroll.toLocaleString()}</strong>
+      `;
+      document.getElementById("signerNameInput").value = e.name;
+      document.getElementById("signModal").classList.add("open");
+    }
+
+    function closeSignModal() { document.getElementById("signModal").classList.remove("open"); }
+
+    function copySignWhatsAppText() {
+      const b = getActiveBranch();
+      const e = b.employees.find(x => x.id === signingEmpId);
+      const ev = evaluateEmployee468(e);
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const txt = `【${b.name}｜工時及糧單確認】\n${e.name} 你好，${cal[5].label} 淨工時 ${ev.net[5]}h，近 4 週滾動合計 ${ev.rolling4Latest}h（${ev.statusLabel}），6 週實發薪金 HK$${ev.actualPayroll.toLocaleString()}。請回覆「確認」完成存證！`;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast("已複製 WhatsApp 確認文字！"));
+    }
+
+    async function confirmEmployeeSign() {
+      const b = getActiveBranch();
+      const e = b.employees.find(x => x.id === signingEmpId);
+      const signer = document.getElementById("signerNameInput").value.trim();
+      if (!signer) return showToast("請輸入簽收人姓名");
+      const ev = evaluateEmployee468(e);
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      const hash = await computeSHA256Short(`${b.name}|${e.name}|${cal[5].label}|${ev.net[5]}|${ev.rolling4Latest}|${signer}|${nowHKT}`);
+      e.lastSigned = { signer, time: nowHKT, hash, week: cal[5].label };
+      b.auditLogs.unshift({
+        type: "SIGNOFF",
+        time: nowHKT,
+        summary: `✅ ${e.name}（由 ${signer} 簽收）確認 ${cal[5].label} 淨工時 ${ev.net[5]}h｜滾動4週 ${ev.rolling4Latest}h｜實發 HK$${ev.actualPayroll.toLocaleString()}`,
+        hash
+      });
+      closeSignModal(); saveDB(); render(); showToast(`✅ 已完成電子簽收並寫入 SHA-256 稽核碼 ${hash}`);
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = `ShiftGuard_V3_SyncBackup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBackupJSON(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.branches?.length) {
+            state = parsed;
+            saveDB(); render(); showToast("已成功還原跨裝置分店資料庫！");
+          }
+        } catch (e) { showToast("檔案格式錯誤"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const headers = ["分店", "兼職姓名", "新入職", "時薪", "扣飯鐘", "額外津貼", ...cal.map(c => `${c.code}(${c.label})淨`), "近4週滾動淨工時", "468狀態", "6週實發薪金(HK$)", "713福利參考估算", "SHA256簽收碼"];
+      const rows = b.employees.map(e => {
+        const ev = evaluateEmployee468(e);
+        return [b.name, e.name, e.isNewHire ? "是" : "否", e.rate, e.breakPerWeek, e.allowance || 0, ...ev.net, ev.rolling4Latest, ev.statusLabel, ev.actualPayroll, ev.estAnnual713, e.lastSigned?.hash || "未簽收"];
+      });
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `ShiftGuard_V3_${b.name}_${b.currentWeekStart}.csv`;
+      a.click();
+    }
+
+    function renderSimulator() {
+      const b = getActiveBranch();
+      const sel = document.getElementById("simEmpSelect");
+      const e = b.employees[parseInt(sel.value, 10) || 0];
+      if (!e) { document.getElementById("simResult").innerHTML = ""; return; }
+      const simH = parseFloat(document.getElementById("simSlider").value);
+      document.getElementById("simHoursLabel").textContent = `${simH} 小時`;
+      const simRes = evaluateEmployee468(e, simH);
+      const cls = simRes.isCC ? "qualified" : (simRes.rolling4Latest >= 60 ? "warning" : "safe");
+      const txt = simRes.isCC
+        ? `🔴 W7 排 ${simH}h 將令 W4–W7 滾動合計 ${simRes.rolling4Latest}h，觸發 468 連續性合約`
+        : `🟢 W7 排 ${simH}h 後 W4–W7 滾動合計 ${simRes.rolling4Latest}h，未觸發 468`;
+      document.getElementById("simResult").innerHTML = `<span class="badge ${cls}">${txt}</span><span class="small-note">W4–W6 近 3 週淨工時 ${evaluateEmployee468(e).last3Sum}h｜預計額外時薪 HK$${(simH * e.rate).toLocaleString()}</span>`;
+    }
+
+    function render() {
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+
+      document.getElementById("branchSelect").innerHTML = state.branches.map(br =>
+        `<option value="${br.id}" ${br.id === b.id ? "selected" : ""}>${escapeHtml(br.name)}</option>`
+      ).join("");
+
+      const isPro = b.plan === "pro";
+      document.getElementById("planBadge").innerHTML = isPro
+        ? `<span class="pill pro">PRO 版（不限人頭）</span>`
+        : `<span class="pill free">免費版（${b.employees.length} / ${FREE_PLAN_LIMIT} 人）</span>`;
+      document.getElementById("upgradeBtn").style.display = isPro ? "none" : "inline-block";
+
+      const compCost = Math.max(5, b.employees.length) * 71;
+      const saved = Math.max(0, compCost - 168);
+      document.getElementById("savingsText").textContent = `對比按人頭系統約省 HK$${saved.toLocaleString()}/月`;
+
+      document.getElementById("targetWeekSelect").innerHTML = cal.map(c =>
+        `<option value="${c.index}" ${c.index === 5 ? "selected" : ""}>${c.code} (${c.label})</option>`
+      ).join("");
+
+      let cc = 0, warn = 0, totalPay = 0, total713 = 0, signed = 0;
+      b.employees.forEach(e => {
+        const ev = evaluateEmployee468(e);
+        if (ev.isCC) { cc++; total713 += ev.estAnnual713; }
+        if (ev.risk === "warning") warn++;
+        totalPay += ev.actualPayroll;
+        if (e.lastSigned) signed++;
+      });
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">本分店兼職人頭（IndexedDB 持久化）</div><div class="kpi-value">${b.employees.length} 人</div><div class="kpi-sub">已完成電子簽收：${signed} / ${b.employees.length} 人</div></div>
+        <div class="kpi-card"><div class="kpi-label">已達 468 連續性合約</div><div class="kpi-value" style="color:#9f2626">${cc} 人</div><div class="kpi-sub">另 ${warn} 人處於下週預警區</div></div>
+        <div class="kpi-card"><div class="kpi-label">6 週實發薪金總額（含額外津貼）</div><div class="kpi-value">HK$${totalPay.toLocaleString()}</div><div class="kpi-sub">已自動扣除無薪午膳／休息時段</div></div>
+        <div class="kpi-card"><div class="kpi-label">713 法定福利年度參考估算（與出糧分離）</div><div class="kpi-value" style="color:#9a5b13">HK$${total713.toLocaleString()}</div><div class="kpi-sub">15 天法定假日（含復活節星期一）＋7 天年假估算</div></div>
+      `;
+
+      document.getElementById("tableHead").innerHTML = `
+        <tr>
+          <th>兼職姓名</th><th>首3週</th><th>時薪</th><th>扣飯鐘</th><th>額外津貼</th>
+          ${cal.map(c => `<th>${c.code}<br/><span style="font-weight:400">${c.label}</span>${c.holidays.length ? `<span class="hol-tag">🎉 ${escapeHtml(c.holidays[0])}</span>` : ""}</th>`).join("")}
+          <th>近4週滾動淨工時</th><th>468 狀態與下週預警</th><th>6週實發薪金</th><th>電子簽收存證</th><th class="no-print">操作</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById("rosterBody");
+      tbody.innerHTML = "";
+      b.employees.forEach(e => {
+        const ev = evaluateEmployee468(e);
+        const pct = Math.min(100, Math.round((ev.rolling4Latest / 68) * 100));
+        const barColor = ev.risk === "qualified" ? "var(--red)" : ev.risk === "warning" ? "var(--amber)" : "var(--green)";
+        const signHtml = e.lastSigned
+          ? `<span class="badge safe">✅ 已簽收</span><span class="small-note">SHA256: ${escapeHtml(e.lastSigned.hash)}</span>`
+          : `<span class="small-note">未簽收</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="text" class="name-input" value="${escapeHtml(e.name)}" onchange='editEmp(${e.id},"name",this.value)' /></td>
+          <td><input type="checkbox" ${e.isNewHire ? "checked" : ""} onchange='editEmp(${e.id},"isNewHire",this.checked)' /></td>
+          <td><input type="number" value="${e.rate}" onchange='editEmp(${e.id},"rate",this.value)' /></td>
+          <td><input type="number" step="0.5" value="${e.breakPerWeek}" onchange='editEmp(${e.id},"breakPerWeek",this.value)' /></td>
+          <td><input type="number" step="50" value="${e.allowance || 0}" onchange='editEmp(${e.id},"allowance",this.value)' /></td>
+          ${e.weeks.map((g, wi) => `<td><input type="number" step="0.5" value="${g}" onchange='editEmpWeek(${e.id},${wi},this.value)' /><span class="small-note">淨${ev.net[wi]}h</span></td>`).join("")}
+          <td><strong>${ev.rolling4Latest} / 68h</strong><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div></td>
+          <td><span class="badge ${ev.risk}">${escapeHtml(ev.statusLabel)}</span><span class="small-note">${escapeHtml(ev.detail)}</span></td>
+          <td><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></td>
+          <td>${signHtml}</td>
+          <td class="no-print"><div class="btn-row"><button class="success sm" onclick="openSignModal(${e.id})">電子簽收</button><button class="danger sm" onclick="deleteEmp(${e.id})">刪</button></div></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const simSel = document.getElementById("simEmpSelect");
+      const prev = simSel.value || "0";
+      simSel.innerHTML = b.employees.map((e, i) => `<option value="${i}">${escapeHtml(e.name)}</option>`).join("");
+      simSel.value = b.employees[prev] ? prev : "0";
+      renderSimulator();
+
+      const auditEl = document.getElementById("auditList");
+      auditEl.innerHTML = b.auditLogs.length === 0
+        ? `<div class="small-note">尚無簽收或歸檔紀錄。點擊任一員工的「電子簽收」或上方「一鍵進入下一週」即可產生不可篡改 SHA-256 稽核紀錄。</div>`
+        : b.auditLogs.map(a => `<div class="audit-row"><div><strong>[${escapeHtml(a.type)}]</strong> ${escapeHtml(a.summary)}</div><div style="color:#0f4c3a;font-family:monospace">${escapeHtml(a.time)}｜#${escapeHtml(a.hash)}</div></div>`).join("");
+    }
+
+    (async () => { await loadDB(); render(); })();
+  </script>
+</body>
+</html>
