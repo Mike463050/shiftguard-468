@@ -164,11 +164,12 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>🛡️ ShiftGuard 468 <span class="pill pro">香港中小企合規版</span> <span class="pill">2026 年 468 新制專用</span></h1>
-        <p>專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證</p>
+        <h1 id="brandTitle">🛡️ ShiftGuard 468 <span class="pill pro">香港中小企合規版</span> <span class="pill">2026 年 468 新制專用</span></h1>
+        <p id="brandSub">專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證</p>
       </div>
       <div class="btn-row no-print">
-        <button onclick="exportBackupJSON()">匯出跨裝置同步檔</button>
+        <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+        <button onclick="exportBackupJSON()" data-i18n="btnExportJson">匯出備份檔</button>
         <button onclick="document.getElementById('importFile').click()">還原同步檔</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
         <button onclick="exportCSV()">匯出舉證 CSV</button>
@@ -194,7 +195,7 @@
 
     <section class="card no-print">
       <div class="card-header">
-        <h2 class="card-title">1. WhatsApp 廣東話報更「指定單週」匯入（不覆蓋過往歷史週次）</h2>
+        <h2 class="card-title" id="sec1Title">1. WhatsApp 報更「指定單週」匯入（不覆蓋過往歷史週次）</h2>
         <div class="btn-row">
           <label style="font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:6px">
             只寫入目標週次：
@@ -210,7 +211,7 @@
 
     <section class="card no-print">
       <div class="card-header">
-        <h2 class="card-title">2. 下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）</h2>
+        <h2 class="card-title" id="sec2Title">2. 下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）</h2>
       </div>
       <div class="sim-box">
         <div>
@@ -230,14 +231,18 @@
 
     <section class="card no-print">
       <div class="card-header">
-        <h2 class="card-title">🤖 AI 智能排班與 468 風險顧問（即時自動診斷）</h2>
+        <h2 class="card-title" id="aiAdvisorTitle">🤖 AI 智能排班與 468 風險顧問（即時自動診斷）</h2>
+        <div class="btn-row">
+          <button class="primary sm" id="ttsBtn" onclick="speakAIAdvisor()">🔊 語音播報風險簡報</button>
+          <button class="sm" onclick="stopSpeaking()">⏹ 停止播報</button>
+        </div>
       </div>
       <div id="aiAdvisorBox" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:0.86rem;line-height:1.8"></div>
     </section>
 
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">3. 真實日曆 6 週滾動 468 合規、實發薪金與兼職電子簽收表</h2>
+        <h2 class="card-title" id="sec3Title">3. 真實日曆 6 週滾動 468 合規、實發薪金與兼職電子簽收表</h2>
         <div class="btn-row no-print">
           <button class="primary" onclick="addEmployee()">＋ 新增兼職員工</button>
         </div>
@@ -255,7 +260,7 @@
 
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">4. 員工工時確認與歷史週次稽核存證紀錄</h2>
+        <h2 class="card-title" id="sec4Title">4. 員工工時確認與歷史週次稽核存證紀錄</h2>
       </div>
       <div class="audit-list" id="auditList"></div>
     </section>
@@ -459,6 +464,20 @@
         return `${h}:${min || "00"}`;
       });
       s = s.replace(/(\d{1,2})(?::(\d{2}))?\s*am/gi, (_, hr, min) => `${parseInt(hr, 10)}:${min || "00"}`);
+      // 支援英文星期簡寫轉為統一計日符號 (Mon/Tue/Wed/Thu/Fri/Sat/Sun)
+      s = s.replace(/\b(?:monday|mon)\b/gi, "星期一")
+           .replace(/\b(?:tuesday|tues|tue)\b/gi, "星期二")
+           .replace(/\b(?:wednesday|wed)\b/gi, "星期三")
+           .replace(/\b(?:thursday|thurs|thu)\b/gi, "星期四")
+           .replace(/\b(?:friday|fri)\b/gi, "星期五")
+           .replace(/\b(?:saturday|sat)\b/gi, "星期六")
+           .replace(/\b(?:sunday|sun)\b/gi, "星期日")
+           .replace(/(星期[一二三四五六日天])\s*[,、\/\&]+\s*(?=星期)/g, "$1")
+           .replace(/星期([一二三四五六日天])星期/g, "星期$1");
+      // 壓縮連續「星期一星期三星期五」->「星期一三五」
+      while (/星期([一二三四五六日天]+)星期([一二三四五六日天])/.test(s)) {
+        s = s.replace(/星期([一二三四五六日天]+)星期([一二三四五六日天])/g, "星期$1$2");
+      }
       return s;
     }
 
@@ -780,6 +799,67 @@
     }
 
 
+
+    // === 雙語切換（繁體中文 zh-HK / English en）＋ AI 語音播報（Text-to-Speech） ===
+    let currentLang = "zh";
+    let lastAdvisorPlainText = "";
+
+    function toggleLang() {
+      currentLang = currentLang === "zh" ? "en" : "zh";
+      applyLanguageUI();
+      render();
+      showToast(currentLang === "en" ? "Switched to English mode (Times New Roman)" : "已切換為繁體中文（宋體）");
+    }
+
+    function applyLanguageUI() {
+      const en = currentLang === "en";
+      document.getElementById("langBtn").textContent = en ? "🌐 繁體中文" : "🌐 English";
+      document.getElementById("brandTitle").innerHTML = en
+        ? `🛡️ ShiftGuard 468 <span class="pill pro">HK SME Compliance Edition</span> <span class="pill">2026 468 Ordinance Ready</span>`
+        : `🛡️ ShiftGuard 468 <span class="pill pro">香港中小企合規版</span> <span class="pill">2026 年 468 新制專用</span>`;
+      document.getElementById("brandSub").textContent = en
+        ? "Built for Hong Kong tutoring centres, cafés & retail shops | WhatsApp roster parsing, 468 alerts & payroll audit logs"
+        : "專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證";
+      document.getElementById("sec1Title").textContent = en
+        ? "1. WhatsApp Roster Single-Week Import (Cantonese & English Supported)"
+        : "1. WhatsApp 報更「指定單週」匯入（不覆蓋過往歷史週次）";
+      document.getElementById("sec2Title").textContent = en
+        ? "2. Next-Week What-If 468 Threshold Simulator"
+        : "2. 下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）";
+      document.getElementById("aiAdvisorTitle").textContent = en
+        ? "🤖 AI Scheduling & 468 Risk Advisor (Live Diagnostics)"
+        : "🤖 AI 智能排班與 468 風險顧問（即時自動診斷）";
+      document.getElementById("sec3Title").textContent = en
+        ? "3. 6-Week Rolling 468 Compliance, 4-Week Payroll & Staff Sign-Off"
+        : "3. 真實日曆 6 週滾動 468 合規、實發薪金與兼職電子簽收表";
+      document.getElementById("sec4Title").textContent = en
+        ? "4. Staff Sign-Off & Weekly Archive Audit Log"
+        : "4. 員工工時確認與歷史週次稽核存證紀錄";
+      document.getElementById("ttsBtn").textContent = en ? "🔊 Play AI Voice Briefing" : "🔊 語音播報風險簡報";
+      document.getElementById("voiceBtn").textContent = en ? "🎙️ Voice Roster Input" : "🎙️ 廣東話語音報更";
+    }
+
+    function speakAIAdvisor() {
+      if (!("speechSynthesis" in window)) {
+        return showToast(currentLang === "en" ? "Speech synthesis not supported in this browser." : "此瀏覽器不支援語音播報功能");
+      }
+      window.speechSynthesis.cancel();
+      const text = lastAdvisorPlainText || (currentLang === "en" ? "All staff are currently within safe 468 thresholds." : "本分店目前所有兼職員工均處於安全範圍。");
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      utter.rate = currentLang === "en" ? 1.0 : 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang.toLowerCase().includes(currentLang === "en" ? "en-gb" : "zh-hk"))
+        || voices.find(v => v.lang.toLowerCase().startsWith(currentLang === "en" ? "en" : "zh"));
+      if (preferred) utter.voice = preferred;
+      window.speechSynthesis.speak(utter);
+      showToast(currentLang === "en" ? "🔊 Playing AI 468 risk briefing..." : "🔊 正在以廣東話播報 468 風險簡報…");
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
     // === 廣東話瀏覽器語音報更（免 API Key，支援 Chrome / Safari zh-HK） ===
     let voiceRec = null;
     function toggleCantoneseVoice() {
@@ -793,7 +873,7 @@
         return;
       }
       voiceRec = new SR();
-      voiceRec.lang = "zh-HK";
+      voiceRec.lang = currentLang === "en" ? "en-US" : "zh-HK";
       voiceRec.continuous = false;
       voiceRec.interimResults = false;
       btn.textContent = "🔴 聆聽廣東話中…（再按停止）";
@@ -814,19 +894,36 @@
     function renderAIAdvisor(branch) {
       const box = document.getElementById("aiAdvisorBox");
       if (!box) return;
+      const en = currentLang === "en";
       const tips = [];
+      const plain = [];
       branch.employees.forEach(e => {
         const ev = evaluateEmployee468(e);
         if (ev.isCC) {
-          tips.push(`🔴 <strong>${escapeHtml(e.name)}</strong> 已達 468 連續性合約（近 4 週 ${ev.rolling4Latest}h），請確認已納入 2026 年 15 天法定假日及有薪病假保障，並預留約 <strong>HK$${ev.estAnnual713.toLocaleString()}/年</strong> 福利預算。`);
+          if (en) {
+            tips.push(`🔴 <strong>${escapeHtml(e.name)}</strong> qualifies under the 468 Continuous Contract rule (${ev.rolling4Latest}h over 4 weeks). Ensure inclusion in 2026 statutory holidays (15 days incl. Easter Monday) and budget approx. <strong>HK$${ev.estAnnual713.toLocaleString()}/yr</strong>.`);
+            plain.push(`${e.name} has reached the 468 continuous contract threshold with ${ev.rolling4Latest} hours. Please budget approximately ${ev.estAnnual713} Hong Kong dollars annually for statutory benefits.`);
+          } else {
+            tips.push(`🔴 <strong>${escapeHtml(e.name)}</strong> 已達 468 連續性合約（近 4 週 ${ev.rolling4Latest}h），請確認已納入 2026 年 15 天法定假日及有薪病假保障，並預留約 <strong>HK$${ev.estAnnual713.toLocaleString()}/年</strong> 福利預算。`);
+            plain.push(`${e.name}已經達到 468 連續性合約門檻，近四週累計${ev.rolling4Latest}小時，建議預留每年約港幣${ev.estAnnual713}元法定福利預算。`);
+          }
         } else if (ev.risk === "warning") {
           const safeCap = Math.max(0, Number((ev.nextTrigger - 0.5).toFixed(1)));
-          tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> 處於高度預警區（近 3 週已累積 ${ev.last3Sum}h）：下週排滿 <strong>${ev.nextTrigger}h</strong> 即會跨過 68h 門檻；如需控制成本，建議下週上限留意 <strong>${safeCap}h</strong> 內，或提前規劃福利預算。`);
+          if (en) {
+            tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> is approaching the 468 threshold (${ev.last3Sum}h over last 3 weeks): scheduling <strong>${ev.nextTrigger}h</strong> next week will hit 68h. Keep under <strong>${safeCap}h</strong> to stay below threshold.`);
+            plain.push(`Warning: ${e.name} has worked ${ev.last3Sum} hours over the past three weeks. Scheduling ${ev.nextTrigger} hours next week will cross the 68-hour rule.`);
+          } else {
+            tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> 處於高度預警區（近 3 週已累積 ${ev.last3Sum}h）：下週排滿 <strong>${ev.nextTrigger}h</strong> 即會跨過 68h 門檻；如需控制成本，建議下週上限留意 <strong>${safeCap}h</strong> 內，或提前規劃福利預算。`);
+            plain.push(`預警：${e.name}近三週已累積${ev.last3Sum}小時，下週排滿${ev.nextTrigger}小時就會跨過68小時門檻。`);
+          }
         }
       });
       if (tips.length === 0) {
-        tips.push("🟢 本分店目前所有兼職員工均處於安全工時範圍，暫無 468 突發福利成本風險。");
+        const msg = en ? "All part-time staff are currently within safe 468 thresholds." : "本分店目前所有兼職員工均處於安全工時範圍，暫無 468 突發福利成本風險。";
+        tips.push("🟢 " + msg);
+        plain.push(msg);
       }
+      lastAdvisorPlainText = plain.join(" ");
       box.innerHTML = tips.map(t => `<div style="margin-bottom:4px">${t}</div>`).join("");
     }
 
