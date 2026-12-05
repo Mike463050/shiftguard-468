@@ -27,9 +27,10 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; }
+    button, input, select, textarea { font-family: "Times New Roman", "Songti TC", "STSong", "Songti SC", "PMingLiU", "Noto Serif TC", Georgia, serif; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-family: "Times New Roman", "Songti TC", "STSong", "Songti SC", "PMingLiU", "Noto Serif TC", Georgia, serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
@@ -163,8 +164,8 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>🛡️ ShiftGuard 468 <span class="pill pro">V3 商業正式版</span> <span class="pill">IndexedDB ＋ SHA-256 簽收存證</span></h1>
-        <p>多間分店管理｜真實日曆週期＋2026 法定假日｜一鍵進入下週｜指定單週廣東話報更｜免裝 App 兼職電子簽收｜商業收費閘門</p>
+        <h1>🛡️ ShiftGuard 468 <span class="pill pro">香港中小企合規版</span> <span class="pill">2026 年 468 新制專用</span></h1>
+        <p>專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證</p>
       </div>
       <div class="btn-row no-print">
         <button onclick="exportBackupJSON()">匯出跨裝置同步檔</button>
@@ -240,13 +241,13 @@
         </table>
       </div>
       <div class="small-note" style="margin-top:10px;line-height:1.6">
-        法律及會計分離說明：「6 週實發薪金」為淨工時 × 時薪 ＋ 額外津貼補水；「713 法定福利年度參考估算」僅供僱主財務預算參考，法定假日薪酬及年假薪酬須按《僱傭條例》過去 12 個月平均日薪（剔除無薪日）核實計算。
+        法律及會計分離說明：「近 4 週實發薪金」為淨工時 × 時薪 ＋ 額外津貼補水；「713 法定福利年度參考估算」僅供僱主財務預算參考，法定假日薪酬及年假薪酬須按《僱傭條例》過去 12 個月平均日薪（剔除無薪日）核實計算。
       </div>
     </section>
 
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">4. 不可篡改電子簽收與歷史歸檔稽核紀錄（SHA-256 存證）</h2>
+        <h2 class="card-title">4. 員工工時確認與歷史週次稽核存證紀錄</h2>
       </div>
       <div class="audit-list" id="auditList"></div>
     </section>
@@ -269,7 +270,7 @@
       </div>
       <div class="btn-row" style="justify-content:flex-end">
         <button onclick="closePaywall()">暫時不用</button>
-        <button class="success" onclick="confirmUpgrade()">模擬 FPS / Stripe 付款並即時解鎖 Pro</button>
+        <button class="success" onclick="confirmUpgrade()">立即啟用 Pro 分店版（HK$168／月早鳥價）</button>
       </div>
     </div>
   </div>
@@ -286,7 +287,7 @@
         <button onclick="copySignWhatsAppText()">複製 WhatsApp 確認文字</button>
         <div class="btn-row">
           <button onclick="closeSignModal()">取消</button>
-          <button class="success" onclick="confirmEmployeeSign()">✅ 確認無誤並生成 SHA-256 存證</button>
+          <button class="success" onclick="confirmEmployeeSign()">✅ 確認工時無誤並建立存證</button>
         </div>
       </div>
     </div>
@@ -420,8 +421,8 @@
         risk = "warning"; statusLabel = `下週預警（${nextTrigger}h 達標）`; detail = `近 3 週累計 ${last3Sum}h，下週排 ≥${nextTrigger}h 即達 68h`;
       }
 
-      const totalNet6W = Number(net.slice(0, 6).reduce((a, b) => a + b, 0).toFixed(2));
-      const actualPayroll = Number((totalNet6W * emp.rate + (emp.allowance || 0)).toFixed(2));
+      const totalNet4W = Number(net.slice(2, 6).reduce((a, b) => a + b, 0).toFixed(2));
+      const actualPayroll = Number((totalNet4W * emp.rate + (emp.allowance || 0)).toFixed(2));
       const approxDaily = ((rolling4Latest / 4) / 7) * emp.rate;
       const estAnnual713 = Number((approxDaily * 22).toFixed(0));
 
@@ -429,11 +430,11 @@
     }
 
     function parseTimeRangeHours(text) {
-      const rx = /(?:星期|禮拜|週)?([一二三四五六日天]+)\s*(\d{1,2})(?::(\d{2}))?\s*[-–至到]\s*(\d{1,2})(?::(\d{2}))?/g;
+      const rx = /(?:星期|禮拜|週)?([一二三四五六日天][一二三四五六日天、,，\/\s]*?)\s*(\d{1,2})(?::(\d{2}))?\s*[-–至到]\s*(\d{1,2})(?::(\d{2}))?/g;
       let m, total = 0, found = false;
       while ((m = rx.exec(text)) !== null) {
         found = true;
-        const days = m[1].length;
+        const days = (m[1].match(/[一二三四五六日天]/g) || []).length;
         const s = parseInt(m[2], 10) + (m[3] ? parseInt(m[3], 10) / 60 : 0);
         let e = parseInt(m[4], 10) + (m[5] ? parseInt(m[5], 10) / 60 : 0);
         if (e < s) e += 24;
@@ -495,6 +496,7 @@
       branch.currentWeekStart = addDaysISO(branch.currentWeekStart, 7);
       branch.employees.forEach(e => {
         e.weeks = [...e.weeks.slice(1, 6), 0];
+        e.lastSigned = null;
       });
       branch.auditLogs.unshift({
         type: "ARCHIVE",
@@ -604,7 +606,7 @@
         return;
       }
       b.employees.push({ id: Date.now(), name: "新兼職", isNewHire: true, rate: 75, breakPerWeek: 0, allowance: 0, weeks: [15,15,15,15,15,15] });
-      saveDB(); render(); showToast("已新增兼職員工並寫入 IndexedDB");
+      saveDB(); render(); showToast("已新增兼職員工並自動儲存");
     }
 
     function deleteEmp(empId) {
@@ -653,7 +655,7 @@
         員工姓名：<strong>${escapeHtml(e.name)}</strong><br/>
         本週淨工時（已扣無薪飯鐘 ${e.breakPerWeek}h）：<strong>${ev.net[5]} 小時</strong><br/>
         近 4 週滾動淨工時：<strong>${ev.rolling4Latest} 小時</strong>（${escapeHtml(ev.statusLabel)}）<br/>
-        6 週累計實發薪金（含津貼 HK$${e.allowance || 0}）：<strong>HK$${ev.actualPayroll.toLocaleString()}</strong>
+        近 4 週實發薪金（含津貼 HK$${e.allowance || 0}）：<strong>HK$${ev.actualPayroll.toLocaleString()}</strong>
       `;
       document.getElementById("signerNameInput").value = e.name;
       document.getElementById("signModal").classList.add("open");
@@ -666,7 +668,7 @@
       const e = b.employees.find(x => x.id === signingEmpId);
       const ev = evaluateEmployee468(e);
       const cal = get6WeekCalendar(b.currentWeekStart);
-      const txt = `【${b.name}｜工時及糧單確認】\n${e.name} 你好，${cal[5].label} 淨工時 ${ev.net[5]}h，近 4 週滾動合計 ${ev.rolling4Latest}h（${ev.statusLabel}），6 週實發薪金 HK$${ev.actualPayroll.toLocaleString()}。請回覆「確認」完成存證！`;
+      const txt = `【${b.name}｜工時及糧單確認】\n${e.name} 你好，${cal[5].label} 淨工時 ${ev.net[5]}h，近 4 週滾動合計 ${ev.rolling4Latest}h（${ev.statusLabel}），近 4 週實發薪金 HK$${ev.actualPayroll.toLocaleString()}。請回覆「確認」完成存證！`;
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast("已複製 WhatsApp 確認文字！"));
     }
 
@@ -715,7 +717,7 @@
     function exportCSV() {
       const b = getActiveBranch();
       const cal = get6WeekCalendar(b.currentWeekStart);
-      const headers = ["分店", "兼職姓名", "新入職", "時薪", "扣飯鐘", "額外津貼", ...cal.map(c => `${c.code}(${c.label})淨`), "近4週滾動淨工時", "468狀態", "6週實發薪金(HK$)", "713福利參考估算", "SHA256簽收碼"];
+      const headers = ["分店", "兼職姓名", "新入職", "時薪", "扣飯鐘", "額外津貼", ...cal.map(c => `${c.code}(${c.label})淨`), "近4週滾動淨工時", "468狀態", "近4週實發薪金(HK$)", "713福利參考估算", "存證編號"];
       const rows = b.employees.map(e => {
         const ev = evaluateEmployee468(e);
         return [b.name, e.name, e.isNewHire ? "是" : "否", e.rate, e.breakPerWeek, e.allowance || 0, ...ev.net, ev.rolling4Latest, ev.statusLabel, ev.actualPayroll, ev.estAnnual713, e.lastSigned?.hash || "未簽收"];
@@ -774,9 +776,9 @@
       });
 
       document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi-card"><div class="kpi-label">本分店兼職人頭（IndexedDB 持久化）</div><div class="kpi-value">${b.employees.length} 人</div><div class="kpi-sub">已完成電子簽收：${signed} / ${b.employees.length} 人</div></div>
+        <div class="kpi-card"><div class="kpi-label">本分店兼職員工總數</div><div class="kpi-value">${b.employees.length} 人</div><div class="kpi-sub">已完成電子簽收：${signed} / ${b.employees.length} 人</div></div>
         <div class="kpi-card"><div class="kpi-label">已達 468 連續性合約</div><div class="kpi-value" style="color:#9f2626">${cc} 人</div><div class="kpi-sub">另 ${warn} 人處於下週預警區</div></div>
-        <div class="kpi-card"><div class="kpi-label">6 週實發薪金總額（含額外津貼）</div><div class="kpi-value">HK$${totalPay.toLocaleString()}</div><div class="kpi-sub">已自動扣除無薪午膳／休息時段</div></div>
+        <div class="kpi-card"><div class="kpi-label">近 4 週實發薪金總額（月結參考）</div><div class="kpi-value">HK$${totalPay.toLocaleString()}</div><div class="kpi-sub">已自動扣除無薪午膳／休息時段</div></div>
         <div class="kpi-card"><div class="kpi-label">713 法定福利年度參考估算（與出糧分離）</div><div class="kpi-value" style="color:#9a5b13">HK$${total713.toLocaleString()}</div><div class="kpi-sub">15 天法定假日（含復活節星期一）＋7 天年假估算</div></div>
       `;
 
@@ -784,7 +786,7 @@
         <tr>
           <th>兼職姓名</th><th>首3週</th><th>時薪</th><th>扣飯鐘</th><th>額外津貼</th>
           ${cal.map(c => `<th>${c.code}<br/><span style="font-weight:400">${c.label}</span>${c.holidays.length ? `<span class="hol-tag">🎉 ${escapeHtml(c.holidays[0])}</span>` : ""}</th>`).join("")}
-          <th>近4週滾動淨工時</th><th>468 狀態與下週預警</th><th>6週實發薪金</th><th>電子簽收存證</th><th class="no-print">操作</th>
+          <th>近4週滾動淨工時</th><th>468 狀態與下週預警</th><th>近4週實發薪金</th><th>電子簽收存證</th><th class="no-print">操作</th>
         </tr>
       `;
 
@@ -795,7 +797,7 @@
         const pct = Math.min(100, Math.round((ev.rolling4Latest / 68) * 100));
         const barColor = ev.risk === "qualified" ? "var(--red)" : ev.risk === "warning" ? "var(--amber)" : "var(--green)";
         const signHtml = e.lastSigned
-          ? `<span class="badge safe">✅ 已簽收</span><span class="small-note">SHA256: ${escapeHtml(e.lastSigned.hash)}</span>`
+          ? `<span class="badge safe">✅ 已簽收</span><span class="small-note">存證編號: ${escapeHtml(e.lastSigned.hash)}</span>`
           : `<span class="small-note">未簽收</span>`;
 
         const tr = document.createElement("tr");
