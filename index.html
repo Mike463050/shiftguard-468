@@ -471,7 +471,7 @@
         const days = (m[1].match(/[一二三四五六日天]/g) || []).length;
         const s = parseInt(m[2], 10) + (m[3] ? parseInt(m[3], 10) / 60 : 0);
         let e = parseInt(m[4], 10) + (m[5] ? parseInt(m[5], 10) / 60 : 0);
-        if (e < s) e += 24;
+        if (e < s) e += (e <= 12 && e + 12 > s) ? 12 : 24;
         total += days * (e - s);
       }
       return found ? Number(total.toFixed(2)) : null;
