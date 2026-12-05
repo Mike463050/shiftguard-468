@@ -193,6 +193,25 @@
     .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
     @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes wavePulse { 0%,100% { height: 6px; } 50% { height: 22px; } }
+
+    .cal-grid-wrap { overflow-x: auto; }
+    .cal-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 0.8rem; }
+    .cal-table th { background: transparent; border: none; text-align: center; padding: 6px 4px; color: var(--muted); font-weight: 700; }
+    .cal-row { cursor: pointer; transition: transform 0.12s ease; }
+    .cal-cell {
+      background: #faf9f6; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 6px; text-align: center; min-width: 74px; vertical-align: top;
+    }
+    .cal-row.in-rolling .cal-cell { background: #eff7f4; border-color: rgba(15, 76, 58, 0.22); }
+    .cal-row.is-current .cal-cell { background: #e2f1eb; border-color: var(--primary); font-weight: 700; }
+    .cal-row.is-selected .cal-cell { box-shadow: inset 0 0 0 2px var(--primary); }
+    .cal-cell.is-holiday { background: var(--amber-bg) !important; border-color: var(--amber) !important; }
+    .cal-date-num { font-size: 0.88rem; font-weight: 700; display: block; }
+    .cal-hol-name { font-size: 0.66rem; color: var(--amber); font-weight: 700; display: block; margin-top: 2px; }
+    .cal-tag-cell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; white-space: nowrap; text-align: left; vertical-align: middle; min-width: 155px;
+    }
   </style>
 </head>
 <body>
@@ -230,6 +249,21 @@
     </section>
 
     <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="card no-print">
+      <div class="card-header">
+        <h2 class="card-title" id="calTitle">📅 真實 6 週排班日曆與「468 滾動 4 週計分區」（點擊任一週即選為匯入週）</h2>
+        <div class="btn-row">
+          <button class="sm" id="calPrevBtn" onclick="shiftCalendarWeeks(-1)">◀ 上一週</button>
+          <button class="sm" id="calTodayBtn" onclick="jumpCalendarToDec2026()">回到本週</button>
+          <button class="sm primary" id="calNextBtn" onclick="shiftCalendarWeeks(1)">下一週 ▶</button>
+        </div>
+      </div>
+      <div class="cal-grid-wrap" id="visualCalendarWrap"></div>
+      <div class="small-note" id="calLegend" style="margin-top:8px">
+        圖例：淺翡翠綠底色 ＝ <strong>納入本次 468 滾動 4 週計算區間</strong>｜深綠框 ＝ <strong>本週（最新週）</strong>｜琥珀金 ＝ <strong>2026 年香港法定假日</strong>（點擊日曆任一列即可指定為 WhatsApp 報更匯入週）。
+      </div>
+    </section>
 
     <section class="card no-print">
       <div class="card-header">
@@ -1343,6 +1377,92 @@
       updateVoiceHint();
     }
 
+
+    let selectedImportWeekIdx = 5;
+
+    function shiftCalendarWeeks(deltaWeeks) {
+      const b = getActiveBranch();
+      b.currentWeekStart = addDaysISO(b.currentWeekStart, deltaWeeks * 7);
+      saveDB();
+      render();
+      showToast(currentLang === "en" ? `Calendar shifted to week of ${b.currentWeekStart}` : `日曆已切換至最新週 ${b.currentWeekStart}`);
+    }
+
+    function jumpCalendarToDec2026() {
+      const b = getActiveBranch();
+      b.currentWeekStart = "2026-11-30";
+      selectedImportWeekIdx = 5;
+      saveDB();
+      render();
+    }
+
+    function selectCalendarWeek(idx) {
+      selectedImportWeekIdx = idx;
+      const sel = document.getElementById("targetWeekSelect");
+      if (sel) sel.value = String(idx);
+      renderVisualCalendar(getActiveBranch());
+      const cal = get6WeekCalendar(getActiveBranch().currentWeekStart);
+      showToast(currentLang === "en"
+        ? `Selected import week: ${cal[idx].label}`
+        : `已點選匯入週次：${cal[idx].label}`);
+    }
+
+    function renderVisualCalendar(branch) {
+      const wrap = document.getElementById("visualCalendarWrap");
+      if (!wrap) return;
+      const en = currentLang === "en";
+      const cal = get6WeekCalendar(branch.currentWeekStart);
+
+      const titleEl = document.getElementById("calTitle");
+      if (titleEl) titleEl.textContent = en
+        ? "📅 6-Week Real Calendar & 468 Rolling 4-Week Window (Click Any Week to Select)"
+        : "📅 真實 6 週排班日曆與「468 滾動 4 週計分區」（點擊任一週即選為匯入週）";
+      const prevBtn = document.getElementById("calPrevBtn");
+      const todayBtn = document.getElementById("calTodayBtn");
+      const nextBtn = document.getElementById("calNextBtn");
+      if (prevBtn) prevBtn.textContent = en ? "◀ Prev Week" : "◀ 上一週";
+      if (todayBtn) todayBtn.textContent = en ? "Current Week" : "回到本週";
+      if (nextBtn) nextBtn.textContent = en ? "Next Week ▶" : "下一週 ▶";
+      const leg = document.getElementById("calLegend");
+      if (leg) leg.innerHTML = en
+        ? "Legend: Soft Emerald = <strong>Active 468 4-Week Rolling Window</strong> | Bold Border = <strong>Current Week</strong> | Amber = <strong>2026 HK Statutory Holiday</strong> (Click any row to set WhatsApp import week)."
+        : "圖例：淺翡翠綠底色 ＝ <strong>納入本次 468 滾動 4 週計算區間</strong>｜深綠框 ＝ <strong>本週（最新週）</strong>｜琥珀金 ＝ <strong>2026 年香港法定假日</strong>（點擊日曆任一列即可指定為 WhatsApp 報更匯入週）。";
+
+      const dayHeaders = en
+        ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Week Role"]
+        : ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日", "週次角色"];
+
+      let rowsHtml = "";
+      cal.forEach((w, wIdx) => {
+        const parts = w.start.split("-").map(Number);
+        const mon = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        const inRolling = wIdx >= 2;
+        const isCurrent = wIdx === 5;
+        const isSelected = wIdx === selectedImportWeekIdx;
+        const rowCls = `cal-row ${inRolling ? "in-rolling" : ""} ${isCurrent ? "is-current" : ""} ${isSelected ? "is-selected" : ""}`;
+
+        let cells = "";
+        for (let d = 0; d < 7; d++) {
+          const cur = new Date(mon.getTime() + d * 86400000);
+          const iso = cur.toISOString().slice(0, 10);
+          const hol = HK_HOLIDAYS_2026[iso];
+          const label = `${cur.getUTCMonth() + 1}/${cur.getUTCDate()}`;
+          cells += `<td class="cal-cell ${hol ? "is-holiday" : ""}"><span class="cal-date-num">${label}</span>${hol ? `<span class="cal-hol-name">🎉 ${escapeHtml(hol.replace("（2026新增）",""))}</span>` : ""}</td>`;
+        }
+
+        const roleText = isCurrent
+          ? (en ? "📌 Current Week (468)" : "📌 本週（納入 468）")
+          : inRolling
+          ? (en ? "✅ In 4-Week 468 Window" : "✅ 計入 468 近 4 週")
+          : (en ? "History Reference" : "歷史參考週");
+        const selTag = isSelected ? (en ? "<span class="small-note" style="color:var(--primary);font-weight:700">🎯 Import Target</span>" : "<span class="small-note" style="color:var(--primary);font-weight:700">🎯 當前匯入目標週</span>") : "";
+
+        rowsHtml += `<tr class="${rowCls}" onclick="selectCalendarWeek(${wIdx})">${cells}<td class="cal-tag-cell"><strong>${w.label}</strong><span class="small-note">${roleText}</span>${selTag}</td></tr>`;
+      });
+
+      wrap.innerHTML = `<table class="cal-table"><thead><tr>${dayHeaders.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    }
+
     function render() {
       const b = getActiveBranch();
       const cal = get6WeekCalendar(b.currentWeekStart);
@@ -1361,9 +1481,11 @@
       const saved = Math.max(0, compCost - 168);
       document.getElementById("savingsText").textContent = `對比按人頭系統約省 HK$${saved.toLocaleString()}/月`;
 
-      document.getElementById("targetWeekSelect").innerHTML = cal.map(c =>
-        `<option value="${c.index}" ${c.index === 5 ? "selected" : ""}>${c.code} (${c.label})</option>`
-      ).join("");
+      document.getElementById("targetWeekSelect").innerHTML = cal.map(c => {
+        const tag = c.index === 5 ? (currentLang === "en" ? "Current Week" : "本週") : c.index === 4 ? (currentLang === "en" ? "Last Week" : "上週") : c.code;
+        return `<option value="${c.index}" ${c.index === selectedImportWeekIdx ? "selected" : ""}>${c.label} (${tag})</option>`;
+      }).join("");
+      renderVisualCalendar(b);
 
       let cc = 0, warn = 0, totalPay = 0, total713 = 0, signed = 0;
       b.employees.forEach(e => {
@@ -1390,13 +1512,13 @@
       document.getElementById("tableHead").innerHTML = en ? `
         <tr>
           <th>Staff Name</th><th>1st 3W</th><th>Rate</th><th>Break</th><th>Allow.</th>
-          ${cal.map(c => `<th>${c.code}<br/><span style="font-weight:400">${c.label}</span>${c.holidays.length ? `<span class="hol-tag">🎉 Holiday</span>` : ""}</th>`).join("")}
+          ${cal.map(c => `<th>${c.label}<br/><span style="font-weight:400">${c.index === 5 ? (en ? "Current" : "本週") : c.code}</span>${c.holidays.length ? `<span class="hol-tag">🎉 Holiday</span>` : ""}</th>`).join("")}
           <th>4W Rolling Net</th><th>468 Status & Alert</th><th>4W Payroll</th><th>Sign-Off</th><th class="no-print">Actions</th>
         </tr>
       ` : `
         <tr>
           <th>兼職姓名</th><th>首3週</th><th>時薪</th><th>扣飯鐘</th><th>額外津貼</th>
-          ${cal.map(c => `<th>${c.code}<br/><span style="font-weight:400">${c.label}</span>${c.holidays.length ? `<span class="hol-tag">🎉 ${escapeHtml(c.holidays[0])}</span>` : ""}</th>`).join("")}
+          ${cal.map(c => `<th>${c.label}<br/><span style="font-weight:400">${c.index === 5 ? (en ? "Current" : "本週") : c.code}</span>${c.holidays.length ? `<span class="hol-tag">🎉 ${escapeHtml(c.holidays[0])}</span>` : ""}</th>`).join("")}
           <th>近4週滾動淨工時</th><th>468 狀態與下週預警</th><th>近4週實發薪金</th><th>電子簽收存證</th><th class="no-print">操作</th>
         </tr>
       `;
