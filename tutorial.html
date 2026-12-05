@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftGuard 468｜使用教學指南 User Tutorial Guide</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --border: #e5e2d9;
+      --border-strong: #d4cfc2;
+      --text: #14171a;
+      --muted: #5c6670;
+      --primary: #0f4c3a;
+      --primary-hover: #0a3629;
+      --primary-soft: #e8f3ef;
+      --amber: #9a5b13;
+      --amber-bg: #fdf3e3;
+      --red: #9f2626;
+      --red-bg: #fdecec;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body, button {
+      font-family: "Times New Roman", "Songti TC", "STSong", "Songti SC", "PMingLiU", "Noto Serif TC", Georgia, serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 4px 0 0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    a.btn, button {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); padding: 8px 14px; border-radius: 9px; font-size: 0.86rem; font-weight: 600;
+    }
+    a.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    a.btn.primary:hover { background: var(--primary-hover); }
+    button:hover { background: var(--surface-2); }
+
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(20, 23, 26, 0.04);
+    }
+    .step-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: var(--primary-soft); color: var(--primary); margin-bottom: 8px;
+    }
+    .step-card h2 { margin: 0 0 10px; font-size: 1.18rem; }
+    .code-box {
+      background: #faf9f6; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-size: 0.88rem; margin: 10px 0; overflow-x: auto;
+    }
+    .tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .tip {
+      background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.86rem;
+    }
+    .tag-red { color: var(--red); font-weight: 700; }
+    .tag-amber { color: var(--amber); font-weight: 700; }
+    .tag-green { color: var(--primary); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="tTitle">📖 ShiftGuard 468 使用教學指南</h1>
+        <p class="sub" id="tSub">60 秒上手香港 2026 年「468」連續性合約排更、自動計糧與 AI 語音風險簡報</p>
+      </div>
+      <div class="btn-row">
+        <button id="tLangBtn" onclick="toggleTutorialLang()">🌐 English</button>
+        <a class="btn primary" id="tBackBtn" href="./index.html">← 返回主儀表板</a>
+      </div>
+    </header>
+
+    <div id="zhContent">
+      <section class="step-card">
+        <span class="step-badge">步驟 1｜3 秒開展你自己的分店</span>
+        <h2>清空預設範例，建立你的專屬分店</h2>
+        <p>首次進入網站時，系統會預設顯示「旺角星光補習中心」示範數據讓你體驗功能。準備正式使用時，只需點擊頂部工具列的<strong>「🧹 清空範例，由我間舖開始」</strong>（或按「＋ 新增分店」），即可建立空白分店並開始輸入你的兼職員工。</p>
+      </section>
+
+      <section class="step-card">
+        <span class="step-badge">步驟 2｜免打字入更表</span>
+        <h2>直接貼上 WhatsApp 轉發文字，或按「🎙️ 語音報更」</h2>
+        <p>在「第 1 區」先揀選要寫入的目標週次（預設為最新一週 <strong>W6</strong>，絕不覆蓋過往 W1–W5 歷史），然後直接從 WhatsApp 複製兼職報更文字貼上，支援中英文口語與時間戳：</p>
+        <div class="code-box">
+          [06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘<br/>
+          Alex: Mon, Wed, Fri 3:30pm-8:30pm -0.5h $110/h
+        </div>
+        <p>點擊<strong>「🤖 AI 智能解析並寫入」</strong>後，系統會自動扣除無薪飯鐘並更新淨工時；亦可在 Chrome／Safari 點擊<strong>「🎙️ 廣東話語音報更」</strong>直接口述報更。</p>
+      </section>
+
+      <section class="step-card">
+        <span class="step-badge">步驟 3｜睇懂 468 紅綠燈與下週預警</span>
+        <h2>即時掌握「468 新制」合規狀態與月結薪金</h2>
+        <div class="tip-grid">
+          <div class="tip"><span class="tag-red">🔴 已達 468 連續性合約</span><br/>連續受僱滿 4 週，且每週 ≥ 17 小時或滾動 4 週合計 ≥ 68 小時（首 3 週須每週 ≥ 17 小時）。請確認已納入 2026 年 15 天法定假日（含復活節星期一）及有薪病假保障。</div>
+          <div class="tip"><span class="tag-amber">🟠 下週預警區</span><br/>近 3 週累計工時已高，系統會直接顯示「下週排滿幾多小時即達 68h」，你亦可在第 2 區拖拉 <strong>What-If 模擬滑桿</strong>預演下週排班。</div>
+          <div class="tip"><span class="tag-green">🟢 安全範圍</span><br/>目前距離 468 門檻仍有充裕空間，右側同步顯示「近 4 週實發薪金（月結參考）」。</div>
+        </div>
+      </section>
+
+      <section class="step-card">
+        <span class="step-badge">步驟 4｜AI 自然語音播報 ＋ 每週歸檔存證</span>
+        <h2>揀選自然語音播報風險，並一鍵匯出勞工處舉證報表</h2>
+        <ul>
+          <li><strong>🔊 自然 AI 語音播報</strong>：在「AI 智能排班與 468 風險顧問」右上角，可自由選擇<strong>廣東話（香港）</strong>、<strong>英式英語（British 🇬🇧）</strong>或<strong>美式英語（American 🇺🇸）</strong>，系統會自動優先調用裝置上最自然的 Neural／Enhanced 語音引擎（如 Microsoft Online Natural 或 Apple Enhanced 語音；建議使用 Edge 或 macOS Safari 獲得最自然人聲效果）。</li>
+          <li><strong>⏭️ 一鍵進入下一週</strong>：每逢星期一按一下「一鍵進入下一週」，系統會自動歸檔最舊一週 W1 並左移日期，完全免人手抄 Excel。</li>
+          <li><strong>📄 匯出 CSV ／ 列印 PDF</strong>：點擊右上角按鈕即可下載香港 Excel 不亂碼的舉證級 CSV 或列印 PDF 存檔。</li>
+        </ul>
+      </section>
+    </div>
+
+    <div id="enContent" style="display:none">
+      <section class="step-card">
+        <span class="step-badge">Step 1 | Start in 3 Seconds</span>
+        <h2>Clear Sample Data & Create Your Own Store</h2>
+        <p>When you first open ShiftGuard 468, sample data is pre-loaded so you can explore right away. To start managing your real team, click <strong>"🧹 Clear Samples & Start Fresh"</strong> (or <strong>"+ Add Branch"</strong>) in the top toolbar.</p>
+      </section>
+
+      <section class="step-card">
+        <span class="step-badge">Step 2 | Zero Manual Excel Typing</span>
+        <h2>Paste WhatsApp Forwards or Use Voice Roster Input</h2>
+        <p>In Section 1, pick your target week (defaults to current week <strong>W6</strong> so W1–W5 history is never overwritten), then paste raw Cantonese or English WhatsApp messages—even with timestamps:</p>
+        <div class="code-box">
+          Alex: Mon, Wed, Fri 3:30pm-8:30pm -0.5h $110/h<br/>
+          [06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘
+        </div>
+        <p>Click <strong>"🤖 AI Smart Parse & Save"</strong> to auto-deduct unpaid meal breaks and calculate net statutory hours, or tap <strong>"🎙️ Voice Roster Input"</strong> to dictate shifts directly.</p>
+      </section>
+
+      <section class="step-card">
+        <span class="step-badge">Step 3 | Read 468 Alerts & Simulate Next Week</span>
+        <h2>Track Continuous Contract Risk & 4-Week Payroll Instantly</h2>
+        <div class="tip-grid">
+          <div class="tip"><span class="tag-red">🔴 Qualified (468 Rule)</span><br/>Employed 4+ weeks meeting ≥17h/week or ≥68h rolling 4-week total (first 3 weeks require ≥17h/week). Ensure 2026 statutory holidays (15 days incl. Easter Monday) are budgeted.</div>
+          <div class="tip"><span class="tag-amber">🟠 Next-Week Alert</span><br/>High 3-week cumulative hours. Use the Section 2 <strong>What-If Slider</strong> to preview exact hours that trigger 68h next week.</div>
+          <div class="tip"><span class="tag-green">🟢 Safe Range</span><br/>Comfortably below the 468 threshold, with 4-week monthly-equivalent payroll calculated automatically.</div>
+        </div>
+      </section>
+
+      <section class="step-card">
+        <span class="step-badge">Step 4 | Natural AI Voice Briefing & Audit Export</span>
+        <h2>Choose Cantonese, British or American Accent & Export Audit Logs</h2>
+        <ul>
+          <li><strong>🔊 Natural AI Voice Briefing</strong>: Inside the AI Advisor card, choose <strong>Cantonese (HK)</strong>, <strong>British English 🇬🇧</strong>, or <strong>American English 🇺🇸</strong>. ShiftGuard automatically prioritizes your browser's highest-quality Neural/Enhanced voices (Edge Online Natural voices and macOS Enhanced voices sound the most lifelike).</li>
+          <li><strong>⏭️ 1-Click Advance Week</strong>: Every Monday, click "Advance to Next Week" to archive W1 into the audit log and slide dates forward automatically.</li>
+          <li><strong>📄 CSV & PDF Export</strong>: Download Labour Department–ready UTF-8 CSVs or print clean PDF audit reports in one click.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let tLang = "zh";
+    function toggleTutorialLang() {
+      tLang = tLang === "zh" ? "en" : "zh";
+      const en = tLang === "en";
+      document.getElementById("zhContent").style.display = en ? "none" : "block";
+      document.getElementById("enContent").style.display = en ? "block" : "none";
+      document.getElementById("tTitle").textContent = en ? "📖 ShiftGuard 468 User Tutorial Guide" : "📖 ShiftGuard 468 使用教學指南";
+      document.getElementById("tSub").textContent = en
+        ? "60-second walkthrough for Hong Kong's 2026 468 Continuous Contract rostering, payroll & AI voice briefings"
+        : "60 秒上手香港 2026 年「468」連續性合約排更、自動計糧與 AI 語音風險簡報";
+      document.getElementById("tLangBtn").textContent = en ? "🌐 繁體中文" : "🌐 English";
+      document.getElementById("tBackBtn").textContent = en ? "← Back to Dashboard" : "← 返回主儀表板";
+    }
+  </script>
+</body>
+</html>

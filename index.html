@@ -168,6 +168,7 @@
         <p id="brandSub">專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證</p>
       </div>
       <div class="btn-row no-print">
+        <a href="./tutorial.html" id="guideLink" style="display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);padding:8px 13px;border-radius:9px;font-size:0.82rem;font-weight:600">📖 使用教學</a>
         <button id="langBtn" onclick="toggleLang()">🌐 English</button>
         <button onclick="exportBackupJSON()" data-i18n="btnExportJson">匯出備份檔</button>
         <button onclick="document.getElementById('importFile').click()">還原同步檔</button>
@@ -182,7 +183,8 @@
         <strong>切換分店：</strong>
         <select id="branchSelect" onchange="selectBranch(this.value)"></select>
         <span id="planBadge"></span>
-        <button onclick="createBranch()">＋ 新增分店</button>
+        <button id="addBranchBtn" onclick="createBranch()">＋ 新增分店</button>
+        <button id="clearSampleBtn" onclick="startMyOwnShop()">🧹 清空範例，由我間舖開始</button>
         <button id="upgradeBtn" class="amber" onclick="openPaywall()" style="display:none">⚡ 升級 Pro（HK$168/月不限人頭）</button>
       </div>
       <div class="toolbar-group">
@@ -232,12 +234,18 @@
     <section class="card no-print">
       <div class="card-header">
         <h2 class="card-title" id="aiAdvisorTitle">🤖 AI 智能排班與 468 風險顧問（即時自動診斷）</h2>
-        <div class="btn-row">
+        <div class="btn-row" style="align-items:center">
+          <select id="voiceAccentSelect" onchange="updateVoiceHint()" style="font-size:0.78rem;padding:5px 8px">
+            <option value="zh-HK">🇭🇰 廣東話（自然人聲優先）</option>
+            <option value="en-GB">🇬🇧 English (British Accent)</option>
+            <option value="en-US">🇺🇸 English (American Accent)</option>
+          </select>
           <button class="primary sm" id="ttsBtn" onclick="speakAIAdvisor()">🔊 語音播報風險簡報</button>
-          <button class="sm" onclick="stopSpeaking()">⏹ 停止播報</button>
+          <button class="sm" id="stopTtsBtn" onclick="stopSpeaking()">⏹ 停止</button>
         </div>
       </div>
       <div id="aiAdvisorBox" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:0.86rem;line-height:1.8"></div>
+      <span id="voiceEngineHint" class="small-note" style="margin-top:8px"></span>
     </section>
 
     <section class="card">
@@ -802,7 +810,8 @@
 
     // === 雙語切換（繁體中文 zh-HK / English en）＋ AI 語音播報（Text-to-Speech） ===
     let currentLang = "zh";
-    let lastAdvisorPlainText = "";
+    let lastAdvisorPlainZh = "";
+    let lastAdvisorPlainEn = "";
 
     function toggleLang() {
       currentLang = currentLang === "zh" ? "en" : "zh";
@@ -837,23 +846,104 @@
         : "4. 員工工時確認與歷史週次稽核存證紀錄";
       document.getElementById("ttsBtn").textContent = en ? "🔊 Play AI Voice Briefing" : "🔊 語音播報風險簡報";
       document.getElementById("voiceBtn").textContent = en ? "🎙️ Voice Roster Input" : "🎙️ 廣東話語音報更";
+      document.getElementById("guideLink").textContent = en ? "📖 Tutorial Guide" : "📖 使用教學";
+      document.getElementById("addBranchBtn").textContent = en ? "+ Add Branch" : "＋ 新增分店";
+      document.getElementById("clearSampleBtn").textContent = en ? "🧹 Clear Samples & Start Fresh" : "🧹 清空範例，由我間舖開始";
+      document.getElementById("stopTtsBtn").textContent = en ? "⏹ Stop" : "⏹ 停止";
+      const va = document.getElementById("voiceAccentSelect");
+      if (va) {
+        if (en && va.value === "zh-HK") va.value = "en-GB";
+        if (!en && va.value.startsWith("en")) va.value = "zh-HK";
+      }
+      updateVoiceHint();
+    }
+
+    // 評分挑選裝置上最自然的 Neural / Enhanced / Premium 人聲（支援廣東話、英式英語、美式英語）
+    function pickBestNaturalVoice(targetLocale) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const norm = targetLocale.toLowerCase();
+      const prefix = norm.split("-")[0];
+
+      const scoreVoice = (v) => {
+        const vl = (v.lang || "").replace("_", "-").toLowerCase();
+        const vn = (v.name || "").toLowerCase();
+        let score = 0;
+        if (vl === norm) score += 100;
+        else if (vl.startsWith(norm)) score += 90;
+        else if (vl.startsWith(prefix)) score += 30;
+        else return -999;
+
+        // 優先選擇高擬真神經網絡 / 增強人聲
+        if (/natural|neural|online/.test(vn)) score += 120;
+        if (/premium|enhanced|siri/.test(vn)) score += 85;
+        if (/hiugaai|hiumaan|wanlung|sonia|libby|ryan|aria|jenny|ava|zoe|serena|daniel|kate|samantha|sinji|sin-ji/.test(vn)) score += 60;
+        if (/google/.test(vn)) score += 45;
+        if (/compact|espeak|fred|albert|zarvox/.test(vn)) score -= 80;
+        return score;
+      };
+
+      let best = null, bestScore = -999;
+      for (const v of voices) {
+        const sc = scoreVoice(v);
+        if (sc > bestScore) { bestScore = sc; best = v; }
+      }
+      return best;
+    }
+
+    function updateVoiceHint() {
+      const hint = document.getElementById("voiceEngineHint");
+      const sel = document.getElementById("voiceAccentSelect");
+      if (!hint || !sel) return;
+      const locale = sel.value;
+      const best = pickBestNaturalVoice(locale);
+      const en = currentLang === "en";
+      if (best) {
+        hint.textContent = en
+          ? `Selected natural voice engine: ${best.name} (${best.lang}) — Tip: Microsoft Edge & macOS Safari Enhanced voices sound most lifelike.`
+          : `已自動挑選最自然語音引擎：${best.name} (${best.lang})｜小貼士：使用 Edge 或 macOS Safari 增強語音可獲得最自然真人播報效果。`;
+      } else {
+        hint.textContent = en
+          ? "Using browser default voice engine for " + locale
+          : "將使用瀏覽器預設語音引擎播報（" + locale + "）";
+      }
     }
 
     function speakAIAdvisor() {
       if (!("speechSynthesis" in window)) {
-        return showToast(currentLang === "en" ? "Speech synthesis not supported in this browser." : "此瀏覽器不支援語音播報功能");
+        return showToast(currentLang === "en" ? "Speech synthesis not supported." : "此瀏覽器不支援語音播報功能");
       }
       window.speechSynthesis.cancel();
-      const text = lastAdvisorPlainText || (currentLang === "en" ? "All staff are currently within safe 468 thresholds." : "本分店目前所有兼職員工均處於安全範圍。");
+      const accent = document.getElementById("voiceAccentSelect")?.value || (currentLang === "en" ? "en-GB" : "zh-HK");
+      const speakEn = accent.startsWith("en");
+      // 根據所選口音即時對應中／英文播報稿
+      const text = speakEn ? lastAdvisorPlainEn : lastAdvisorPlainZh;
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = currentLang === "en" ? "en-US" : "zh-HK";
-      utter.rate = currentLang === "en" ? 1.0 : 1.02;
-      const voices = window.speechSynthesis.getVoices();
-      const preferred = voices.find(v => v.lang.toLowerCase().includes(currentLang === "en" ? "en-gb" : "zh-hk"))
-        || voices.find(v => v.lang.toLowerCase().startsWith(currentLang === "en" ? "en" : "zh"));
-      if (preferred) utter.voice = preferred;
+      utter.lang = accent;
+      utter.rate = speakEn ? 0.96 : 0.98;
+      utter.pitch = 1.0;
+      const best = pickBestNaturalVoice(accent);
+      if (best) utter.voice = best;
       window.speechSynthesis.speak(utter);
-      showToast(currentLang === "en" ? "🔊 Playing AI 468 risk briefing..." : "🔊 正在以廣東話播報 468 風險簡報…");
+      updateVoiceHint();
+      const labelMap = { "zh-HK": "廣東話", "en-GB": "British English 🇬🇧", "en-US": "American English 🇺🇸" };
+      showToast(`🔊 正在播報：${labelMap[accent] || accent}`);
+    }
+
+    function startMyOwnShop() {
+      const en = currentLang === "en";
+      const shopName = prompt(en ? "Enter your shop / centre name:" : "請輸入你的分店／公司名稱：", en ? "My HK Shop" : "我的分店");
+      if (!shopName) return;
+      const nb = { id: Date.now(), name: shopName.trim(), plan: "free", currentWeekStart: "2026-11-30", employees: [], auditLogs: [] };
+      state.branches = [nb];
+      state.activeBranchId = nb.id;
+      saveDB();
+      render();
+      showToast(en ? "Sample cleared! Ready to add your own staff." : "已清空範例！現在可直接匯入或新增你的兼職員工。");
+    }
+
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = updateVoiceHint;
     }
 
     function stopSpeaking() {
@@ -918,13 +1008,25 @@
           }
         }
       });
+      const plainZh = [], plainEn = [];
+      branch.employees.forEach(e => {
+        const ev = evaluateEmployee468(e);
+        if (ev.isCC) {
+          plainZh.push(`${e.name}已經達到468連續性合約門檻，近四週累計${ev.rolling4Latest}小時，建議預留每年約港幣${ev.estAnnual713}元法定福利預算。`);
+          plainEn.push(`${e.name} qualifies under the 468 continuous contract rule with ${ev.rolling4Latest} hours over four weeks. Please budget roughly ${ev.estAnnual713} Hong Kong dollars annually for statutory benefits.`);
+        } else if (ev.risk === "warning") {
+          plainZh.push(`請留意，${e.name}近三週已累積${ev.last3Sum}小時，下週排滿${ev.nextTrigger}小時就會跨過68小時門檻。`);
+          plainEn.push(`Heads up: ${e.name} has worked ${ev.last3Sum} hours over the past three weeks. Scheduling ${ev.nextTrigger} hours next week will trigger the 68-hour rule.`);
+        }
+      });
       if (tips.length === 0) {
         const msg = en ? "All part-time staff are currently within safe 468 thresholds." : "本分店目前所有兼職員工均處於安全工時範圍，暫無 468 突發福利成本風險。";
         tips.push("🟢 " + msg);
-        plain.push(msg);
       }
-      lastAdvisorPlainText = plain.join(" ");
+      lastAdvisorPlainZh = plainZh.length ? plainZh.join(" ") : "本分店目前所有兼職員工均處於安全工時範圍。";
+      lastAdvisorPlainEn = plainEn.length ? plainEn.join(" ") : "All part-time staff are currently within safe 468 thresholds.";
       box.innerHTML = tips.map(t => `<div style="margin-bottom:4px">${t}</div>`).join("");
+      updateVoiceHint();
     }
 
     function render() {
@@ -958,14 +1060,26 @@
         if (e.lastSigned) signed++;
       });
 
-      document.getElementById("kpiGrid").innerHTML = `
+      const en = currentLang === "en";
+      document.getElementById("kpiGrid").innerHTML = en ? `
+        <div class="kpi-card"><div class="kpi-label">Total Part-Time Staff</div><div class="kpi-value">${b.employees.length}</div><div class="kpi-sub">Signed off: ${signed} / ${b.employees.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">468 Continuous Contract</div><div class="kpi-value" style="color:#9f2626">${cc}</div><div class="kpi-sub">${warn} more in next-week alert zone</div></div>
+        <div class="kpi-card"><div class="kpi-label">4-Week Actual Payroll (Monthly Ref.)</div><div class="kpi-value">HK$${totalPay.toLocaleString()}</div><div class="kpi-sub">Unpaid meal breaks auto-deducted</div></div>
+        <div class="kpi-card"><div class="kpi-label">Est. Annual 713 Statutory Benefits</div><div class="kpi-value" style="color:#9a5b13">HK$${total713.toLocaleString()}</div><div class="kpi-sub">15 statutory holidays + 7 annual leave days ref.</div></div>
+      ` : `
         <div class="kpi-card"><div class="kpi-label">本分店兼職員工總數</div><div class="kpi-value">${b.employees.length} 人</div><div class="kpi-sub">已完成電子簽收：${signed} / ${b.employees.length} 人</div></div>
         <div class="kpi-card"><div class="kpi-label">已達 468 連續性合約</div><div class="kpi-value" style="color:#9f2626">${cc} 人</div><div class="kpi-sub">另 ${warn} 人處於下週預警區</div></div>
         <div class="kpi-card"><div class="kpi-label">近 4 週實發薪金總額（月結參考）</div><div class="kpi-value">HK$${totalPay.toLocaleString()}</div><div class="kpi-sub">已自動扣除無薪午膳／休息時段</div></div>
         <div class="kpi-card"><div class="kpi-label">713 法定福利年度參考估算（與出糧分離）</div><div class="kpi-value" style="color:#9a5b13">HK$${total713.toLocaleString()}</div><div class="kpi-sub">15 天法定假日（含復活節星期一）＋7 天年假估算</div></div>
       `;
 
-      document.getElementById("tableHead").innerHTML = `
+      document.getElementById("tableHead").innerHTML = en ? `
+        <tr>
+          <th>Staff Name</th><th>1st 3W</th><th>Rate</th><th>Break</th><th>Allow.</th>
+          ${cal.map(c => `<th>${c.code}<br/><span style="font-weight:400">${c.label}</span>${c.holidays.length ? `<span class="hol-tag">🎉 Holiday</span>` : ""}</th>`).join("")}
+          <th>4W Rolling Net</th><th>468 Status & Alert</th><th>4W Payroll</th><th>Sign-Off</th><th class="no-print">Actions</th>
+        </tr>
+      ` : `
         <tr>
           <th>兼職姓名</th><th>首3週</th><th>時薪</th><th>扣飯鐘</th><th>額外津貼</th>
           ${cal.map(c => `<th>${c.code}<br/><span style="font-weight:400">${c.label}</span>${c.holidays.length ? `<span class="hol-tag">🎉 ${escapeHtml(c.holidays[0])}</span>` : ""}</th>`).join("")}
