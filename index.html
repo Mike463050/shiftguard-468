@@ -158,6 +158,41 @@
       .card, .kpi-card { box-shadow: none; border: 1px solid #cbd5e1; }
       input { border: none; background: transparent; }
     }
+
+    .demo-stage {
+      background: #faf9f6; border: 1px solid var(--border-strong); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px; position: relative; overflow: hidden;
+    }
+    .demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .demo-step-btn {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .demo-step-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .demo-canvas {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; min-height: 215px; display: flex; flex-direction: column; justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .wa-bubble {
+      background: #e7f6ef; border: 1px solid rgba(15,107,74,0.22); border-radius: 12px 12px 12px 2px;
+      padding: 12px 14px; max-width: 560px; font-size: 0.88rem; margin-bottom: 12px;
+      animation: fadeSlideUp 0.45s ease;
+    }
+    .demo-arrow { text-align: center; font-size: 1.1rem; color: var(--primary); margin: 4px 0 10px; font-weight: 700; }
+    .demo-metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; animation: fadeSlideUp 0.45s ease; }
+    .demo-metric { background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .demo-progress-bar { width: 100%; height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .demo-progress-fill { height: 100%; border-radius: 999px; transition: width 0.9s ease, background 0.5s ease; }
+    .wave-bars { display: inline-flex; align-items: flex-end; gap: 4px; height: 22px; margin-right: 8px; }
+    .wave-bars span { width: 4px; background: var(--primary); border-radius: 2px; animation: wavePulse 0.9s infinite ease-in-out; }
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes wavePulse { 0%,100% { height: 6px; } 50% { height: 22px; } }
   </style>
 </head>
 <body>
@@ -277,6 +312,26 @@
 
     <!-- 內嵌整合雙語使用教學頁（零跳轉，即時與儀表板切換） -->
     <div id="tutorialView" style="display:none">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="vizTitle">🎬 互動視覺化實戰示範（16 秒睇懂點樣用）</h2>
+          <div class="btn-row">
+            <button class="primary sm" id="demoPlayBtn" onclick="toggleDemoAutoplay()">▶️ 自動播放示範</button>
+            <button class="sm" id="demoVoiceBtn" onclick="narrateCurrentDemoStep()">🔊 語音講解此步驟</button>
+            <button class="sm" onclick="toggleView('dashboard')" id="demoTryBtn">🚀 立即親手試玩</button>
+          </div>
+        </div>
+        <div class="demo-stage">
+          <div class="demo-tabs">
+            <button class="demo-step-btn active" id="dtab0" onclick="showDemoStep(0)">1. 貼上 WhatsApp 更表</button>
+            <button class="demo-step-btn" id="dtab1" onclick="showDemoStep(1)">2. 自動扣飯鐘算 468</button>
+            <button class="demo-step-btn" id="dtab2" onclick="showDemoStep(2)">3. 模擬下週預警紅燈</button>
+            <button class="demo-step-btn" id="dtab3" onclick="showDemoStep(3)">4. 語音簡報與匯出存證</button>
+          </div>
+          <div class="demo-canvas" id="demoCanvas"></div>
+        </div>
+      </section>
+
       <div id="tutZh">
         <section class="card">
           <div class="card-header">
@@ -880,6 +935,176 @@
     let lastAdvisorPlainZh = "";
     let lastAdvisorPlainEn = "";
 
+    // === 互動視覺化教學播放器（支援中英雙語＋自動播放＋AI 語音旁白） ===
+    let demoStep = 0;
+    let demoTimer = null;
+
+    function renderDemoStep() {
+      const canvas = document.getElementById("demoCanvas");
+      if (!canvas) return;
+      const en = currentLang === "en";
+
+      document.getElementById("vizTitle").textContent = en
+        ? "🎬 Interactive Visual Walkthrough (16-Second Live Sample)"
+        : "🎬 互動視覺化實戰示範（16 秒睇懂點樣用）";
+      document.getElementById("demoPlayBtn").textContent = demoTimer
+        ? (en ? "⏸ Pause Demo" : "⏸ 暫停示範")
+        : (en ? "▶️ Auto-Play Demo" : "▶️ 自動播放示範");
+      document.getElementById("demoVoiceBtn").textContent = en ? "🔊 Narrate This Step" : "🔊 語音講解此步驟";
+      document.getElementById("demoTryBtn").textContent = en ? "🚀 Try Live Dashboard" : "🚀 立即親手試玩";
+
+      const tabLabels = en
+        ? ["1. Paste WhatsApp Roster", "2. Auto Break & 468 Calc", "3. Next-Week Alert Sim", "4. Voice Brief & Audit"]
+        : ["1. 貼上 WhatsApp 更表", "2. 自動扣飯鐘算 468", "3. 模擬下週預警紅燈", "4. 語音簡報與匯出存證"];
+      tabLabels.forEach((lbl, i) => {
+        const btn = document.getElementById("dtab" + i);
+        if (btn) {
+          btn.textContent = lbl;
+          btn.classList.toggle("active", i === demoStep);
+        }
+      });
+
+      if (demoStep === 0) {
+        canvas.innerHTML = en ? `
+          <div class="wa-bubble"><strong>WhatsApp Message Received:</strong><br/>[06/12/2026, 01:15] Miss Chan: Mon, Wed, Fri 3:30pm-8:30pm -0.5h $120/h</div>
+          <div class="demo-arrow">⬇️ Paste into Section 1 &amp; click "🤖 AI Smart Parse &amp; Save" (or use 🎙️ Voice Input)</div>
+          <div class="demo-metric-row">
+            <div class="demo-metric"><span class="small-note">Detected Staff</span><strong>Miss Chan</strong></div>
+            <div class="demo-metric"><span class="small-note">Target Week Only</span><strong>W6 (W1–W5 untouched)</strong></div>
+            <div class="demo-metric"><span class="small-note">Parsed Gross Hours</span><strong>15.0 hrs (3 days × 5h)</strong></div>
+            <div class="demo-metric"><span class="small-note">Rate &amp; Unpaid Break</span><strong>HK$120/h | -0.5h</strong></div>
+          </div>
+        ` : `
+          <div class="wa-bubble"><strong>收到兼職 WhatsApp 報更：</strong><br/>[06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘</div>
+          <div class="demo-arrow">⬇️ 直接貼入第 1 區撳「🤖 AI 智能解析並寫入」（或按 🎙️ 廣東話語音報更）</div>
+          <div class="demo-metric-row">
+            <div class="demo-metric"><span class="small-note">自動識別員工</span><strong>Miss Chan</strong></div>
+            <div class="demo-metric"><span class="small-note">只寫入目標週次</span><strong>W6（不覆蓋 W1–W5）</strong></div>
+            <div class="demo-metric"><span class="small-note">自動加總排班時數</span><strong>15.0 小時（3日 × 5h）</strong></div>
+            <div class="demo-metric"><span class="small-note">時薪與無薪飯鐘</span><strong>HK$120/h｜扣 0.5h</strong></div>
+          </div>
+        `;
+      } else if (demoStep === 1) {
+        canvas.innerHTML = en ? `
+          <div class="demo-metric-row">
+            <div class="demo-metric"><span class="small-note">W3 Net</span><strong>18.0h</strong></div>
+            <div class="demo-metric"><span class="small-note">W4 Net</span><strong>14.0h</strong></div>
+            <div class="demo-metric"><span class="small-note">W5 Net</span><strong>19.0h</strong></div>
+            <div class="demo-metric" style="border-color:var(--primary)"><span class="small-note">W6 Net (15h - 0.5h)</span><strong style="color:var(--primary)">14.5h</strong></div>
+          </div>
+          <div style="margin-top:14px;font-size:0.88rem"><strong>Rolling 4-Week Total: 65.5 / 68.0 hrs (96%)</strong></div>
+          <div class="demo-progress-bar"><div class="demo-progress-fill" style="width:96%;background:var(--amber)"></div></div>
+          <div><span class="badge warning">🟠 Approaching 468 Threshold</span> <span class="small-note" style="display:inline;margin-left:6px">4-Week Actual Payroll auto-calculated: <strong>HK$7,860</strong></span></div>
+        ` : `
+          <div class="demo-metric-row">
+            <div class="demo-metric"><span class="small-note">W3 淨工時</span><strong>18.0h</strong></div>
+            <div class="demo-metric"><span class="small-note">W4 淨工時</span><strong>14.0h</strong></div>
+            <div class="demo-metric"><span class="small-note">W5 淨工時</span><strong>19.0h</strong></div>
+            <div class="demo-metric" style="border-color:var(--primary)"><span class="small-note">W6 淨工時 (15h - 0.5h)</span><strong style="color:var(--primary)">14.5h</strong></div>
+          </div>
+          <div style="margin-top:14px;font-size:0.88rem"><strong>滾動 4 週累計淨工時：65.5 / 68.0 小時（已達 96%）</strong></div>
+          <div class="demo-progress-bar"><div class="demo-progress-fill" style="width:96%;background:var(--amber)"></div></div>
+          <div><span class="badge warning">🟠 高度預警：只差 2.5 小時達 68h</span> <span class="small-note" style="display:inline;margin-left:6px">系統同步計出近 4 週實發薪金：<strong>HK$7,860</strong></span></div>
+        `;
+      } else if (demoStep === 2) {
+        canvas.innerHTML = en ? `
+          <div style="font-size:0.9rem;margin-bottom:10px"><strong>What-If Simulator:</strong> Drag next week (W7) slider to test before confirming shifts:</div>
+          <div class="demo-metric-row">
+            <div class="demo-metric" style="background:var(--green-bg);border-color:rgba(15,107,74,0.25)">
+              <span class="small-note">If W7 = 16.0h</span>
+              <strong>W4–W7 = 63.5h</strong><br/><span class="badge safe" style="margin-top:6px">🟢 Safe Below 68h</span>
+            </div>
+            <div class="demo-metric" style="background:var(--red-bg);border-color:rgba(159,38,38,0.25)">
+              <span class="small-note">If W7 = 21.0h</span>
+              <strong>W4–W7 = 68.5h</strong><br/><span class="badge qualified" style="margin-top:6px">🔴 Triggers 468 Rule</span>
+            </div>
+          </div>
+          <div class="small-note" style="margin-top:12px">Spot statutory benefit exposure (15 holidays incl. 2026 Easter Monday + 7 annual leave days) <strong>before</strong> publishing the roster.</div>
+        ` : `
+          <div style="font-size:0.9rem;margin-bottom:10px"><strong>下週 What-If 預警模擬：</strong>正式出更前，拖拉滑桿即刻預演兩種排班結果：</div>
+          <div class="demo-metric-row">
+            <div class="demo-metric" style="background:var(--green-bg);border-color:rgba(15,107,74,0.25)">
+              <span class="small-note">若下週 W7 排 16.0h</span>
+              <strong>W4–W7 合計 63.5h</strong><br/><span class="badge safe" style="margin-top:6px">🟢 安全範圍（未踩線）</span>
+            </div>
+            <div class="demo-metric" style="background:var(--red-bg);border-color:rgba(159,38,38,0.25)">
+              <span class="small-note">若下週 W7 排 21.0h</span>
+              <strong>W4–W7 合計 68.5h</strong><br/><span class="badge qualified" style="margin-top:6px">🔴 觸發 468 連續性合約</span>
+            </div>
+          </div>
+          <div class="small-note" style="margin-top:12px">在正式通知兼職返工<strong>之前</strong>，就已經清清楚楚掌握 2026 年法定假日與年假預算。</div>
+        `;
+      } else {
+        canvas.innerHTML = en ? `
+          <div style="display:flex;align-items:center;margin-bottom:12px">
+            <div class="wave-bars"><span></span><span></span><span></span><span></span></div>
+            <strong>Natural AI Voice Briefing (Cantonese / British 🇬🇧 / American 🇺🇸)</strong>
+          </div>
+          <div class="demo-metric-row">
+            <div class="demo-metric"><span class="small-note">Step A</span><strong>🔊 Listen to 15s risk summary</strong></div>
+            <div class="demo-metric"><span class="small-note">Step B</span><strong>✍️ Staff Sign-Off (#8A3F9C)</strong></div>
+            <div class="demo-metric"><span class="small-note">Step C</span><strong>📄 1-Click CSV / PDF Audit</strong></div>
+          </div>
+          <div class="small-note" style="margin-top:12px">Every Monday, tap "Advance to Next Week" to archive W1 automatically with zero Excel copying.</div>
+        ` : `
+          <div style="display:flex;align-items:center;margin-bottom:12px">
+            <div class="wave-bars"><span></span><span></span><span></span><span></span></div>
+            <strong>自然 AI 語音簡報（自由切換廣東話／英式 🇬🇧／美式 🇺🇸）</strong>
+          </div>
+          <div class="demo-metric-row">
+            <div class="demo-metric"><span class="small-note">動作 A</span><strong>🔊 15 秒聽完高危員工預警</strong></div>
+            <div class="demo-metric"><span class="small-note">動作 B</span><strong>✍️ 員工確認存證 (#8A3F9C)</strong></div>
+            <div class="demo-metric"><span class="small-note">動作 C</span><strong>📄 一鍵匯出舉證 CSV / PDF</strong></div>
+          </div>
+          <div class="small-note" style="margin-top:12px">每逢星期一按一下「⏭️ 一鍵進入下一週」自動歸檔舊週，徹底告別手抄 Excel！</div>
+        `;
+      }
+    }
+
+    function showDemoStep(idx) {
+      demoStep = idx;
+      renderDemoStep();
+    }
+
+    function toggleDemoAutoplay() {
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+        renderDemoStep();
+        return;
+      }
+      demoTimer = setInterval(() => {
+        demoStep = (demoStep + 1) % 4;
+        renderDemoStep();
+      }, 4000);
+      renderDemoStep();
+    }
+
+    function narrateCurrentDemoStep() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const accent = document.getElementById("voiceAccentSelect")?.value || (currentLang === "en" ? "en-GB" : "zh-HK");
+      const isEn = accent.startsWith("en");
+      const scriptsZh = [
+        "第一步，直接複製兼職嘅 WhatsApp 報更文字貼入第一區，或者撳廣東話語音報更，系統會自動識別日期同扣走無薪飯鐘。",
+        "第二步，系統自動將本週淨工時連同過去三週相加，即時用進度條顯示距離 68 小時門檻仲爭幾多，並同步計好近四週出糧。",
+        "第三步，正式出更前可以用 What-If 滑桿模擬下週排班，即時睇到排幾多小時會觸發 468 連續性合約。",
+        "第四步，你可以揀廣東話、英式或美式自然語音聽 15 秒風險簡報，並一鍵匯出勞工處舉證報表。"
+      ];
+      const scriptsEn = [
+        "Step one: paste any Cantonese or English WhatsApp roster message into Section 1, or tap voice input. ShiftGuard automatically parses hours and deducts unpaid meal breaks.",
+        "Step two: the engine calculates your rolling four-week net hours against the 68-hour threshold and computes four-week actual payroll automatically.",
+        "Step three: drag the What-If slider before confirming shifts to see the exact hours that would trigger a 468 continuous contract next week.",
+        "Step four: play a natural AI voice briefing in Cantonese, British, or American English, collect staff sign-offs, and export Labour Department audit CSVs in one click."
+      ];
+      const u = new SpeechSynthesisUtterance((isEn ? scriptsEn : scriptsZh)[demoStep]);
+      u.lang = accent;
+      u.rate = isEn ? 0.96 : 0.98;
+      const best = pickBestNaturalVoice(accent);
+      if (best) u.voice = best;
+      window.speechSynthesis.speak(u);
+    }
+
     let activeView = "dashboard";
     function toggleView(force) {
       activeView = force ? force : (activeView === "dashboard" ? "tutorial" : "dashboard");
@@ -889,9 +1114,11 @@
       const en = currentLang === "en";
       document.getElementById("tutZh").style.display = en ? "none" : "block";
       document.getElementById("tutEn").style.display = en ? "block" : "none";
+      renderDemoStep();
       document.getElementById("guideLink").textContent = isTut
         ? (en ? "📊 Back to Dashboard" : "📊 返回儀表板")
         : (en ? "📖 Tutorial Guide" : "📖 使用教學");
+      if (isTut) renderDemoStep(); else if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -933,6 +1160,7 @@
         : (en ? "📖 Tutorial Guide" : "📖 使用教學");
       document.getElementById("tutZh").style.display = en ? "none" : "block";
       document.getElementById("tutEn").style.display = en ? "block" : "none";
+      renderDemoStep();
       document.getElementById("addBranchBtn").textContent = en ? "+ Add Branch" : "＋ 新增分店";
       document.getElementById("clearSampleBtn").textContent = en ? "🧹 Clear Samples & Start Fresh" : "🧹 清空範例，由我間舖開始";
       document.getElementById("stopTtsBtn").textContent = en ? "⏹ Stop" : "⏹ 停止";
