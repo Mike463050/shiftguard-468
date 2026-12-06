@@ -303,6 +303,8 @@
             只寫入目標週次：
             <select id="targetWeekSelect"></select>
           </label>
+          <button id="photoScanBtn" class="amber" onclick="triggerRosterPhotoScan()">📷 影手寫更表入機</button>
+          <input type="file" id="rosterPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleRosterPhotoUpload(event)" />
           <button id="voiceBtn" onclick="toggleCantoneseVoice()">🎙️ 廣東話語音報更</button>
           <button onclick="fillSample()">填入實戰 WhatsApp 範例</button>
           <button class="primary" onclick="submitWhatsApp()">🤖 AI 智能解析並寫入</button>
@@ -3006,6 +3008,89 @@
       const msg = `【ShiftGuard 468 兼職工時護照合作查詢】\n項目：${offerName}\n持有人：${p.empName}\n已核實近 4 週入息：HK$${p.totalPay.toLocaleString()}（${p.combinedHrs}h）\n防偽存證碼：#${p.verifyHash}\n請安排合作夥伴跟進，謝謝！`;
       window.open(`https://wa.me/${PAY_PHONE_DIGITS}?text=${encodeURIComponent(msg)}`, "_blank");
       showToast(`已開啟 ${offerName} 護照核實申請通道！`);
+    }
+
+    // === 影手寫更表自動識別入機（前端 Canvas 壓縮 ＋ 每月防爆 Token 配額盾 ＋ Vercel 安全後端） ===
+    function getPhotoQuotaKey() {
+      const ym = new Date().toISOString().slice(0, 7);
+      return `sg468_scan_quota_${ym}_${currentUserEmail || "guest"}`;
+    }
+    function getPhotoScanCount() {
+      try { return parseInt(localStorage.getItem(getPhotoQuotaKey()) || "0", 10) || 0; } catch (e) { return 0; }
+    }
+    function incPhotoScanCount() {
+      try { localStorage.setItem(getPhotoQuotaKey(), String(getPhotoScanCount() + 1)); } catch (e) {}
+    }
+
+    function triggerRosterPhotoScan() {
+      const b = getActiveBranch();
+      const limit = b.plan === "pro" ? 50 : 3;
+      const used = getPhotoScanCount();
+      if (used >= limit) {
+        showToast(`本月免費影相識別配額已達上限（${used}/${limit} 張），升級 Pro 每月享 50 張！`);
+        openPaywall();
+        return;
+      }
+      document.getElementById("rosterPhotoInput")?.click();
+    }
+
+    function compressImageToBase64(file, maxWidth = 1024, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("無法讀取相片"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("圖片格式無效"));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl.split(",")[1]);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleRosterPhotoUpload(evt) {
+      const file = evt.target.files?.[0];
+      evt.target.value = "";
+      if (!file) return;
+      const btn = document.getElementById("photoScanBtn");
+      const origLabel = btn ? btn.textContent : "📷 影手寫更表入機";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ AI 壓縮識別中…"; }
+      try {
+        const base64 = await compressImageToBase64(file, 1024, 0.78);
+        const res = await fetch("/api/scan-roster", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageBase64: base64, mimeType: "image/jpeg" })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.message || "⚠️ 請先喺 Vercel 設定 GEMINI_API_KEY 以啟用相片識別");
+          return;
+        }
+        if (data.rosterText) {
+          incPhotoScanCount();
+          const box = document.getElementById("waInput");
+          box.value = data.rosterText;
+          submitWhatsApp();
+          const limit = getActiveBranch().plan === "pro" ? 50 : 3;
+          showToast(`📷 手寫更表識別成功並已寫入！（本月已用 ${getPhotoScanCount()}/${limit} 張）`);
+        } else {
+          showToast("未能喺相片中識別到更表文字，請對焦清晰再影一次");
+        }
+      } catch (e) {
+        showToast("相片識別連線失敗，請於 Vercel 雲端網址（shiftguard-468.vercel.app）使用此功能");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+      }
     }
 
     const _origRunSwapSolver = runSwapSolver;
