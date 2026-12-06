@@ -757,6 +757,22 @@
         </div>
       </div>
       <div id="swapSolverResults" style="display:grid;gap:10px;margin-bottom:14px"></div>
+      <div style="background:#fdf3e3;border:1px solid rgba(154,91,19,0.35);border-radius:12px;padding:14px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <strong style="color:#9a5b13;font-size:0.94rem">🚀 跨店合規急補更撮合 ＋ 轉數快（FPS）即日出糧（零 468 風險）</strong>
+          <span class="pill pro">12% 撮合及代結算費</span>
+        </div>
+        <p class="small-note" style="margin-bottom:10px">店內調邊個都會踩 468？一鍵向附近持有「兼職工時護照」且未爆鐘嘅合資格替工發急更單，完更雙簽即經 FPS 即日出糧（特別適合安老院舍、社福 NGO 及補習社）。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <select id="swVerticalSelect" onchange="renderCrossShopPool()" style="font-size:0.82rem">
+            <option value="care">🏥 安老院舍／社福 NGO 護理替工</option>
+            <option value="tutor">📚 中型補習社兼職導師</option>
+            <option value="fnb">☕ 餐飲／零售門市替工</option>
+          </select>
+          <span id="swCrossFeeSummary" class="small-note" style="color:var(--primary);font-weight:700"></span>
+        </div>
+        <div id="swCrossPoolList" style="display:grid;gap:8px"></div>
+      </div>
       <div class="btn-row" style="justify-content:flex-end">
         <button onclick="closeSwapSolverModal()">關閉</button>
       </div>
@@ -766,7 +782,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const FREE_PLAN_LIMIT = 3;
+    const FREE_PLAN_LIMIT = 10;
     const DB_NAME = "ShiftGuard468_V3_DB";
     const STORE_NAME = "app_state";
 
@@ -2695,6 +2711,24 @@
             <span class="small-note">本月累計 ${p.combinedHrs}h / 最高級別 ${maxTier}h（已合併本系統 ${p.total4W}h ＋ 其他僱主 ${p.otherHrs}h；可供職津、學資處及公屋入息審查參考）</span>
           </div>
           <div><strong style="font-size:0.82rem;color:var(--muted)">各分店已核實紀錄明細：</strong>${branchRows}</div>
+          <div style="margin-top:12px;background:#faf9f6;border:1px solid var(--border-strong);border-radius:10px;padding:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <strong style="font-size:0.86rem;color:var(--primary)">💳 炒散信用評級與金融／保障精準通道（憑防偽護照解鎖）</strong>
+              <span class="pill pro">信用評級：${p.totalPay >= 8000 ? "A+ 穩定優質" : p.totalPay >= 4000 ? "A 穩定入息" : "B+ 累積中"}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:0.8rem">
+              <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px">
+                <strong>🛡️ 零工單日意外／醫療保障</strong><br/>
+                <span class="small-note">每日 HK$8 起｜自動帶入已雙簽更表紀錄，開工即保。</span>
+                <button class="sm" style="margin-top:6px" onclick="requestPartnerOffer('零工單日意外險')">查詢合作保障</button>
+              </div>
+              <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px">
+                <strong>🏦 虛擬銀行免紙本糧單核實通道</strong><br/>
+                <span class="small-note">憑 SHA-256 防偽工時護照申請信用卡或低息現金流備用額。</span>
+                <button class="sm" style="margin-top:6px" onclick="requestPartnerOffer('虛擬銀行入息核實通道')">一鍵帶入護照查詢</button>
+              </div>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -2909,6 +2943,73 @@
         prompt("請複製此 WhatsApp 調更邀請：", p.waText);
       }
     }
+
+    // === 跨店合規急補更撮合 ＋ FPS 即日出糧結算（12% 抽佣模型） ===
+    const CROSS_POOL_DEMO = {
+      care: [
+        { name: "陳姑娘（持護理員證書）", rate: 135, safeHeadroom: 22, rating: "4.9★", dist: "距 1.2km" },
+        { name: "阿銘（城大社工系兼職）", rate: 115, safeHeadroom: 28, rating: "5.0★", dist: "距 1.8km" }
+      ],
+      tutor: [
+        { name: "Jason（港大數理導師）", rate: 130, safeHeadroom: 24, rating: "4.9★", dist: "距 0.9km" },
+        { name: "Emily（城大英文專科）", rate: 120, safeHeadroom: 30, rating: "4.8★", dist: "距 1.5km" }
+      ],
+      fnb: [
+        { name: "阿樂（3年咖啡師經驗）", rate: 90, safeHeadroom: 26, rating: "4.9★", dist: "距 0.7km" },
+        { name: "Suki（收銀＋樓面熟手）", rate: 82, safeHeadroom: 32, rating: "4.8★", dist: "距 1.1km" }
+      ]
+    };
+
+    function renderCrossShopPool() {
+      const vert = document.getElementById("swVerticalSelect")?.value || "care";
+      const needHrs = Math.max(0.5, parseFloat(document.getElementById("swHoursInput")?.value) || 6);
+      const list = CROSS_POOL_DEMO[vert] || CROSS_POOL_DEMO.care;
+      const box = document.getElementById("swCrossPoolList");
+      const sum = document.getElementById("swCrossFeeSummary");
+      if (!box) return;
+      if (sum) sum.textContent = `撮合費 12%（完更雙簽即經 FPS 即日出糧・零 468 風險）`;
+      box.innerHTML = list.map((w, i) => {
+        const wage = Math.round(w.rate * needHrs);
+        const fee = Math.round(wage * 0.12);
+        const total = wage + fee;
+        return `<div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div><strong>${escapeHtml(w.name)}</strong> <span class="pill">${w.rating}｜${w.dist}</span><span class="small-note">時薪 HK$${w.rate}｜持工時護照（尚餘安全額度 ${w.safeHeadroom}h）</span></div>
+          <div style="text-align:right"><strong style="color:var(--primary)">總計 HK$${total.toLocaleString()}</strong><span class="small-note">工資 HK$${wage} ＋ 12% FPS結算 HK$${fee}</span><button class="sm primary" style="margin-top:4px" onclick="dispatchCrossShopOrder('${vert}',${i})">⚡ 一鍵發單＋FPS即日出糧</button></div>
+        </div>`;
+      }).join("");
+    }
+
+    function dispatchCrossShopOrder(vert, idx) {
+      const b = getActiveBranch();
+      const needHrs = Math.max(0.5, parseFloat(document.getElementById("swHoursInput")?.value) || 6);
+      const w = (CROSS_POOL_DEMO[vert] || CROSS_POOL_DEMO.care)[idx];
+      if (!w) return;
+      const wage = Math.round(w.rate * needHrs);
+      const fee = Math.round(wage * 0.12);
+      const total = wage + fee;
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      b.auditLogs.unshift({
+        type: "DISPATCH",
+        time: nowHKT,
+        summary: `🚀 發出跨店合規急更單：${w.name} 頂 ${needHrs}h（工資 HK$${wage} ＋ 12% FPS 代結算 HK$${fee} ＝ HK$${total}）`,
+        hash: simpleSyncHash(`DISPATCH|${b.name}|${w.name}|${total}|${nowHKT}`)
+      });
+      saveDB(); render();
+      const msg = `【ShiftGuard 468 跨店合規急更單】\n僱主／機構：${b.name}\n配對替工：${w.name}\n急補時數：${needHrs} 小時（工資 HK$${wage} ＋ 12% 撮合及 FPS 即日代結算費 HK$${fee} ＝ 總計 HK$${total}）\n請安排確認及完更後經 FPS 即日出糧！`;
+      window.open(`https://wa.me/${PAY_PHONE_DIGITS}?text=${encodeURIComponent(msg)}`, "_blank");
+      showToast(`⚡ 已建立急更單並記錄稽核存證（總計 HK$${total}）`);
+    }
+
+    function requestPartnerOffer(offerName) {
+      const name = document.getElementById("ppEmpSelect")?.value || "兼職員工";
+      const p = getPassportSummary(name);
+      const msg = `【ShiftGuard 468 兼職工時護照合作查詢】\n項目：${offerName}\n持有人：${p.empName}\n已核實近 4 週入息：HK$${p.totalPay.toLocaleString()}（${p.combinedHrs}h）\n防偽存證碼：#${p.verifyHash}\n請安排合作夥伴跟進，謝謝！`;
+      window.open(`https://wa.me/${PAY_PHONE_DIGITS}?text=${encodeURIComponent(msg)}`, "_blank");
+      showToast(`已開啟 ${offerName} 護照核實申請通道！`);
+    }
+
+    const _origRunSwapSolver = runSwapSolver;
+    runSwapSolver = function() { _origRunSwapSolver(); renderCrossShopPool(); };
 
     (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); })();
   </script>
