@@ -247,6 +247,7 @@
       </div>
       <div class="btn-row no-print">
         <button id="authBtn" onclick="openAuthModal()">👤 登入 / 註冊</button>
+        <button id="swapHeaderBtn" class="primary" onclick="openSwapSolverModal()">🧮 射波替更求解器</button>
         <button id="passportHeaderBtn" class="primary" onclick="openPassportModal()">🪪 兼職工時護照（WFA＋雙簽）</button>
         <button id="syncHeaderBtn" onclick="openSyncModal()">☁️ 免費跨裝置同步</button>
         <button id="payrollHeaderBtn" class="success" onclick="openPayrollModal()">💵 月底實返出糧包</button>
@@ -726,6 +727,38 @@
       <div class="btn-row" style="justify-content:flex-end">
         <button onclick="document.getElementById('workerMagicModal').classList.remove('open')">稍後處理</button>
         <button class="success" onclick="confirmWorkerMagicSign()">✅ 確認工時無誤並生成防偽雙簽碼</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一鍵 468 臨時射波最低成本替更求解器（Prescriptive Constraint Solver）Modal -->
+  <div class="modal-backdrop" id="swapSolverModal">
+    <div class="modal" style="max-width:740px;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">🧮 一鍵 468 臨時射波最低成本替更求解器（約束優化演算法）</h3>
+        <button class="sm" onclick="closeSwapSolverModal()">✕</button>
+      </div>
+      <p class="small-note" style="margin-bottom:12px">當有兼職臨時請假／射波，確定性約束求解引擎會即時模擬未來滾動 4 週，自動比對「直接時薪 ＋ 新觸發 468 法定福利邊際成本」，幫你喺 0.1 秒內找出全店最低合規總成本 Top 3 替更或拆更方案。</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px">
+        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
+          <label class="small-note">邊位員工臨時射波／缺勤：</label>
+          <select id="swAbsentSelect" onchange="runSwapSolver()" style="width:100%;margin-top:6px"></select>
+        </div>
+        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
+          <label class="small-note">需要頂更淨時數（小時）：</label>
+          <input type="number" step="0.5" min="1" max="16" id="swHoursInput" value="6" oninput="runSwapSolver()" style="width:100%;margin-top:6px" />
+        </div>
+        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
+          <label class="small-note">是否容許拆更給 2 位兼職：</label>
+          <select id="swAllowSplit" onchange="runSwapSolver()" style="width:100%;margin-top:6px">
+            <option value="yes">✅ 容許拆更（自動比對單人 vs 雙人）</option>
+            <option value="no">只限單人全頂</option>
+          </select>
+        </div>
+      </div>
+      <div id="swapSolverResults" style="display:grid;gap:10px;margin-bottom:14px"></div>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button onclick="closeSwapSolverModal()">關閉</button>
       </div>
     </div>
   </div>
@@ -2741,6 +2774,140 @@
       const rows = p.entries.map(en => `<tr><td>${escapeHtml(en.branch)}</td><td>${en.hours4W} 小時</td><td>HK$${en.pay.toLocaleString()}</td><td>HK$${en.adw}/日</td><td>${escapeHtml(en.status)}</td></tr>`).join("");
       win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 可攜式兼職工時護照 - ${escapeHtml(p.empName)}</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:32px;color:#14171a;line-height:1.65}.head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f4c3a;padding-bottom:14px;margin-bottom:18px}h1{font-size:1.4rem;margin:0;color:#0f4c3a}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left}th{background:#f6f5f1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.box{border:1px solid #d4cfc2;border-radius:8px;padding:10px 12px;background:#faf9f6}.foot{margin-top:24px;font-size:0.8rem;color:#5c6670;border-top:1px solid #e5e2d9;padding-top:10px}</style></head><body><div class="head"><div><h1>ShiftGuard 468｜可攜式兼職工時護照與勞資雙簽存證</h1><div style="font-size:0.85rem;color:#5c6670;margin-top:4px">持有人：<strong>${escapeHtml(p.empName)}</strong>｜發證時間（HKT）：${nowHKT}｜防偽碼：<strong>#${escapeHtml(p.verifyHash)}</strong></div></div>${qrSvg}</div><div class="grid"><div class="box"><div style="font-size:0.78rem;color:#5c6670">本月跨僱主總工時</div><strong style="font-size:1.25rem;color:#0f4c3a">${p.combinedHrs} 小時</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">已核實近 4 週入息</div><strong style="font-size:1.25rem">HK$${p.totalPay.toLocaleString()}</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">713 每日平均工資 (ADW)</div><strong style="font-size:1.25rem">HK$${p.adw713} / 日</strong></div></div><table><thead><tr><th>僱主／分店名稱</th><th>近 4 週淨工時</th><th>核實實發薪金</th><th>713 平均日薪</th><th>468 連續性合約狀態</th></tr></thead><tbody>${rows}</tbody></table><div class="foot">本工時護照由 ShiftGuard 468 勞資雙向合規系統生成（附 SHA-256 防偽驗證碼 #${escapeHtml(p.verifyHash)}），可供員工用於在職家庭津貼（WFA）工時追蹤、學資處或公屋入息核對及勞資雙方留存參考。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
+    }
+
+    // === 一鍵 468 臨時射波最低成本替更求解器（確定性約束優化演算法） ===
+    let lastSwapPlans = [];
+
+    function openSwapSolverModal() {
+      const b = getActiveBranch();
+      const sel = document.getElementById("swAbsentSelect");
+      sel.innerHTML = b.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)}（時薪 HK$${e.rate}）</option>`).join("");
+      runSwapSolver();
+      document.getElementById("swapSolverModal").classList.add("open");
+    }
+    function closeSwapSolverModal() { document.getElementById("swapSolverModal").classList.remove("open"); }
+
+    function evalCandidateMarginalCost(emp, extraHrs) {
+      const before = evaluateEmployee468(emp);
+      const cloned = { ...emp, weeks: [...emp.weeks] };
+      cloned.weeks[5] = Number((cloned.weeks[5] + extraHrs).toFixed(2));
+      const maxWeekly = emp.maxWeeklyHrs || 48;
+      if (cloned.weeks[5] > maxWeekly) {
+        return { infeasible: true, before, after: before, directWage: Infinity, newlyTriggered: false, marginal468Cost: Infinity, totalEffectiveCost: Infinity };
+      }
+      const after = evaluateEmployee468(cloned);
+      const directWage = Number((extraHrs * emp.rate).toFixed(1));
+      // 新觸發 468 計入完整年度 713 邊際預算；原本已屬 468 則計入 713 基數淨增量
+      const newlyTriggered = (!before.isCC && after.isCC);
+      const marginal468Cost = newlyTriggered
+        ? after.estAnnual713
+        : (before.isCC ? Math.max(0, Number((after.estAnnual713 - before.estAnnual713).toFixed(0))) : 0);
+      const totalEffectiveCost = Number((directWage + marginal468Cost).toFixed(1));
+      return { infeasible: false, before, after, directWage, newlyTriggered, marginal468Cost, totalEffectiveCost };
+    }
+
+    function runSwapSolver() {
+      const b = getActiveBranch();
+      const box = document.getElementById("swapSolverResults");
+      if (!box) return;
+      const absentId = parseInt(document.getElementById("swAbsentSelect")?.value, 10);
+      const needHrs = Math.max(0.5, parseFloat(document.getElementById("swHoursInput")?.value) || 6);
+      const allowSplit = (document.getElementById("swAllowSplit")?.value || "yes") === "yes";
+      const candidates = b.employees.filter(e => e.id !== absentId);
+      if (candidates.length === 0) {
+        box.innerHTML = `<div class="small-note">本分店暫無其他可替更兼職，請先新增兼職員工。</div>`;
+        return;
+      }
+
+      const plans = [];
+      // 1) 單人全頂方案
+      candidates.forEach(emp => {
+        const r = evalCandidateMarginalCost(emp, needHrs);
+        if (r.infeasible) return;
+        plans.push({
+          type: "單人全頂",
+          title: `${emp.name} 全頂 ${needHrs} 小時`,
+          directWage: r.directWage,
+          marginal468Cost: r.marginal468Cost,
+          totalCost: r.totalEffectiveCost,
+          newlyTriggered: r.newlyTriggered,
+          detail: r.newlyTriggered
+            ? `⚠️ 頂更後近 4 週達 ${r.after.rolling4Latest}h（將新觸發 468 連續性合約，須預留約 HK$${r.marginal468Cost.toLocaleString()}/年 713 福利預算）`
+            : (r.before.isCC
+              ? `✅ 原已屬 468 合約員工（頂更後 ${r.after.rolling4Latest}h，713 邊際增量 HK$${r.marginal468Cost.toLocaleString()}，未超 48h 週上限）`
+              : `🟢 頂更後近 4 週僅 ${r.after.rolling4Latest}h（安全未踩線，零額外福利成本）`),
+          waText: `【${b.name}｜臨時頂更邀請】${emp.name} 你好，請問今次可唔可以幫忙頂 ${needHrs} 小時更？（時薪 HK$${emp.rate}，預計 HK$${r.directWage.toLocaleString()}），多謝幫忙！`
+        });
+      });
+
+      // 2) 雙人非均分優化拆更方案（掃描所有 1h 至 needHrs-1h 組合，找出真正最優非均分安全額度解）
+      if (allowSplit && candidates.length >= 2 && needHrs >= 2) {
+        for (let i = 0; i < candidates.length; i++) {
+          for (let j = i + 1; j < candidates.length; j++) {
+            const e1 = candidates[i], e2 = candidates[j];
+            let bestPair = null;
+            for (let h1 = 1; h1 < needHrs; h1++) {
+              const h2 = Number((needHrs - h1).toFixed(2));
+              if (h2 < 1) continue;
+              const r1 = evalCandidateMarginalCost(e1, h1);
+              const r2 = evalCandidateMarginalCost(e2, h2);
+              if (r1.infeasible || r2.infeasible) continue;
+              const directWage = Number((r1.directWage + r2.directWage).toFixed(1));
+              const marginal468Cost = r1.marginal468Cost + r2.marginal468Cost;
+              const totalCost = Number((directWage + marginal468Cost).toFixed(1));
+              if (!bestPair || totalCost < bestPair.totalCost) {
+                bestPair = { h1, h2, r1, r2, directWage, marginal468Cost, totalCost };
+              }
+            }
+            if (bestPair) {
+              const { h1, h2, r1, r2, directWage, marginal468Cost, totalCost } = bestPair;
+              plans.push({
+                type: "雙人最優拆更",
+                title: `${e1.name}（${h1}h）＋ ${e2.name}（${h2}h）`,
+                directWage,
+                marginal468Cost,
+                totalCost,
+                newlyTriggered: r1.newlyTriggered || r2.newlyTriggered,
+                detail: (r1.newlyTriggered || r2.newlyTriggered)
+                  ? `⚠️ 拆更後仍有員工新觸發 468（${e1.name} ${r1.after.rolling4Latest}h／${e2.name} ${r2.after.rolling4Latest}h）`
+                  : `🟢 完美非均分拆更合規！${e1.name} 累計 ${r1.after.rolling4Latest}h、${e2.name} 累計 ${r2.after.rolling4Latest}h，雙方未超上限且零新觸發 468`,
+                waText: `【${b.name}｜臨時拆更邀請】唔該晒 ${e1.name}（頂 ${h1}h）同 ${e2.name}（頂 ${h2}h）幫忙分擔今次 ${needHrs}h 空缺，請回覆確認，多謝！`
+              });
+            }
+          }
+        }
+      }
+
+      plans.sort((a, b) => a.totalCost - b.totalCost || a.directWage - b.directWage);
+      lastSwapPlans = plans.slice(0, 3);
+      const worstCost = plans[plans.length - 1]?.totalCost || lastSwapPlans[0].totalCost;
+
+      box.innerHTML = lastSwapPlans.map((p, idx) => {
+        const saved = Math.max(0, Math.round(worstCost - p.totalCost));
+        const badgeCls = p.newlyTriggered ? "qualified" : "safe";
+        return `
+          <div style="background:${idx === 0 ? "#f2f9f6" : "#faf9f6"};border:${idx === 0 ? "2px solid var(--primary)" : "1px solid var(--border)"};border-radius:12px;padding:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+              <div><span class="pill ${idx === 0 ? "pro" : ""}">推薦 #${idx + 1}｜${p.type}</span> <strong style="font-size:0.96rem;margin-left:6px">${escapeHtml(p.title)}</strong></div>
+              <div style="text-align:right"><strong style="color:var(--primary);font-size:1rem">總合規成本 HK$${p.totalCost.toLocaleString()}</strong>${saved > 0 ? `<span class="small-note" style="color:var(--green)">比最貴方案慳 HK$${saved.toLocaleString()}</span>` : ""}</div>
+            </div>
+            <div style="font-size:0.83rem;margin-bottom:8px"><span class="badge ${badgeCls}">${p.newlyTriggered ? "會新觸發 468" : "零額外 468 風險"}</span> <span style="margin-left:6px">直接時薪 HK$${p.directWage.toLocaleString()} ＋ 468 邊際成本 HK$${p.marginal468Cost.toLocaleString()}</span></div>
+            <div class="small-note" style="margin-bottom:10px">${escapeHtml(p.detail)}</div>
+            <button class="sm success" onclick="copySwapWA(${idx})">📲 複製此方案 WhatsApp 調更邀請</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copySwapWA(idx) {
+      const p = lastSwapPlans[idx];
+      if (!p) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(p.waText).then(() => showToast("✅ 已複製 WhatsApp 調更邀請訊息！"));
+      } else {
+        prompt("請複製此 WhatsApp 調更邀請：", p.waText);
+      }
     }
 
     (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); })();
