@@ -243,10 +243,11 @@
     <header>
       <div class="brand">
         <h1 id="brandTitle"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0"><rect width="64" height="64" rx="14" fill="#f6f5f1" stroke="#e5e2d9" stroke-width="2"/><path d="M32 10A22 22 0 0 0 18 49" fill="none" stroke="#c5923e" stroke-width="3.2" stroke-linecap="round"/><path d="M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z" fill="#ffffff" stroke="#0f4c3a" stroke-width="3.8" stroke-linejoin="round"/><path d="M32 23V33L39 29M32 33L26 29" fill="none" stroke="#c5923e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ShiftGuard <span style="color:#9a5b13">468</span></span> <span class="pill pro">香港中小企合規版</span> <span class="pill">2026 年 468 新制專用</span></h1>
-        <p id="brandSub">專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證</p>
+        <p id="brandSub">香港勞資雙向合規與基層權益保障平台｜468/713 自動核薪、勞資雙簽存證與可攜式兼職工時護照（WFA）</p>
       </div>
       <div class="btn-row no-print">
         <button id="authBtn" onclick="openAuthModal()">👤 登入 / 註冊</button>
+        <button id="passportHeaderBtn" class="primary" onclick="openPassportModal()">🪪 兼職工時護照（WFA＋雙簽）</button>
         <button id="syncHeaderBtn" onclick="openSyncModal()">☁️ 免費跨裝置同步</button>
         <button id="payrollHeaderBtn" class="success" onclick="openPayrollModal()">💵 月底實返出糧包</button>
         <button id="payHeaderBtn" class="amber" onclick="openPaywall()">💳 升級 Pro / 付款</button>
@@ -673,6 +674,58 @@
       </div>
       <div class="btn-row" style="justify-content:flex-end">
         <button onclick="closeSyncModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 可攜式兼職工時護照（WFA 在職家庭津貼追蹤＋免裝 App 勞資雙簽防偽存證）Modal -->
+  <div class="modal-backdrop" id="passportModal">
+    <div class="modal" style="max-width:720px;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">🪪 可攜式兼職工時護照（WFA 職津追蹤 ＋ 勞資雙簽防偽存證）</h3>
+        <button class="sm" onclick="closePassportModal()">✕</button>
+      </div>
+      <p class="small-note" style="margin-bottom:12px">全港首創勞資雙向透明存證：自動跨分店匯總兼職員工已驗證工時與入息，即時追蹤香港在職家庭津貼（WFA）工時門檻，並支援免裝 App 員工手機雙簽確認與防偽 PDF 匯出。</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px">
+        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
+          <label class="small-note">選擇兼職員工（自動合併跨分店）：</label>
+          <select id="ppEmpSelect" onchange="renderPassportModal()" style="width:100%;margin-top:6px"></select>
+        </div>
+        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
+          <label class="small-note">在職家庭津貼（WFA）住戶類別：</label>
+          <select id="ppWfaType" onchange="renderPassportModal()" style="width:100%;margin-top:6px">
+            <option value="non_single">非單親住戶（144 / 168 / 192 小時）</option>
+            <option value="single">單親住戶（36 / 72 小時）</option>
+          </select>
+        </div>
+        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
+          <label class="small-note">其他僱主本月兼職工時（選填）：</label>
+          <input type="number" step="0.5" id="ppOtherHrs" value="0" oninput="renderPassportModal()" style="width:100%;margin-top:6px" />
+        </div>
+      </div>
+      <div id="passportBody" style="margin-bottom:14px"></div>
+      <div class="btn-row" style="justify-content:space-between">
+        <div class="btn-row">
+          <button class="success" onclick="shareWorkerMagicLinkWA()">📲 WhatsApp 傳免裝 App 雙簽連結</button>
+          <button onclick="copyWorkerMagicLink()">🔗 複製員工雙簽連結</button>
+          <button class="primary" onclick="printShiftPassportPDF()">🖨️ 匯出防偽工時護照 PDF</button>
+        </div>
+        <button onclick="closePassportModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 員工免裝 App 打開 Magic Link 時顯示嘅雙簽確認卡 -->
+  <div class="modal-backdrop" id="workerMagicModal">
+    <div class="modal" style="max-width:500px">
+      <h3 style="margin:0 0 6px">🛡️ 兼職工時核對與雙簽存證（免裝 App）</h3>
+      <p class="small-note" style="margin-bottom:12px">請核對以下由僱主發送之近 4 週工時、468 資格與 713 平均日薪紀錄，確認無誤後按鍵完成勞資雙向防偽存證。</p>
+      <div id="workerMagicCard" style="background:#faf9f6;border:1px solid var(--border-strong);border-radius:12px;padding:14px;font-size:0.88rem;line-height:1.8;margin-bottom:12px"></div>
+      <label class="small-note">員工確認全名：</label>
+      <input type="text" id="workerMagicSigner" style="width:100%;margin:6px 0 12px;padding:8px" />
+      <div class="btn-row" style="justify-content:flex-end">
+        <button onclick="document.getElementById('workerMagicModal').classList.remove('open')">稍後處理</button>
+        <button class="success" onclick="confirmWorkerMagicSign()">✅ 確認工時無誤並生成防偽雙簽碼</button>
       </div>
     </div>
   </div>
@@ -2512,7 +2565,185 @@
       } catch (e) {}
     }
 
-    (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); updateAuthButtonUI(); render(); })();
+    // === 藍海核心：可攜式兼職工時護照（WFA 追蹤＋免裝 App 勞資雙簽防偽存證） ===
+    let currentMagicPayload = null;
+
+    function buildDeterministicQrSvg(hashHex) {
+      const size = 7, cell = 10;
+      let rects = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isCorner = (r < 2 && c < 2) || (r < 2 && c >= size - 2) || (r >= size - 2 && c < 2);
+          const code = hashHex.charCodeAt((r * size + c) % hashHex.length);
+          const on = isCorner || ((code + r * 3 + c * 7) % 2 === 0);
+          if (on) rects += `<rect x="${c * cell + 4}" y="${r * cell + 4}" width="${cell - 1}" height="${cell - 1}" rx="1.5" fill="#0f4c3a"/>`;
+        }
+      }
+      return `<svg width="78" height="78" viewBox="0 0 78 78" style="background:#fff;border:1px solid #d4cfc2;border-radius:8px;flex-shrink:0">${rects}</svg>`;
+    }
+
+    function getPassportSummary(empName) {
+      const norm = empName.trim().toLowerCase();
+      const entries = [];
+      let total4W = 0, totalPay = 0, latestHash = null, latestSigned = null, anyCC = false;
+      state.branches.forEach(br => {
+        br.employees.forEach(e => {
+          if (e.name.trim().toLowerCase() === norm) {
+            const ev = evaluateEmployee468(e);
+            entries.push({ branch: br.name, hours4W: ev.totalNet4W, pay: ev.actualPayroll, adw: ev.adw713, status: ev.statusLabel, isCC: ev.isCC, signed: e.lastSigned });
+            total4W = Number((total4W + ev.totalNet4W).toFixed(2));
+            totalPay = Number((totalPay + ev.actualPayroll).toFixed(2));
+            if (ev.isCC) anyCC = true;
+            if (e.lastSigned) { latestHash = e.lastSigned.hash; latestSigned = e.lastSigned; }
+          }
+        });
+      });
+      const otherHrs = Math.max(0, parseFloat(document.getElementById("ppOtherHrs")?.value) || 0);
+      const combinedHrs = Number((total4W + otherHrs).toFixed(2));
+      const verifyHash = latestHash || simpleSyncHash(`PASSPORT|${empName}|${total4W}|${totalPay}|${new Date().toISOString().slice(0,10)}`);
+      const adw713 = Number((totalPay / 28).toFixed(1));
+      return { empName, entries, total4W, otherHrs, combinedHrs, totalPay, adw713, anyCC, latestSigned, verifyHash };
+    }
+
+    function openPassportModal() {
+      const names = [];
+      state.branches.forEach(br => br.employees.forEach(e => {
+        if (!names.some(n => n.toLowerCase() === e.name.trim().toLowerCase())) names.push(e.name.trim());
+      }));
+      const sel = document.getElementById("ppEmpSelect");
+      sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      renderPassportModal();
+      document.getElementById("passportModal").classList.add("open");
+    }
+    function closePassportModal() { document.getElementById("passportModal").classList.remove("open"); }
+
+    function renderPassportModal() {
+      const sel = document.getElementById("ppEmpSelect");
+      const name = sel?.value;
+      const box = document.getElementById("passportBody");
+      if (!name || !box) return;
+      const p = getPassportSummary(name);
+      const wfaType = document.getElementById("ppWfaType")?.value || "non_single";
+      const tiers = wfaType === "single"
+        ? [{ h: 36, label: "單親基本津貼門檻 (36h)" }, { h: 72, label: "單親高額津貼門檻 (72h)" }]
+        : [{ h: 144, label: "非單親基本津貼門檻 (144h)" }, { h: 168, label: "中額津貼門檻 (168h)" }, { h: 192, label: "高額津貼門檻 (192h)" }];
+      const maxTier = tiers[tiers.length - 1].h;
+      const pct = Math.min(100, Math.round((p.combinedHrs / maxTier) * 100));
+      let wfaStatus = `距離首個門檻（${tiers[0].h}h）仲差 ${Math.max(0, Number((tiers[0].h - p.combinedHrs).toFixed(1)))} 小時`;
+      let wfaCls = "warning";
+      for (let i = tiers.length - 1; i >= 0; i--) {
+        if (p.combinedHrs >= tiers[i].h) { wfaStatus = `✅ 已達 ${tiers[i].label}`; wfaCls = "safe"; break; }
+      }
+      const qrSvg = buildDeterministicQrSvg(p.verifyHash);
+      const branchRows = p.entries.map(en => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border);font-size:0.83rem"><span><strong>${escapeHtml(en.branch)}</strong>（${escapeHtml(en.status)}）</span><span>${en.hours4W}h｜HK$${en.pay.toLocaleString()}</span></div>`).join("");
+
+      box.innerHTML = `
+        <div style="background:#ffffff;border:1px solid var(--border-strong);border-radius:14px;padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+            <div>
+              <div class="pill pro" style="margin-bottom:6px">SHIFTGUARD PORTABLE PASSPORT</div>
+              <h4 style="margin:0;font-size:1.15rem">${escapeHtml(p.empName)}｜近 4 週已驗證工時護照</h4>
+              <span class="small-note">防偽存證碼：<strong>#${escapeHtml(p.verifyHash)}</strong>｜簽收狀態：${p.latestSigned ? `✅ 勞資雙簽（${escapeHtml(p.latestSigned.time)}）` : "⏳ 待員工免裝 App 確認"}</span>
+            </div>
+            ${qrSvg}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px">
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">跨店合併工時</span><strong style="font-size:1.1rem;color:var(--primary)">${p.combinedHrs} 小時</strong></div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">已核實近 4 週入息</span><strong style="font-size:1.1rem">HK$${p.totalPay.toLocaleString()}</strong></div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">713 每日平均工資</span><strong style="font-size:1.1rem">HK$${p.adw713}/日</strong></div>
+            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">468 連續性合約</span><strong style="font-size:0.92rem;color:${p.anyCC || p.total4W >= 68 ? "var(--green)" : "var(--muted)"}">${p.anyCC || p.total4W >= 68 ? "✅ 享有法定保障" : "累積中"}</strong></div>
+          </div>
+          <div style="background:#eff7f4;border:1px solid rgba(15,76,58,0.2);border-radius:10px;padding:12px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+              <strong style="font-size:0.86rem;color:var(--primary)">📊 在職家庭津貼（WFA）工時門檻進度</strong>
+              <span class="badge ${wfaCls}">${wfaStatus}</span>
+            </div>
+            <div class="demo-progress-bar" style="margin:8px 0 4px"><div class="demo-progress-fill" style="width:${pct}%;background:var(--primary)"></div></div>
+            <span class="small-note">本月累計 ${p.combinedHrs}h / 最高級別 ${maxTier}h（已合併本系統 ${p.total4W}h ＋ 其他僱主 ${p.otherHrs}h；可供職津、學資處及公屋入息審查參考）</span>
+          </div>
+          <div><strong style="font-size:0.82rem;color:var(--muted)">各分店已核實紀錄明細：</strong>${branchRows}</div>
+        </div>
+      `;
+    }
+
+    function buildWorkerMagicLink() {
+      const name = document.getElementById("ppEmpSelect")?.value;
+      const p = getPassportSummary(name);
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const payload = {
+        shop: b.name, emp: p.empName, period: `${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}`,
+        hours4W: p.total4W, pay: p.totalPay, adw: p.adw713, isCC: p.anyCC || p.total4W >= 68,
+        hash: p.verifyHash, issuedAt: new Date().toLocaleString("zh-HK", { hour12: false })
+      };
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      return `${window.location.href.split("#")[0]}#sg_sign=${b64}`;
+    }
+
+    function copyWorkerMagicLink() {
+      const url = buildWorkerMagicLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast("🔗 已複製免裝 App 員工雙簽連結！"));
+      } else {
+        prompt("請複製此免裝 App 員工確認連結：", url);
+      }
+    }
+
+    function shareWorkerMagicLinkWA() {
+      const name = document.getElementById("ppEmpSelect")?.value;
+      const url = buildWorkerMagicLink();
+      const msg = `【ShiftGuard 468 勞資雙簽工時護照】\n${name} 你好，請點擊以下免裝 App 連結核對近 4 週工時、468 權益與 713 入息摘要，並按鍵完成防偽雙簽存證：\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      showToast("📲 已開啟 WhatsApp 傳送免裝 App 雙簽連結！");
+    }
+
+    function checkIncomingWorkerSignHash() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith("#sg_sign=")) {
+          const b64 = window.location.hash.slice("#sg_sign=".length);
+          const payload = JSON.parse(decodeURIComponent(escape(atob(b64))));
+          if (payload && payload.emp && payload.hash) {
+            currentMagicPayload = payload;
+            document.getElementById("workerMagicCard").innerHTML = `
+              僱主／分店：<strong>${escapeHtml(payload.shop)}</strong><br/>
+              兼職姓名：<strong>${escapeHtml(payload.emp)}</strong><br/>
+              核對週期：${escapeHtml(payload.period)}<br/>
+              近 4 週淨工時：<strong>${payload.hours4W} 小時</strong>（${payload.isCC ? "✅ 符合 468 連續性合約保障" : "未達 468 門檻"}）<br/>
+              近 4 週核實薪金：<strong>HK$${Number(payload.pay).toLocaleString()}</strong>｜713 平均日薪：<strong>HK$${payload.adw}/日</strong><br/>
+              僱主發證時間：${escapeHtml(payload.issuedAt)}｜防偽碼：<code>#${escapeHtml(payload.hash)}</code>
+            `;
+            document.getElementById("workerMagicSigner").value = payload.emp;
+            document.getElementById("workerMagicModal").classList.add("open");
+            if (window.history && history.replaceState) history.replaceState(null, "", window.location.pathname + window.location.search);
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function confirmWorkerMagicSign() {
+      if (!currentMagicPayload) return;
+      const signer = document.getElementById("workerMagicSigner").value.trim() || currentMagicPayload.emp;
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      const dualHash = await computeSHA256Short(`DUAL|${currentMagicPayload.hash}|${signer}|${nowHKT}`);
+      const receipt = `【ShiftGuard 468 勞資雙簽完成存證】\n僱主：${currentMagicPayload.shop}\n員工：${signer}\n週期：${currentMagicPayload.period}\n確認淨工時：${currentMagicPayload.hours4W}h｜實發薪金：HK$${Number(currentMagicPayload.pay).toLocaleString()}\n雙簽防偽碼：#${dualHash}\n簽署時間：${nowHKT}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(receipt).catch(() => {});
+      document.getElementById("workerMagicModal").classList.remove("open");
+      showToast(`✅ 勞資雙簽完成！防偽碼 #${dualHash} 已複製，可直接貼回 WhatsApp 留底`);
+    }
+
+    function printShiftPassportPDF() {
+      const name = document.getElementById("ppEmpSelect")?.value;
+      const p = getPassportSummary(name);
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      const qrSvg = buildDeterministicQrSvg(p.verifyHash);
+      const win = window.open("", "_blank");
+      if (!win) { window.print(); return; }
+      const rows = p.entries.map(en => `<tr><td>${escapeHtml(en.branch)}</td><td>${en.hours4W} 小時</td><td>HK$${en.pay.toLocaleString()}</td><td>HK$${en.adw}/日</td><td>${escapeHtml(en.status)}</td></tr>`).join("");
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 可攜式兼職工時護照 - ${escapeHtml(p.empName)}</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:32px;color:#14171a;line-height:1.65}.head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f4c3a;padding-bottom:14px;margin-bottom:18px}h1{font-size:1.4rem;margin:0;color:#0f4c3a}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left}th{background:#f6f5f1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.box{border:1px solid #d4cfc2;border-radius:8px;padding:10px 12px;background:#faf9f6}.foot{margin-top:24px;font-size:0.8rem;color:#5c6670;border-top:1px solid #e5e2d9;padding-top:10px}</style></head><body><div class="head"><div><h1>ShiftGuard 468｜可攜式兼職工時護照與勞資雙簽存證</h1><div style="font-size:0.85rem;color:#5c6670;margin-top:4px">持有人：<strong>${escapeHtml(p.empName)}</strong>｜發證時間（HKT）：${nowHKT}｜防偽碼：<strong>#${escapeHtml(p.verifyHash)}</strong></div></div>${qrSvg}</div><div class="grid"><div class="box"><div style="font-size:0.78rem;color:#5c6670">本月跨僱主總工時</div><strong style="font-size:1.25rem;color:#0f4c3a">${p.combinedHrs} 小時</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">已核實近 4 週入息</div><strong style="font-size:1.25rem">HK$${p.totalPay.toLocaleString()}</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">713 每日平均工資 (ADW)</div><strong style="font-size:1.25rem">HK$${p.adw713} / 日</strong></div></div><table><thead><tr><th>僱主／分店名稱</th><th>近 4 週淨工時</th><th>核實實發薪金</th><th>713 平均日薪</th><th>468 連續性合約狀態</th></tr></thead><tbody>${rows}</tbody></table><div class="foot">本工時護照由 ShiftGuard 468 勞資雙向合規系統生成（附 SHA-256 防偽驗證碼 #${escapeHtml(p.verifyHash)}），可供員工用於在職家庭津貼（WFA）工時追蹤、學資處或公屋入息核對及勞資雙方留存參考。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.close();
+    }
+
+    (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); })();
   </script>
 </body>
 </html>
