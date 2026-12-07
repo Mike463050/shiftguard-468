@@ -8,178 +8,193 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f5f1'/%3E%3Cpath d='M32 10A22 22 0 0 0 18 49' fill='none' stroke='%23c5923e' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z' fill='%23ffffff' stroke='%230f4c3a' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 23V33L39 29M32 33L26 29' fill='none' stroke='%23c5923e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #f6f5f1;
+      --bg: #f6f6f4;
       --surface: #ffffff;
-      --surface-2: #f1efe9;
-      --border: #e5e2d9;
-      --border-strong: #d4cfc2;
-      --text: #14171a;
-      --muted: #5c6670;
+      --surface-2: #efeeea;
+      --border: #e4e2dc;
+      --border-strong: #d1cec5;
+      --text: #16181a;
+      --muted: #5b626a;
       --primary: #0f4c3a;
-      --primary-hover: #0a3629;
-      --primary-soft: #e8f3ef;
+      --primary-hover: #0b3a2c;
+      --primary-soft: #e9f3ef;
       --green: #0f6b4a;
-      --green-bg: #e7f6ef;
-      --amber: #7c470b;
-      --amber-bg: #fdf3e3;
-      --red: #9f2626;
-      --red-bg: #fdecec;
+      --green-bg: #eaf6f0;
+      --amber: #854d0e;
+      --amber-bg: #fef6e7;
+      --red: #a12626;
+      --red-bg: #fdf0f0;
       --shadow-sm: 0 1px 2px rgba(20, 23, 26, 0.04);
-      --shadow-md: 0 10px 28px rgba(20, 23, 26, 0.08);
+      --shadow-md: 0 12px 32px rgba(20, 23, 26, 0.10);
       --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "Inter", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
     }
     * { box-sizing: border-box; }
-    button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+    ::selection { background: var(--primary-soft); color: var(--primary); }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    button, input, select, textarea {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      caret-color: var(--primary);
+    }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
+      font-size: 14px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
       font-variant-numeric: tabular-nums;
     }
-    .brand h1, .kpi-value { font-family: "Noto Serif TC", "Songti TC", Georgia, serif; }
-    .demo-banner {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: #e8f3ef; border: 1px solid rgba(15, 76, 58, 0.25); border-left: 4px solid var(--primary);
-      border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.86rem;
-    }
-    .mobile-cards-wrap { display: none; gap: 10px; }
-    .m-emp-card {
-      background: #ffffff; border: 1px solid var(--border-strong); border-radius: 12px;
-      padding: 13px 14px; box-shadow: var(--shadow-sm);
-    }
-    .m-emp-card.risk-qualified { border-left: 4px solid var(--red); }
-    .m-emp-card.risk-warning { border-left: 4px solid var(--amber); }
-    .m-emp-card.risk-safe { border-left: 4px solid var(--green); }
-    .m-emp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-    .m-emp-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #faf9f6; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin: 8px 0; font-size: 0.78rem; text-align: center; }
-    .m-emp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .m-emp-edit { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
-    .m-emp-edit.open { display: grid; gap: 8px; }
-    .m-weeks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .m-cal-agenda { display: none; gap: 8px; }
-    .m-cal-row { background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
-    .m-cal-row.is-today { border: 2px solid var(--primary); background: #f2f9f6; }
-    .m-cal-row.is-holiday { background: var(--amber-bg); border-color: rgba(124,71,11,0.4); }
-    @media (max-width: 768px) {
-      .container { padding: 14px 12px 64px; }
-      header { flex-direction: column; align-items: stretch; gap: 10px; padding-bottom: 14px; }
-      .brand h1 { font-size: 1.28rem; }
-      button { min-height: 44px; }
-      button.sm { min-height: 38px; padding: 6px 10px; }
-      .biz-tab-btn { flex: 1 1 100%; font-size: 0.84rem; }
-      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-      .kpi-card { padding: 13px 14px; }
-      .kpi-value { font-size: 1.26rem; }
-      .card { padding: 14px 12px; }
-      #rosterTableWrap { display: none; }
-      .mobile-cards-wrap { display: grid; }
-      .tt-grid { display: none; }
-      .m-cal-agenda { display: grid; }
-      .modal { padding: 16px; max-width: 100% !important; }
-    }
-    .container { max-width: 1360px; margin: 0 auto; padding: 28px 20px 80px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 24px 72px; }
+
+    /* Header */
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
-      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
     }
     .brand h1 {
-      margin: 0; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text);
+      margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text);
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
     }
-    .brand p { margin: 6px 0 0; color: var(--muted); font-size: 0.88rem; }
-    .pill {
-      display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
-      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
-    }
-    .pill.pro { background: var(--primary-soft); color: var(--primary); border-color: rgba(15, 76, 58, 0.25); }
-    .pill.free { background: var(--amber-bg); color: var(--amber); border-color: rgba(154, 91, 19, 0.25); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.84rem; }
 
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .pill.pro { background: var(--primary-soft); color: var(--primary); border-color: rgba(15, 76, 58, 0.22); }
+    .pill.free { background: var(--amber-bg); color: var(--amber); border-color: rgba(133, 77, 14, 0.22); }
+
+    /* Demo Banner (full border, no side stripe) */
+    .demo-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--primary-soft); border: 1px solid rgba(15, 76, 58, 0.2);
+      border-radius: 12px; padding: 11px 16px; margin-bottom: 16px; font-size: 0.84rem; color: var(--text);
+    }
+
+    /* Toolbar */
     .toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 13px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+      padding: 11px 16px; margin-bottom: 16px;
     }
-    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.86rem; }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.84rem; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    /* Segmented Tabs */
+    .biz-tabs {
+      display: inline-flex; flex-wrap: wrap; width: 100%; gap: 4px; margin-bottom: 18px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 4px;
+    }
+    .biz-tab-btn {
+      flex: 1 1 200px; padding: 9px 14px; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 0.85rem; font-weight: 600; text-align: center;
+      transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+    .biz-tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.45); }
+    .biz-tab-btn.active {
+      background: var(--surface); color: var(--text); border-color: var(--border);
+      box-shadow: 0 1px 3px rgba(20, 23, 26, 0.08);
+    }
+    .tab-hidden { display: none !important; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .kpi-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px 20px; box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
     }
-    .kpi-label { color: var(--muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 8px; }
-    .kpi-value { font-size: 1.62rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
-    .kpi-sub { color: var(--muted); font-size: 0.77rem; margin-top: 5px; }
+    .kpi-label { color: var(--muted); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.01em; margin-bottom: 6px; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); line-height: 1.2; }
+    .kpi-sub { color: var(--muted); font-size: 0.75rem; margin-top: 5px; }
 
+    /* Cards */
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 20px 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm);
+      padding: 18px 20px; margin-bottom: 18px;
     }
     .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .card-title { margin: 0; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+    .card-title { margin: 0; font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
 
+    /* Buttons */
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
     button {
       cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
-      padding: 8px 13px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; transition: all 0.15s ease;
+      padding: 7px 13px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 150ms ease, border-color 150ms ease, transform 100ms ease;
     }
-    button:hover { background: var(--surface-2); border-color: #b9b2a1; }
+    button:hover:not(:disabled) { background: var(--surface-2); border-color: #b8b3a8; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
-    button.primary:hover { background: var(--primary-hover); }
-    button.success { background: #14532d; border-color: #14532d; color: #ffffff; }
-    button.success:hover { background: #0d3b20; }
-    button.amber { background: var(--amber-bg); border-color: rgba(154, 91, 19, 0.35); color: var(--amber); }
-    button.amber:hover { background: #fae7c8; }
-    button.sm { padding: 4px 9px; font-size: 0.74rem; border-radius: 7px; }
-    button.danger { background: transparent; color: var(--red); border-color: rgba(159, 38, 38, 0.28); }
-    button.danger:hover { background: var(--red-bg); }
+    button.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    button.success { background: #155e3b; border-color: #155e3b; color: #ffffff; }
+    button.success:hover:not(:disabled) { background: #0f462c; }
+    button.amber { background: var(--amber-bg); border-color: rgba(133, 77, 14, 0.3); color: var(--amber); }
+    button.amber:hover:not(:disabled) { background: #fae8c8; }
+    button.sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 8px; }
+    button.danger { background: transparent; color: var(--red); border-color: rgba(161, 38, 38, 0.25); }
+    button.danger:hover:not(:disabled) { background: var(--red-bg); }
 
-    input[type="number"], input[type="text"], select, textarea {
-      background: #fcfbf9; color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 9px; font-size: 0.84rem;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    /* Form Controls */
+    input[type="number"], input[type="text"], input[type="password"], select, textarea {
+      background: #fafaf8; color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 6px 9px; font-size: 0.83rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
     }
     input:focus, select:focus, textarea:focus {
-      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.12); background: #fff;
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.12); background: #ffffff;
     }
     input[type="number"] { width: 58px; }
     input[type="text"].name-input { width: 96px; font-weight: 600; }
-    textarea { width: 100%; min-height: 98px; font-family: inherit; margin-bottom: 8px; }
+    textarea { width: 100%; min-height: 90px; font-family: inherit; margin-bottom: 4px; resize: vertical; }
 
+    /* Seamless Spreadsheet-like Table Inputs */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { padding: 11px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th {
-      color: var(--muted); font-weight: 600; font-size: 0.75rem; white-space: nowrap;
-      background: #faf9f6; border-top: 1px solid var(--border);
+      color: var(--muted); font-weight: 600; font-size: 0.74rem; white-space: nowrap;
+      background: #fafaf8; border-top: 1px solid var(--border);
     }
-    tbody tr:hover { background: #faf9f6; }
-    .hol-tag { display: block; color: var(--amber); font-size: 0.68rem; font-weight: 700; margin-top: 2px; }
+    tbody tr { transition: background 120ms ease; }
+    tbody tr:hover { background: #fafaf8; }
+    #rosterBody input[type="number"], #rosterBody input[type="text"].name-input {
+      background: transparent; border-color: transparent; padding: 4px 6px;
+    }
+    #rosterBody tr:hover input[type="number"], #rosterBody tr:hover input[type="text"].name-input {
+      border-color: var(--border); background: #ffffff;
+    }
+    #rosterBody input:focus { border-color: var(--primary) !important; background: #ffffff !important; }
+    .hol-tag { display: block; color: var(--amber); font-size: 0.68rem; font-weight: 600; margin-top: 2px; }
 
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
-    .badge.qualified { background: var(--red-bg); color: var(--red); border: 1px solid rgba(159, 38, 38, 0.22); }
-    .badge.warning { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(154, 91, 19, 0.25); }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+    .badge.qualified { background: var(--red-bg); color: var(--red); border: 1px solid rgba(161, 38, 38, 0.22); }
+    .badge.warning { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(133, 77, 14, 0.24); }
     .badge.safe { background: var(--green-bg); color: var(--green); border: 1px solid rgba(15, 107, 74, 0.22); }
 
-    .small-note { color: var(--muted); font-size: 0.73rem; display: block; margin-top: 2px; }
-    .bar-track { width: 98px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .small-note { color: var(--muted); font-size: 0.74rem; display: block; margin-top: 2px; }
+    .bar-track { width: 96px; height: 5px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 5px; }
     .bar-fill { height: 100%; border-radius: 999px; }
 
     .sim-box {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; align-items: center;
-      background: #faf9f6; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: center;
+      background: #fafaf8; border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
     }
     input[type="range"] { width: 100%; accent-color: var(--primary); }
 
-    .audit-list { display: grid; gap: 8px; max-height: 230px; overflow-y: auto; }
+    .audit-list { display: grid; gap: 8px; max-height: 240px; overflow-y: auto; }
     .audit-row {
-      background: #faf9f6; border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px;
+      background: #fafaf8; border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px;
       font-size: 0.8rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
     }
 
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(20, 23, 26, 0.45); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(20, 23, 26, 0.45);
       display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -189,11 +204,48 @@
     }
 
     .toast {
-      position: fixed; bottom: 22px; right: 22px; background: var(--primary); color: #ffffff; font-weight: 600;
-      padding: 11px 18px; border-radius: 10px; box-shadow: var(--shadow-md);
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 1100; font-size: 0.85rem;
+      position: fixed; bottom: 22px; right: 22px; background: var(--text); color: #ffffff; font-weight: 600;
+      padding: 10px 16px; border-radius: 10px; box-shadow: var(--shadow-md);
+      opacity: 0; pointer-events: none; transition: opacity 180ms ease; z-index: 1100; font-size: 0.84rem;
     }
     .toast.show { opacity: 1; }
+
+    /* Mobile Cards & Responsive */
+    .mobile-cards-wrap { display: none; gap: 10px; }
+    .m-emp-card {
+      background: #ffffff; border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 14px;
+    }
+    .m-emp-card.risk-qualified { border-color: rgba(161, 38, 38, 0.35); background: #fffdfd; }
+    .m-emp-card.risk-warning { border-color: rgba(133, 77, 14, 0.35); background: #fffdf9; }
+    .m-emp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .m-emp-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #fafaf8; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin: 8px 0; font-size: 0.78rem; text-align: center; }
+    .m-emp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .m-emp-edit { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+    .m-emp-edit.open { display: grid; gap: 8px; }
+    .m-weeks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .m-cal-agenda { display: none; gap: 8px; }
+    .m-cal-row { background: #fafaf8; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+    .m-cal-row.is-today { border: 2px solid var(--primary); background: var(--primary-soft); }
+    .m-cal-row.is-holiday { background: var(--amber-bg); border-color: rgba(133,77,14,0.35); }
+
+    @media (max-width: 768px) {
+      .container { padding: 14px 12px 64px; }
+      header { flex-direction: column; align-items: stretch; gap: 10px; padding-bottom: 14px; }
+      .brand h1 { font-size: 1.24rem; }
+      button { min-height: 44px; }
+      button.sm { min-height: 38px; padding: 6px 10px; }
+      .biz-tab-btn { flex: 1 1 100%; font-size: 0.84rem; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi-card { padding: 13px 14px; }
+      .kpi-value { font-size: 1.24rem; }
+      .card { padding: 14px 12px; }
+      #rosterTableWrap { display: none; }
+      .mobile-cards-wrap { display: grid; }
+      .tt-grid { display: none; }
+      .m-cal-agenda { display: grid; }
+      .modal { padding: 16px; max-width: 100% !important; }
+    }
 
     @media print {
       body { background: #fff; color: #000; }
@@ -202,91 +254,74 @@
       input { border: none; background: transparent; }
     }
 
+    /* Tutorial Interactive Stage */
     .demo-stage {
-      background: #faf9f6; border: 1px solid var(--border-strong); border-radius: 14px;
-      padding: 20px; margin-bottom: 18px; position: relative; overflow: hidden;
+      background: #fafaf8; border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px; position: relative; overflow: hidden;
     }
-    .demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .demo-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .demo-step-btn {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
       border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); cursor: pointer;
     }
-    .demo-step-btn.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-    }
+    .demo-step-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .demo-canvas {
       background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; min-height: 215px; display: flex; flex-direction: column; justify-content: center;
-      box-shadow: var(--shadow-sm);
+      padding: 18px; min-height: 205px; display: flex; flex-direction: column; justify-content: center;
     }
     .wa-bubble {
-      background: #e7f6ef; border: 1px solid rgba(15,107,74,0.22); border-radius: 12px 12px 12px 2px;
-      padding: 12px 14px; max-width: 560px; font-size: 0.88rem; margin-bottom: 12px;
-      animation: fadeSlideUp 0.45s ease;
+      background: var(--green-bg); border: 1px solid rgba(15,107,74,0.2); border-radius: 12px 12px 12px 2px;
+      padding: 12px 14px; max-width: 560px; font-size: 0.86rem; margin-bottom: 12px;
     }
-    .demo-arrow { text-align: center; font-size: 1.1rem; color: var(--primary); margin: 4px 0 10px; font-weight: 700; }
-    .demo-metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; animation: fadeSlideUp 0.45s ease; }
-    .demo-metric { background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .demo-progress-bar { width: 100%; height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
-    .demo-progress-fill { height: 100%; border-radius: 999px; transition: width 0.9s ease, background 0.5s ease; }
-    .wave-bars { display: inline-flex; align-items: flex-end; gap: 4px; height: 22px; margin-right: 8px; }
-    .wave-bars span { width: 4px; background: var(--primary); border-radius: 2px; animation: wavePulse 0.9s infinite ease-in-out; }
+    .demo-arrow { text-align: center; font-size: 0.95rem; color: var(--primary); margin: 4px 0 10px; font-weight: 600; }
+    .demo-metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .demo-metric { background: #fafaf8; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .demo-progress-bar { width: 100%; height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .demo-progress-fill { height: 100%; border-radius: 999px; transition: width 400ms ease, background 300ms ease; }
+    .wave-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; margin-right: 8px; }
+    .wave-bars span { width: 3px; background: var(--primary); border-radius: 2px; animation: wavePulse 0.9s infinite ease-in-out; }
     .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
     .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
     .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
-    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes wavePulse { 0%,100% { height: 6px; } 50% { height: 22px; } }
+    @keyframes wavePulse { 0%,100% { height: 5px; } 50% { height: 20px; } }
 
+    /* Calendar Grid */
     .cal-grid-wrap { overflow-x: auto; }
-    .cal-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 0.8rem; }
-    .cal-table th { background: transparent; border: none; text-align: center; padding: 6px 4px; color: var(--muted); font-weight: 700; }
-    .cal-row { cursor: pointer; transition: transform 0.12s ease; }
-    .cal-cell {
-      background: #faf9f6; border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 6px; text-align: center; min-width: 74px; vertical-align: top;
-    }
-    .cal-row.in-rolling .cal-cell { background: #eff7f4; border-color: rgba(15, 76, 58, 0.22); }
-    .cal-row.is-current .cal-cell { background: #e2f1eb; border-color: var(--primary); font-weight: 700; }
-    .cal-row.is-selected .cal-cell { box-shadow: inset 0 0 0 2px var(--primary); }
-    .cal-cell.is-holiday { background: var(--amber-bg) !important; border-color: var(--amber) !important; }
-    .cal-date-num { font-size: 0.88rem; font-weight: 700; display: block; }
-    .cal-hol-name { font-size: 0.66rem; color: var(--amber); font-weight: 700; display: block; margin-top: 2px; }
-    .cal-tag-cell {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 10px; white-space: nowrap; text-align: left; vertical-align: middle; min-width: 155px;
-    }
-
     .tt-grid { display: grid; grid-template-columns: repeat(7, minmax(105px, 1fr)); gap: 6px; }
-    .tt-dow { text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 6px 0; }
+    .tt-dow { text-align: center; font-size: 0.76rem; font-weight: 600; color: var(--muted); padding: 6px 0; }
     .tt-day {
       background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
-      min-height: 98px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      min-height: 94px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+      transition: border-color 150ms ease, background 150ms ease;
     }
-    .tt-day:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(15,76,58,0.08); }
-    .tt-day.other-month { background: #faf9f6; opacity: 0.55; }
-    .tt-day.is-today { border: 2px solid var(--primary); background: #f2f9f6; }
-    .tt-day.is-holiday { background: var(--amber-bg); border-color: rgba(154,91,19,0.45); }
-    .tt-day-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; }
+    .tt-day:hover { border-color: var(--primary); background: #fcfdfb; }
+    .tt-day.other-month { background: #fafaf8; opacity: 0.55; }
+    .tt-day.is-today { border: 2px solid var(--primary); background: #f4faf7; }
+    .tt-day.is-holiday { background: var(--amber-bg); border-color: rgba(133,77,14,0.35); }
+    .tt-day-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 600; }
     .tt-today-dot { background: var(--primary); color: #fff; padding: 1px 6px; border-radius: 999px; font-size: 0.65rem; }
-    .tt-hol-pill { background: rgba(154,91,19,0.16); color: var(--amber); font-size: 0.66rem; font-weight: 700; padding: 2px 5px; border-radius: 5px; }
+    .tt-hol-pill { background: rgba(133,77,14,0.14); color: var(--amber); font-size: 0.66rem; font-weight: 600; padding: 2px 5px; border-radius: 5px; }
     .tt-shift-pill {
-      font-size: 0.68rem; font-weight: 700; padding: 3px 6px; border-radius: 6px;
+      font-size: 0.68rem; font-weight: 600; padding: 3px 6px; border-radius: 6px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+
+    /* Calculators & Legal Cards (no side-stripe borders) */
     .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .calc-box { background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .calc-box { background: #fafaf8; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .legal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
-    .legal-card { background: #faf9f6; border-left: 3px solid var(--primary); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: 0.83rem; line-height: 1.65; }
+    .legal-card { background: #fafaf8; border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; font-size: 0.83rem; line-height: 1.65; }
+
+    /* Nav Dropdowns */
     .nav-dropdown { position: relative; display: inline-block; }
-    .nav-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 215px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 6px; box-shadow: var(--shadow-md); display: none; z-index: 900; }
-    .nav-dropdown.open .nav-menu { display: grid; gap: 4px; }
-    .nav-menu button { width: 100%; text-align: left; border: none; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 0.83rem; }
+    .nav-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 6px; box-shadow: var(--shadow-md); display: none; z-index: 900;
+    }
+    .nav-dropdown.open .nav-menu { display: grid; gap: 2px; }
+    .nav-menu button { width: 100%; text-align: left; justify-content: flex-start; border: none; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 0.83rem; }
     .nav-menu button:hover { background: var(--surface-2); }
-    .biz-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; box-shadow: var(--shadow-sm); }
-    .biz-tab-btn { flex: 1 1 200px; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 0.88rem; font-weight: 700; text-align: center; }
-    .biz-tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); box-shadow: var(--shadow-sm); }
-    .tab-hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -297,24 +332,24 @@
         <p id="brandSub">香港 468／713 勞資雙向合規排更與工時存證平台</p>
       </div>
       <div class="btn-row no-print" style="align-items:center">
-        <button class="primary" id="headerImportBtn" onclick="jumpToImportCard()">＋ 匯入更表（WhatsApp／影相）</button>
+        <button class="primary" id="headerImportBtn" onclick="jumpToImportCard()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>匯入更表</button>
         <div class="nav-dropdown" id="ddExport">
-          <button id="ddExportBtn" onclick="toggleNavMenu('ddExport')">📤 出糧與存證 ▾</button>
+          <button id="ddExportBtn" onclick="toggleNavMenu('ddExport')">出糧與存證 ▾</button>
           <div class="nav-menu">
-            <button id="payrollHeaderBtn" onclick="closeNavMenus();openPayrollModal()">💵 月底實返出糧審計包</button>
-            <button id="passportHeaderBtn" onclick="closeNavMenus();openPassportModal()">🪪 兼職工時護照（WFA＋雙簽）</button>
-            <button id="csvHeaderBtn" onclick="closeNavMenus();exportCSV()">📄 匯出勞工處舉證 CSV</button>
-            <button id="printHeaderBtn" onclick="closeNavMenus();window.print()">🖨️ 列印／另存 PDF</button>
+            <button id="payrollHeaderBtn" onclick="closeNavMenus();openPayrollModal()">月底實返出糧審計包</button>
+            <button id="passportHeaderBtn" onclick="closeNavMenus();openPassportModal()">兼職工時護照（WFA＋雙簽）</button>
+            <button id="csvHeaderBtn" onclick="closeNavMenus();exportCSV()">匯出勞工處舉證 CSV</button>
+            <button id="printHeaderBtn" onclick="closeNavMenus();window.print()">列印／另存 PDF</button>
           </div>
         </div>
         <div class="nav-dropdown" id="ddSettings">
-          <button id="ddSettingsBtn" onclick="toggleNavMenu('ddSettings')">⚙️ 帳號與設定 ▾</button>
+          <button id="ddSettingsBtn" onclick="toggleNavMenu('ddSettings')">帳號與設定 ▾</button>
           <div class="nav-menu">
-            <button id="authBtn" onclick="closeNavMenus();openAuthModal()">☁️ 雲端登入 / 註冊</button>
-            <button id="syncHeaderBtn" onclick="closeNavMenus();openSyncModal()">☁️ 免費跨裝置同步</button>
-            <button id="payHeaderBtn" onclick="closeNavMenus();openPaywall()">💳 升級 Pro / 香港付款</button>
-            <button id="guideLink" onclick="closeNavMenus();toggleView()">📖 互動使用教學</button>
-            <button id="langBtn" onclick="closeNavMenus();toggleLang()">🌐 切換 English / 繁中</button>
+            <button id="authBtn" onclick="closeNavMenus();openAuthModal()">雲端登入 / 註冊</button>
+            <button id="syncHeaderBtn" onclick="closeNavMenus();openSyncModal()">免費跨裝置同步</button>
+            <button id="payHeaderBtn" onclick="closeNavMenus();openPaywall()">升級 Pro / 香港付款</button>
+            <button id="guideLink" onclick="closeNavMenus();toggleView()">互動使用教學</button>
+            <button id="langBtn" onclick="closeNavMenus();toggleLang()">English / 繁中</button>
           </div>
         </div>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
@@ -332,36 +367,36 @@
         <select id="branchSelect" onchange="selectBranch(this.value)"></select>
         <span id="planBadge"></span>
         <button id="addBranchBtn" onclick="createBranch()">＋ 新增分店</button>
-        <button id="clearSampleBtn" onclick="startMyOwnShop()">🧹 清空範例，由我間舖開始</button>
-        <button id="upgradeBtn" class="amber" onclick="openPaywall()" style="display:none">⚡ 升級 Pro（HK$168/月不限人頭）</button>
+        <button id="clearSampleBtn" onclick="startMyOwnShop()">清空範例開始</button>
+        <button id="upgradeBtn" class="amber" onclick="openPaywall()" style="display:none">升級 Pro（HK$168/月）</button>
       </div>
       <div class="toolbar-group">
         <span id="savingsText" style="font-size:0.82rem;color:#0f4c3a"></span>
-        <button class="primary" id="advanceWeekBtn" onclick="advanceWeek()">⏭️ 一鍵進入下一週（自動歸檔 W1）</button>
+        <button class="primary" id="advanceWeekBtn" onclick="advanceWeek()">進入下一週（歸檔 W1）</button>
       </div>
     </section>
 
     <nav class="biz-tabs no-print" aria-label="主要功能分頁">
-      <button class="biz-tab-btn active" id="btab-overview" onclick="switchBizTab('overview')">1. 📊 468 風險總覽與排班</button>
-      <button class="biz-tab-btn" id="btab-optimizer" onclick="switchBizTab('optimizer')">2. 🧮 智能替更求解與模擬</button>
-      <button class="biz-tab-btn" id="btab-payroll" onclick="switchBizTab('payroll')">3. 💰 713 計糧、工時護照與存證</button>
+      <button class="biz-tab-btn active" id="btab-overview" onclick="switchBizTab('overview')">468 風險總覽與排班</button>
+      <button class="biz-tab-btn" id="btab-optimizer" onclick="switchBizTab('optimizer')">智能替更求解與模擬</button>
+      <button class="biz-tab-btn" id="btab-payroll" onclick="switchBizTab('payroll')">713 計糧、工時護照與存證</button>
     </nav>
 
     <section class="kpi-grid" id="kpiGrid" data-biztab="overview"></section>
 
     <section class="card no-print" id="importRosterCard" data-biztab="overview">
       <div class="card-header">
-        <h2 class="card-title" id="sec1Title">1. WhatsApp ／ 手寫更表影相 ／ 語音一鍵匯入（不覆蓋歷史週次）</h2>
+        <h2 class="card-title" id="sec1Title">WhatsApp ／ 手寫更表影相 ／ 語音一鍵匯入</h2>
         <div class="btn-row">
           <label style="font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:6px">
             <span id="targetWeekLbl">只寫入目標週次：</span>
             <select id="targetWeekSelect"></select>
           </label>
-          <button id="photoScanBtn" class="amber" onclick="triggerRosterPhotoScan()">📷 影手寫更表入機</button>
+          <button id="photoScanBtn" class="amber" onclick="triggerRosterPhotoScan()">影手寫更表入機</button>
           <input type="file" id="rosterPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleRosterPhotoUpload(event)" />
-          <button id="voiceBtn" onclick="toggleCantoneseVoice()">🎙️ 廣東話語音報更</button>
+          <button id="voiceBtn" onclick="toggleCantoneseVoice()">廣東話語音報更</button>
           <button id="fillSampleBtn" onclick="fillSample()">填入實戰範例</button>
-          <button id="waSubmitBtn" class="primary" onclick="submitWhatsApp()">🤖 AI 智能解析並寫入</button>
+          <button id="waSubmitBtn" class="primary" onclick="submitWhatsApp()">AI 智能解析並寫入</button>
         </div>
       </div>
       <textarea id="waInput" placeholder="隨便貼上任何格式更表或口語文字（唔跟格式都自動識！），或按「📷 影手寫更表入機」：&#10;• 標準：Miss Chan：星期一三五 15:30-20:30 扣0.5鐘 時薪120&#10;• 口語／隨意寫：阿軒今個禮拜返咗18個半鐘 時薪100 / Kevin total 18.5h&#10;• 按日分組：星期一：阿傑 11-7、Mandy 2-8"></textarea>
@@ -369,7 +404,7 @@
 
     <section class="card" data-biztab="overview">
       <div class="card-header">
-        <h2 class="card-title" id="sec3Title">2. 6 週滾動 468 合規紅綠燈、實發薪金與員工電子簽收表</h2>
+        <h2 class="card-title" id="sec3Title">6 週滾動 468 合規紅綠燈、實發薪金與員工簽收</h2>
         <div class="btn-row no-print">
           <button class="primary" id="addEmpBtn" onclick="addEmployee()">＋ 新增兼職員工</button>
         </div>
@@ -388,7 +423,7 @@
 
     <section class="card" id="crossBranchCard" data-biztab="overview">
       <div class="card-header">
-        <h2 class="card-title" id="crossBranchTitle">🏢 跨分店合併 468 合算總覽（同一法律僱主旗下所有分店）</h2>
+        <h2 class="card-title" id="crossBranchTitle">跨分店合併 468 合算總覽（同一法律僱主）</h2>
         <div id="crossBranchBadges" class="btn-row"></div>
       </div>
       <div id="crossBranchBody"></div>
@@ -398,7 +433,7 @@
       <div class="card-header">
         <h2 class="card-title" id="calTitle">3. 📅 實時互動排班月曆（內建 2026–2027 香港法定假日）</h2>
         <div class="btn-row" style="align-items:center">
-          <button class="sm success" id="waRosterCopyBtn" onclick="copyWeeklyWhatsAppRoster()">📲 複製本週 WhatsApp 更表</button>
+          <button class="sm success" id="waRosterCopyBtn" onclick="copyWeeklyWhatsAppRoster()">複製本週 WhatsApp 更表</button>
           <button class="sm" id="calPrevBtn" onclick="changeCalendarMonth(-1)">◀ 上個月</button>
           <strong id="calMonthLabel" style="min-width:118px;text-align:center;font-size:0.95rem"></strong>
           <button class="sm" id="calTodayBtn" onclick="jumpCalendarToRealToday()">回到今天</button>
@@ -413,15 +448,15 @@
 
     <section class="card no-print tab-hidden" data-biztab="optimizer">
       <div class="card-header">
-        <h2 class="card-title" id="swapCardTitle">🧮 一鍵 468 臨時射波最低成本替更求解器（約束優化演算法）</h2>
-        <button id="swapHeaderBtn" class="primary" onclick="openSwapSolverModal()">🚀 開啟替更求解器</button>
+        <h2 class="card-title" id="swapCardTitle">468 臨時替更合規預算求解器（約束優化）</h2>
+        <button id="swapHeaderBtn" class="primary" onclick="openSwapSolverModal()">開啟替更求解器</button>
       </div>
       <p class="small-note" id="swapCardDesc" style="margin:0">有人臨時請假或射波？確定性約束演算法會即時掃描單人全頂與非均分雙人拆更方案，計入 713 基數淨增量與 48 小時週上限，0.1 秒搵出全店最低合規總成本方案。</p>
     </section>
 
     <section class="card no-print tab-hidden" data-biztab="optimizer">
       <div class="card-header">
-        <h2 class="card-title" id="sec2Title">下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）</h2>
+        <h2 class="card-title" id="sec2Title">下週排班 What-If 預警模擬器（預演 W7）</h2>
       </div>
       <div class="sim-box">
         <div>
@@ -441,15 +476,15 @@
 
     <section class="card no-print tab-hidden" data-biztab="optimizer">
       <div class="card-header">
-        <h2 class="card-title" id="aiAdvisorTitle">🤖 AI 智能排班與 468 風險顧問（即時自動診斷）</h2>
+        <h2 class="card-title" id="aiAdvisorTitle">AI 智能排班與 468 風險顧問</h2>
         <div class="btn-row" style="align-items:center">
           <select id="voiceAccentSelect" onchange="updateVoiceHint()" style="font-size:0.78rem;padding:5px 8px">
             <option value="zh-HK">🇭🇰 廣東話（自然人聲優先）</option>
             <option value="en-GB">🇬🇧 English (British Accent)</option>
             <option value="en-US">🇺🇸 English (American Accent)</option>
           </select>
-          <button class="primary sm" id="ttsBtn" onclick="speakAIAdvisor()">🔊 語音播報風險簡報</button>
-          <button class="sm" id="stopTtsBtn" onclick="stopSpeaking()">⏹ 停止</button>
+          <button class="primary sm" id="ttsBtn" onclick="speakAIAdvisor()">語音播報簡報</button>
+          <button class="sm" id="stopTtsBtn" onclick="stopSpeaking()">停止</button>
         </div>
       </div>
       <div id="aiAdvisorBox" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:0.86rem;line-height:1.8"></div>
@@ -567,7 +602,7 @@
             </div>
             <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
               <strong style="color:var(--primary)">Step 2 | Paste WhatsApp Rosters or Use Voice Input</strong><br/>
-              Pick your target week (defaults to W6 so W1–W5 history stays untouched), then paste English or Cantonese WhatsApp forwards—or tap <strong>"🎙️ Voice Roster Input"</strong>:<br/>
+              Pick your target week (defaults to W6 so W1–W5 history stays untouched), then paste English or Cantonese WhatsApp forwards—or tap <strong>"Voice Roster Input"</strong>:<br/>
               <code>Alex: Mon, Wed, Fri 3:30pm-8:30pm -0.5h $110/h</code><br/>
               <code>[06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘</code>
             </div>
@@ -579,7 +614,7 @@
             </div>
             <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:14px 16px">
               <strong style="color:var(--primary)">Step 4 | Natural AI Voice Briefing & Weekly Archive</strong><br/>
-              Choose <strong>🇭🇰 Cantonese</strong>, <strong>🇬🇧 British</strong>, or <strong>🇺🇸 American</strong> accent in the AI Advisor bar and tap <strong>"🔊 Play AI Voice Briefing"</strong>. Click <strong>"Advance to Next Week"</strong> every Monday to archive W1 automatically and export CSV/PDF audit logs anytime.
+              Choose <strong>🇭🇰 Cantonese</strong>, <strong>🇬🇧 British</strong>, or <strong>🇺🇸 American</strong> accent in the AI Advisor bar and tap <strong>"Play Voice Briefing"</strong>. Click <strong>"Advance to Next Week"</strong> every Monday to archive W1 automatically and export CSV/PDF audit logs anytime.
             </div>
           </div>
         </section>
@@ -2310,22 +2345,22 @@
         ? "Built for Hong Kong tutoring centres, cafés & retail shops | WhatsApp roster parsing, 468 alerts & payroll audit logs"
         : "專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證";
       document.getElementById("sec1Title").textContent = en
-        ? "1. WhatsApp Roster Single-Week Import (Cantonese & English Supported)"
-        : "1. WhatsApp 報更「指定單週」匯入（不覆蓋過往歷史週次）";
+        ? "WhatsApp / Photo / Voice Roster Import"
+        : "WhatsApp ／ 手寫更表影相 ／ 語音一鍵匯入";
       document.getElementById("sec2Title").textContent = en
-        ? "2. Next-Week What-If 468 Threshold Simulator"
-        : "2. 下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）";
+        ? "Next-Week What-If 468 Threshold Simulator"
+        : "下週排班 What-If 預警模擬器（預演 W7）";
       document.getElementById("aiAdvisorTitle").textContent = en
-        ? "🤖 AI Scheduling & 468 Risk Advisor (Live Diagnostics)"
-        : "🤖 AI 智能排班與 468 風險顧問（即時自動診斷）";
+        ? "AI Scheduling & 468 Risk Advisor"
+        : "AI 智能排班與 468 風險顧問";
       document.getElementById("sec3Title").textContent = en
-        ? "2. 6-Week Rolling 468 Compliance, 4-Week Payroll & Staff Sign-Off"
-        : "2. 6 週滾動 468 合規紅綠燈、實發薪金與員工電子簽收表";
+        ? "6-Week Rolling 468 Compliance, Payroll & Sign-Off"
+        : "6 週滾動 468 合規紅綠燈、實發薪金與員工簽收";
       document.getElementById("sec4Title").textContent = en
-        ? "4. Staff Sign-Off & Weekly Archive Audit Log"
-        : "4. 員工工時確認與歷史週次稽核存證紀錄";
-      document.getElementById("ttsBtn").textContent = en ? "🔊 Play AI Voice Briefing" : "🔊 語音播報風險簡報";
-      document.getElementById("voiceBtn").textContent = en ? "🎙️ Voice Roster Input" : "🎙️ 廣東話語音報更";
+        ? "Staff Sign-Off & Weekly Archive Audit Log"
+        : "員工工時確認與歷史週次稽核存證紀錄";
+      document.getElementById("ttsBtn").textContent = en ? "Play Voice Briefing" : "語音播報簡報";
+      document.getElementById("voiceBtn").textContent = en ? "Voice Roster Input" : "廣東話語音報更";
       const ph = document.getElementById("payHeaderBtn"); if (ph) ph.textContent = en ? "💳 Billing / Upgrade Pro" : "💳 升級 Pro / 付款";
       document.getElementById("guideLink").textContent = activeView === "tutorial"
         ? (en ? "📊 Back to Dashboard" : "📊 返回儀表板")
@@ -2344,9 +2379,9 @@
       const tab1 = document.getElementById("btab-overview");
       const tab2 = document.getElementById("btab-optimizer");
       const tab3 = document.getElementById("btab-payroll");
-      if (tab1) tab1.textContent = en ? "1. 📊 468 Overview & Roster" : "1. 📊 468 風險總覽與排班";
-      if (tab2) tab2.textContent = en ? "2. 🧮 Shift Solver & Simulator" : "2. 🧮 智能替更求解與模擬";
-      if (tab3) tab3.textContent = en ? "3. 💰 713 Payroll & Passport" : "3. 💰 713 計糧、工時護照與存證";
+      if (tab1) tab1.textContent = en ? "468 Overview & Roster" : "468 風險總覽與排班";
+      if (tab2) tab2.textContent = en ? "Shift Solver & Simulator" : "智能替更求解與模擬";
+      if (tab3) tab3.textContent = en ? "713 Payroll & Passport" : "713 計糧、工時護照與存證";
       const payTitle = document.getElementById("payTitle");
       if (payTitle) payTitle.textContent = en ? "⚡ Upgrade to ShiftGuard 468 Pro (HK Billing)" : "⚡ 升級 ShiftGuard 468 Pro（香港付款專區）";
       const paySub = document.getElementById("paySub");
@@ -2358,20 +2393,20 @@
       const demoBtn = document.getElementById("demoBannerBtn");
       if (demoBtn) demoBtn.textContent = en ? "🧹 Clear Samples & Start My Shop" : "🧹 一鍵清空範例，由我間舖開始";
       const setTxt = (id, zh, eng) => { const el = document.getElementById(id); if (el) el.textContent = en ? eng : zh; };
-      setTxt("headerImportBtn", "＋ 匯入更表（WhatsApp／影相）", "+ Import Roster (WhatsApp / Photo)");
-      setTxt("ddExportBtn", "📤 出糧與存證 ▾", "📤 Payroll & Records ▾");
-      setTxt("ddSettingsBtn", "⚙️ 帳號與設定 ▾", "⚙️ Account & Settings ▾");
+      setTxt("headerImportBtn", "匯入更表", "+ Import Roster");
+      setTxt("ddExportBtn", "出糧與存證 ▾", "Payroll & Records ▾");
+      setTxt("ddSettingsBtn", "帳號與設定 ▾", "Account & Settings ▾");
       setTxt("payrollHeaderBtn", "💵 月底實返出糧審計包", "💵 End-of-Month Payroll Pack");
       setTxt("passportHeaderBtn", "🪪 兼職工時護照（WFA＋雙簽）", "🪪 Shift Passport (WFA + Sign)");
       setTxt("csvHeaderBtn", "📄 匯出勞工處舉證 CSV", "📄 Export Compliance CSV");
       setTxt("printHeaderBtn", "🖨️ 列印／另存 PDF", "🖨️ Print / Save PDF");
       setTxt("syncHeaderBtn", "☁️ 免費跨裝置同步", "☁️ Cross-Device Sync");
       setTxt("branchSwitchLbl", "切換分店：", "Branch:");
-      setTxt("advanceWeekBtn", "⏭️ 一鍵進入下一週（自動歸檔 W1）", "⏭️ Advance Week (Archive W1)");
+      setTxt("advanceWeekBtn", "進入下一週（歸檔 W1）", "Advance Week (Archive W1)");
       setTxt("targetWeekLbl", "只寫入目標週次：", "Target Week Only:");
-      setTxt("photoScanBtn", "📷 影手寫更表入機", "📷 Scan Roster Photo");
+      setTxt("photoScanBtn", "影手寫更表入機", "Scan Roster Photo");
       setTxt("fillSampleBtn", "填入實戰範例", "Fill Sample");
-      setTxt("waSubmitBtn", "🤖 AI 智能解析並寫入", "🤖 AI Parse & Save");
+      setTxt("waSubmitBtn", "AI 智能解析並寫入", "AI Parse & Save");
       setTxt("syncModalTitle", "☁️ 免費跨裝置同步中心（老闆 ↔ 店長即時共用）", "☁️ Cross-Device Sync Center (Owner ↔ Manager)");
       setTxt("syncModalSub", "無需月費伺服器！店長喺手機排完更，一鍵產生同步連結發俾老闆，老闆喺電腦或手機打開即自動同步所有分店、月曆同 468 紀錄。", "Zero server setup: generate a sync link on mobile and open it on any computer or phone to sync branches, calendar, and 468 records.");
       setTxt("syncM1Title", "方法 1｜一鍵產生跨裝置同步連結（最快・完全免費）", "Method 1 | 1-Click Sync Link (Fastest & Free)");
@@ -2386,9 +2421,9 @@
       setTxt("swSplitNo", "只限單人全頂", "Single Cover Only");
       setTxt("addEmpBtn", "＋ 新增兼職員工", "+ Add Staff");
       setTxt("upgradeBtn", "⚡ 升級 Pro（HK$168/月不限人頭）", "⚡ Upgrade Pro (HK$168/mo Unlimited)");
-      setTxt("swapCardTitle", "🧮 一鍵 468 臨時射波最低成本替更求解器（約束優化演算法）", "🧮 468 Compliant Shift-Swap Budget Solver");
+      setTxt("swapCardTitle", "468 臨時替更合規預算求解器（約束優化）", "468 Compliant Shift-Swap Budget Solver");
       setTxt("swapCardDesc", "有人臨時請假或射波？確定性約束演算法會即時掃描單人全頂與非均分雙人拆更方案，計入 713 基數淨增量與 48 小時週上限，0.1 秒搵出全店最低合規總成本方案。", "Someone called in sick? Our deterministic solver evaluates single-person cover and 2-person splits, factoring 713 benefit increments and the 48h weekly cap.");
-      setTxt("swapHeaderBtn", "🚀 開啟替更求解器", "🚀 Open Swap Solver");
+      setTxt("swapHeaderBtn", "開啟替更求解器", "Open Swap Solver");
       setTxt("ppEmpLbl", "員工", "Staff");
       setTxt("ppWfaLbl", "職津（WFA）類別", "WFA Category");
       setTxt("ppWfaNonSingle", "非單親（144h 起）", "Non-Single (144h+)");
@@ -2397,7 +2432,7 @@
       setTxt("ppShareWABtn", "📲 WhatsApp 傳給員工雙簽", "📲 Send via WhatsApp");
       setTxt("ppPdfBtn", "🖨️ 匯出核對紀錄 PDF", "🖨️ Export Record PDF");
       setTxt("ppCopyLinkBtn", "🔗 複製連結", "🔗 Copy Link");
-      setTxt("crossBranchTitle", "🏢 跨分店合併 468 合算總覽（同一法律僱主旗下所有分店）", "🏢 Cross-Branch Combined 468 Summary (Same Legal Employer)");
+      setTxt("crossBranchTitle", "跨分店合併 468 合算總覽（同一法律僱主）", "Cross-Branch Combined 468 Summary");
       setTxt("rosterLegalNote", "法律及會計分離說明：「近 4 週實發薪金」為淨工時 × 時薪 ＋ 額外津貼補水；「713 法定福利年度參考估算」僅供僱主財務預算參考，法定假日薪酬及年假薪酬須按《僱傭條例》過去 12 個月平均日薪（剔除無薪日）核實計算。", "Accounting & Legal Separation: '4W Actual Payroll' = net hours × hourly rate + allowances. 'Est. Annual 713 Benefits' is for employer budgeting only; actual statutory holiday and annual leave pay must be verified using the 12-month Average Daily Wage (excluding unpaid days).");
       updateVoiceHint();
       updateAuthButtonUI();
@@ -2504,7 +2539,7 @@
       if (voiceRec) {
         voiceRec.stop();
         voiceRec = null;
-        btn.textContent = "🎙️ 廣東話語音報更";
+        btn.textContent = "廣東話語音報更";
         return;
       }
       voiceRec = new SR();
@@ -2520,7 +2555,7 @@
       };
       voiceRec.onend = () => {
         voiceRec = null;
-        btn.textContent = "🎙️ 廣東話語音報更";
+        btn.textContent = "廣東話語音報更";
       };
       voiceRec.start();
     }
@@ -2785,8 +2820,8 @@
 
       const titleEl = document.getElementById("calTitle");
       if (titleEl) titleEl.textContent = en
-        ? "📅 Live Interactive Monthly Shift Calendar (Click Any Day to Add Shifts)"
-        : "📅 實時互動排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）";
+        ? "Interactive Monthly Shift Calendar (Click Any Day)"
+        : "實時互動排班月曆（點擊任一日子即安排更期）";
       const prevBtn = document.getElementById("calPrevBtn");
       const todayBtn = document.getElementById("calTodayBtn");
       const nextBtn = document.getElementById("calNextBtn");
