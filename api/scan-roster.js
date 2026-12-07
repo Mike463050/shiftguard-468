@@ -6,11 +6,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.geminiapi || process.env.GEMINIAPI;
   if (!apiKey) {
     return res.status(503).json({
       error: "MISSING_API_KEY",
-      message: "請先喺 Vercel 專案 Settings → Environment Variables 加入 GEMINI_API_KEY 並 Redeploy。"
+      message: "請先喺 Vercel 專案 Settings → Environment Variables 加入 GEMINI_API_KEY（或 geminiapi）並 Redeploy。"
     });
   }
 

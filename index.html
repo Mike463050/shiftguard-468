@@ -236,27 +236,46 @@
     .calc-box { background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .legal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
     .legal-card { background: #faf9f6; border-left: 3px solid var(--primary); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: 0.83rem; line-height: 1.65; }
+    .nav-dropdown { position: relative; display: inline-block; }
+    .nav-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 215px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 6px; box-shadow: var(--shadow-md); display: none; z-index: 900; }
+    .nav-dropdown.open .nav-menu { display: grid; gap: 4px; }
+    .nav-menu button { width: 100%; text-align: left; border: none; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 0.83rem; }
+    .nav-menu button:hover { background: var(--surface-2); }
+    .biz-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; box-shadow: var(--shadow-sm); }
+    .biz-tab-btn { flex: 1 1 200px; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 0.88rem; font-weight: 700; text-align: center; }
+    .biz-tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .tab-hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand">
-        <h1 id="brandTitle"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0"><rect width="64" height="64" rx="14" fill="#f6f5f1" stroke="#e5e2d9" stroke-width="2"/><path d="M32 10A22 22 0 0 0 18 49" fill="none" stroke="#c5923e" stroke-width="3.2" stroke-linecap="round"/><path d="M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z" fill="#ffffff" stroke="#0f4c3a" stroke-width="3.8" stroke-linejoin="round"/><path d="M32 23V33L39 29M32 33L26 29" fill="none" stroke="#c5923e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ShiftGuard <span style="color:#9a5b13">468</span></span> <span class="pill pro">香港中小企合規版</span> <span class="pill">2026 年 468 新制專用</span></h1>
-        <p id="brandSub">香港勞資雙向合規與基層權益保障平台｜468/713 自動核薪、勞資雙簽存證與可攜式兼職工時護照（WFA）</p>
+        <h1 id="brandTitle"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0"><rect width="64" height="64" rx="14" fill="#f6f5f1" stroke="#e5e2d9" stroke-width="2"/><path d="M32 10A22 22 0 0 0 18 49" fill="none" stroke="#c5923e" stroke-width="3.2" stroke-linecap="round"/><path d="M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z" fill="#ffffff" stroke="#0f4c3a" stroke-width="3.8" stroke-linejoin="round"/><path d="M32 23V33L39 29M32 33L26 29" fill="none" stroke="#c5923e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ShiftGuard <span style="color:#9a5b13">468</span></span> <span class="pill pro">香港中小企合規版</span></h1>
+        <p id="brandSub">香港 468／713 勞資雙向合規排更與工時存證平台</p>
       </div>
-      <div class="btn-row no-print">
-        <button id="authBtn" onclick="openAuthModal()">👤 登入 / 註冊</button>
-        <button id="swapHeaderBtn" class="primary" onclick="openSwapSolverModal()">🧮 射波替更求解器</button>
-        <button id="passportHeaderBtn" class="primary" onclick="openPassportModal()">🪪 兼職工時護照（WFA＋雙簽）</button>
-        <button id="syncHeaderBtn" onclick="openSyncModal()">☁️ 免費跨裝置同步</button>
-        <button id="payrollHeaderBtn" class="success" onclick="openPayrollModal()">💵 月底實返出糧包</button>
-        <button id="payHeaderBtn" class="amber" onclick="openPaywall()">💳 升級 Pro / 付款</button>
-        <button id="guideLink" onclick="toggleView()">📖 使用教學</button>
-        <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+      <div class="btn-row no-print" style="align-items:center">
+        <button class="primary" onclick="jumpToImportCard()">＋ 匯入更表（WhatsApp／影相）</button>
+        <div class="nav-dropdown" id="ddExport">
+          <button onclick="toggleNavMenu('ddExport')">📤 出糧與存證 ▾</button>
+          <div class="nav-menu">
+            <button id="payrollHeaderBtn" onclick="closeNavMenus();openPayrollModal()">💵 月底實返出糧審計包</button>
+            <button id="passportHeaderBtn" onclick="closeNavMenus();openPassportModal()">🪪 兼職工時護照（WFA＋雙簽）</button>
+            <button onclick="closeNavMenus();exportCSV()">📄 匯出勞工處舉證 CSV</button>
+            <button onclick="closeNavMenus();window.print()">🖨️ 列印／另存 PDF</button>
+          </div>
+        </div>
+        <div class="nav-dropdown" id="ddSettings">
+          <button onclick="toggleNavMenu('ddSettings')">⚙️ 帳號與設定 ▾</button>
+          <div class="nav-menu">
+            <button id="authBtn" onclick="closeNavMenus();openAuthModal()">☁️ 雲端登入 / 註冊</button>
+            <button id="syncHeaderBtn" onclick="closeNavMenus();openSyncModal()">☁️ 免費跨裝置同步</button>
+            <button id="payHeaderBtn" onclick="closeNavMenus();openPaywall()">💳 升級 Pro / 香港付款</button>
+            <button id="guideLink" onclick="closeNavMenus();toggleView()">📖 互動使用教學</button>
+            <button id="langBtn" onclick="closeNavMenus();toggleLang()">🌐 切換 English / 繁中</button>
+          </div>
+        </div>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
-        <button onclick="exportCSV()">匯出舉證 CSV</button>
-        <button class="primary" onclick="window.print()">列印／存為 PDF</button>
       </div>
     </header>
 
@@ -276,11 +295,53 @@
       </div>
     </section>
 
-    <section class="kpi-grid" id="kpiGrid"></section>
+    <nav class="biz-tabs no-print" aria-label="主要功能分頁">
+      <button class="biz-tab-btn active" id="btab-overview" onclick="switchBizTab('overview')">1. 📊 468 風險總覽與排班</button>
+      <button class="biz-tab-btn" id="btab-optimizer" onclick="switchBizTab('optimizer')">2. 🧮 智能替更求解與模擬</button>
+      <button class="biz-tab-btn" id="btab-payroll" onclick="switchBizTab('payroll')">3. 💰 713 計糧、工時護照與存證</button>
+    </nav>
 
-    <section class="card no-print">
+    <section class="kpi-grid" id="kpiGrid" data-biztab="overview"></section>
+
+    <section class="card no-print" id="importRosterCard" data-biztab="overview">
       <div class="card-header">
-        <h2 class="card-title" id="calTitle">📅 實時互動排班月曆（隨系統日期自動更新｜點擊任一日子即安排兼職更期）</h2>
+        <h2 class="card-title" id="sec1Title">1. WhatsApp ／ 手寫更表影相 ／ 語音一鍵匯入（不覆蓋歷史週次）</h2>
+        <div class="btn-row">
+          <label style="font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:6px">
+            只寫入目標週次：
+            <select id="targetWeekSelect"></select>
+          </label>
+          <button id="photoScanBtn" class="amber" onclick="triggerRosterPhotoScan()">📷 影手寫更表入機</button>
+          <input type="file" id="rosterPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleRosterPhotoUpload(event)" />
+          <button id="voiceBtn" onclick="toggleCantoneseVoice()">🎙️ 廣東話語音報更</button>
+          <button onclick="fillSample()">填入實戰範例</button>
+          <button class="primary" onclick="submitWhatsApp()">🤖 AI 解析並寫入</button>
+        </div>
+      </div>
+      <textarea id="waInput" placeholder="直接貼上本週廣東話更表，或按上方「📷 影手寫更表入機」影相識別：&#10;Miss Chan：星期二四 18:00-22:00，星期六 10:00-18:00 扣0鐘 時薪120&#10;阿軒導師：星期一三五 15:00-21:00 扣3鐘 時薪100"></textarea>
+    </section>
+
+    <section class="card" data-biztab="overview">
+      <div class="card-header">
+        <h2 class="card-title" id="sec3Title">2. 6 週滾動 468 合規紅綠燈、實發薪金與員工電子簽收表</h2>
+        <div class="btn-row no-print">
+          <button class="primary" onclick="addEmployee()">＋ 新增兼職員工</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+      <div class="small-note" style="margin-top:10px;line-height:1.6">
+        法律及會計分離說明：「近 4 週實發薪金」為淨工時 × 時薪 ＋ 額外津貼補水；「713 法定福利年度參考估算」僅供僱主財務預算參考，法定假日薪酬及年假薪酬須按《僱傭條例》過去 12 個月平均日薪（剔除無薪日）核實計算。
+      </div>
+    </section>
+
+    <section class="card no-print" data-biztab="overview">
+      <div class="card-header">
+        <h2 class="card-title" id="calTitle">3. 📅 實時互動排班月曆（內建 2026–2027 香港法定假日）</h2>
         <div class="btn-row" style="align-items:center">
           <button class="sm success" id="waRosterCopyBtn" onclick="copyWeeklyWhatsAppRoster()">📲 複製本週 WhatsApp 更表</button>
           <button class="sm" id="calPrevBtn" onclick="changeCalendarMonth(-1)">◀ 上個月</button>
@@ -295,27 +356,17 @@
       </div>
     </section>
 
-    <section class="card no-print">
+    <section class="card no-print tab-hidden" data-biztab="optimizer">
       <div class="card-header">
-        <h2 class="card-title" id="sec1Title">1. WhatsApp 報更「指定單週」匯入（不覆蓋過往歷史週次）</h2>
-        <div class="btn-row">
-          <label style="font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:6px">
-            只寫入目標週次：
-            <select id="targetWeekSelect"></select>
-          </label>
-          <button id="photoScanBtn" class="amber" onclick="triggerRosterPhotoScan()">📷 影手寫更表入機</button>
-          <input type="file" id="rosterPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleRosterPhotoUpload(event)" />
-          <button id="voiceBtn" onclick="toggleCantoneseVoice()">🎙️ 廣東話語音報更</button>
-          <button onclick="fillSample()">填入實戰 WhatsApp 範例</button>
-          <button class="primary" onclick="submitWhatsApp()">🤖 AI 智能解析並寫入</button>
-        </div>
+        <h2 class="card-title">🧮 一鍵 468 臨時射波最低成本替更求解器（約束優化演算法）</h2>
+        <button id="swapHeaderBtn" class="primary" onclick="openSwapSolverModal()">🚀 開啟替更求解器</button>
       </div>
-      <textarea id="waInput" placeholder="直接貼上本週廣東話更表，系統只會更新上方指定的單一週次，絕不覆蓋歷史 W1–W5：&#10;Miss Chan：星期二四 18:00-22:00，星期六 10:00-18:00 扣0鐘 時薪120&#10;阿軒導師：星期一三五 15:00-21:00 扣3鐘 時薪100"></textarea>
+      <p class="small-note" style="margin:0">有人臨時請假或射波？確定性約束演算法會即時掃描單人全頂與非均分雙人拆更方案，計入 713 基數淨增量與 48 小時週上限，0.1 秒搵出全店最低合規總成本方案。</p>
     </section>
 
-    <section class="card no-print">
+    <section class="card no-print tab-hidden" data-biztab="optimizer">
       <div class="card-header">
-        <h2 class="card-title" id="sec2Title">2. 下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）</h2>
+        <h2 class="card-title" id="sec2Title">下週排班「What-If 預警模擬器」（拖拉預演第 7 週會否觸發 468）</h2>
       </div>
       <div class="sim-box">
         <div>
@@ -333,7 +384,7 @@
       </div>
     </section>
 
-    <section class="card no-print">
+    <section class="card no-print tab-hidden" data-biztab="optimizer">
       <div class="card-header">
         <h2 class="card-title" id="aiAdvisorTitle">🤖 AI 智能排班與 468 風險顧問（即時自動診斷）</h2>
         <div class="btn-row" style="align-items:center">
@@ -350,25 +401,18 @@
       <span id="voiceEngineHint" class="small-note" style="margin-top:8px"></span>
     </section>
 
-    <section class="card">
+    <section class="card no-print tab-hidden" data-biztab="payroll">
       <div class="card-header">
-        <h2 class="card-title" id="sec3Title">3. 真實日曆 6 週滾動 468 合規、實發薪金與兼職電子簽收表</h2>
-        <div class="btn-row no-print">
-          <button class="primary" onclick="addEmployee()">＋ 新增兼職員工</button>
+        <h2 class="card-title">🪪 可攜式兼職工時護照（WFA＋免裝 App 雙簽）＆ 💵 月底實返出糧包</h2>
+        <div class="btn-row">
+          <button class="primary" onclick="openPassportModal()">🪪 開啟兼職工時護照</button>
+          <button class="success" onclick="openPayrollModal()">💵 月底實返核對與出糧</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead id="tableHead"></thead>
-          <tbody id="rosterBody"></tbody>
-        </table>
-      </div>
-      <div class="small-note" style="margin-top:10px;line-height:1.6">
-        法律及會計分離說明：「近 4 週實發薪金」為淨工時 × 時薪 ＋ 額外津貼補水；「713 法定福利年度參考估算」僅供僱主財務預算參考，法定假日薪酬及年假薪酬須按《僱傭條例》過去 12 個月平均日薪（剔除無薪日）核實計算。
-      </div>
+      <p class="small-note" style="margin:0">保障勞資雙方透明權益：員工免裝 App 手機雙簽即可匯出附防偽 QR 驗證碼之 WFA 工時護照；老闆月底微調實返工時後一鍵匯出會計出糧 Excel 與勞工處合規審計 PDF。</p>
     </section>
 
-    <section class="card">
+    <section class="card tab-hidden" data-biztab="payroll">
       <div class="card-header">
         <h2 class="card-title" id="moneyLegalTitle">💰 713 法定假日／病假／年假薪酬計算機 ＋ ⚖️ 香港勞工法合規指引</h2>
       </div>
@@ -394,9 +438,9 @@
       <div class="legal-grid" id="legalAdviceGrid"></div>
     </section>
 
-    <section class="card">
+    <section class="card tab-hidden" data-biztab="payroll">
       <div class="card-header">
-        <h2 class="card-title" id="sec4Title">4. 員工工時確認與歷史週次稽核存證紀錄</h2>
+        <h2 class="card-title" id="sec4Title">員工工時確認與歷史週次稽核存證紀錄</h2>
       </div>
       <div class="audit-list" id="auditList"></div>
     </section>
@@ -761,10 +805,10 @@
       <div id="swapSolverResults" style="display:grid;gap:10px;margin-bottom:14px"></div>
       <div style="background:#fdf3e3;border:1px solid rgba(154,91,19,0.35);border-radius:12px;padding:14px;margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-          <strong style="color:#9a5b13;font-size:0.94rem">🚀 跨店合規急補更撮合 ＋ 轉數快（FPS）即日出糧（零 468 風險）</strong>
-          <span class="pill pro">12% 撮合及代結算費</span>
+          <strong style="color:#9a5b13;font-size:0.94rem">🚀 Phase 2 持牌合作願景｜跨店合規急補更撮合（原型示範）</strong>
+          <span class="pill">Phase 2 持牌合作模組</span>
         </div>
-        <p class="small-note" style="margin-bottom:10px">店內調邊個都會踩 468？一鍵向附近持有「兼職工時護照」且未爆鐘嘅合資格替工發急更單，完更雙簽即經 FPS 即日出糧（特別適合安老院舍、社福 NGO 及補習社）。</p>
+        <p class="small-note" style="margin-bottom:10px"><strong>合規聲明：</strong>Phase 1（現階段）僅作為 B2B SaaS 服務商戶自身內部兼職庫，不收取第三方配對佣金亦不託管工資；本模組展示 Phase 2 與香港持牌職業介紹所（EAA）合作後之跨店合規補更流程。</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           <select id="swVerticalSelect" onchange="renderCrossShopPool()" style="font-size:0.82rem">
             <option value="care">🏥 安老院舍／社福 NGO 護理替工</option>
@@ -2715,8 +2759,8 @@
           <div><strong style="font-size:0.82rem;color:var(--muted)">各分店已核實紀錄明細：</strong>${branchRows}</div>
           <div style="margin-top:12px;background:#faf9f6;border:1px solid var(--border-strong);border-radius:10px;padding:12px">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-              <strong style="font-size:0.86rem;color:var(--primary)">💳 炒散信用評級與金融／保障精準通道（憑防偽護照解鎖）</strong>
-              <span class="pill pro">信用評級：${p.totalPay >= 8000 ? "A+ 穩定優質" : p.totalPay >= 4000 ? "A 穩定入息" : "B+ 累積中"}</span>
+              <strong style="font-size:0.86rem;color:var(--primary)">🏦 Phase 2 機構合作願景｜個人自主防偽入息憑證（非轉介抽佣）</strong>
+              <span class="pill pro">核實指數：${p.totalPay >= 8000 ? "A+ 穩定" : p.totalPay >= 4000 ? "A 良好" : "B+ 累積中"}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:0.8rem">
               <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px">
@@ -3093,10 +3137,43 @@
       }
     }
 
+    // === 精簡頂欄選單 ＋ 3 大業務分頁控制 ===
+    function toggleNavMenu(id) {
+      ["ddExport", "ddSettings"].forEach(x => {
+        const el = document.getElementById(x);
+        if (!el) return;
+        if (x === id) el.classList.toggle("open");
+        else el.classList.remove("open");
+      });
+    }
+    function closeNavMenus() {
+      ["ddExport", "ddSettings"].forEach(x => document.getElementById(x)?.classList.remove("open"));
+    }
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".nav-dropdown")) closeNavMenus();
+    });
+
+    function switchBizTab(tabName) {
+      ["overview", "optimizer", "payroll"].forEach(t => {
+        document.getElementById("btab-" + t)?.classList.toggle("active", t === tabName);
+      });
+      document.querySelectorAll("[data-biztab]").forEach(sec => {
+        sec.classList.toggle("tab-hidden", sec.getAttribute("data-biztab") !== tabName);
+      });
+    }
+
+    function jumpToImportCard() {
+      if (activeView !== "dashboard") toggleView("dashboard");
+      switchBizTab("overview");
+      const el = document.getElementById("importRosterCard");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("waInput")?.focus();
+    }
+
     const _origRunSwapSolver = runSwapSolver;
     runSwapSolver = function() { _origRunSwapSolver(); renderCrossShopPool(); };
 
-    (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); })();
+    (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); switchBizTab("overview"); })();
   </script>
 </body>
 </html>
