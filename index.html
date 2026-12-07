@@ -1029,12 +1029,12 @@
 
     // 直接識別總工時或「星期X返Y個鐘」寫法（如「逢星期一三五返3個半鐘」、「18個半鐘」、「total 18.5 hours」）
     function parseDirectTotalHours(text) {
-      const dayPerShiftHalf = text.match(/(?:逢)?(?:星期|禮拜|週)([一二三四五六日天][一二三四五六日天、,，\/\s]*?).*?(\d+(?:\.\d+)?)\s*(?:個半鐘|半鐘)/i);
+      const dayPerShiftHalf = text.match(/(?:逢)?(?:星期|禮拜|週)([一二三四五六日天][一二三四五六日天、,，\/\s]*).*?(\d+(?:\.\d+)?)\s*(?:個半鐘|半鐘)/i);
       if (dayPerShiftHalf) {
         const days = (dayPerShiftHalf[1].match(/[一二三四五六日天]/g) || []).length || 1;
         return Number((days * (parseFloat(dayPerShiftHalf[2]) + 0.5)).toFixed(2));
       }
-      const dayPerShift = text.match(/(?:逢)?(?:星期|禮拜|週)([一二三四五六日天][一二三四五六日天、,，\/\s]*?).*?(\d+(?:\.\d+)?)\s*(?:個鐘|小時|hours?|hrs?|h\b)/i);
+      const dayPerShift = text.match(/(?:逢)?(?:星期|禮拜|週)([一二三四五六日天][一二三四五六日天、,，\/\s]*).*?(\d+(?:\.\d+)?)\s*(?:個鐘|小時|hours?|hrs?|h\b)/i);
       if (dayPerShift) {
         const days = (dayPerShift[1].match(/[一二三四五六日天]/g) || []).length || 1;
         return Number((days * parseFloat(dayPerShift[2])).toFixed(2));
