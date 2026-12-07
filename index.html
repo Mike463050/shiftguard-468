@@ -1046,10 +1046,56 @@
       return null;
     }
 
-    // 指定單週匯入（絕不覆蓋歷史 W1-W5，並回傳未能本地解析的行供 AI 自動接手）
+    // 拆解每星期幾的具體更期（供自動同步至下方互動排班月曆與 WhatsApp 更表）
+    function extractDayShiftEntries(text) {
+      const dowMap = { "一": 0, "二": 1, "三": 2, "四": 3, "五": 4, "六": 5, "日": 6, "天": 6 };
+      const norm = normalizeCantoneseShiftText(text);
+      const entries = [];
+      const rx = /(?:星期|禮拜|週)?([一二三四五六日天][一二三四五六日天、,，\/\s]*?)\s*(\d{1,2})(?::(\d{2}))?\s*[-–~～至到]\s*(\d{1,2})(?::(\d{2}))?/g;
+      let m;
+      while ((m = rx.exec(norm)) !== null) {
+        const dayChars = m[1].match(/[一二三四五六日天]/g) || [];
+        const sH = parseInt(m[2], 10) + (m[3] ? parseInt(m[3], 10) / 60 : 0);
+        let eH = parseInt(m[4], 10) + (m[5] ? parseInt(m[5], 10) / 60 : 0);
+        if (eH < sH) eH += (eH <= 12 && eH + 12 > sH) ? 12 : 24;
+        const startStr = `${String(parseInt(m[2], 10)).padStart(2, "0")}:${String(m[3] ? parseInt(m[3], 10) : 0).padStart(2, "0")}`;
+        const endHr = Math.floor(eH) % 24;
+        const endMin = Math.round((eH - Math.floor(eH)) * 60);
+        const endStr = `${String(endHr).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
+        const gross = Number(Math.max(0, eH - sH).toFixed(2));
+        for (const ch of dayChars) {
+          if (dowMap[ch] !== undefined) {
+            entries.push({ dowOffset: dowMap[ch], start: startStr, end: endStr, gross });
+          }
+        }
+      }
+      if (entries.length > 0) return entries;
+      const dayPerShiftHalf = norm.match(/(?:逢)?(?:星期|禮拜|週)([一二三四五六日天][一二三四五六日天、,，\/\s]*).*?(\d+(?:\.\d+)?)\s*(?:個半鐘|半鐘)/i);
+      if (dayPerShiftHalf) {
+        const dayChars = dayPerShiftHalf[1].match(/[一二三四五六日天]/g) || [];
+        const gross = Number((parseFloat(dayPerShiftHalf[2]) + 0.5).toFixed(2));
+        for (const ch of dayChars) {
+          if (dowMap[ch] !== undefined) entries.push({ dowOffset: dowMap[ch], start: "", end: "", gross });
+        }
+        return entries;
+      }
+      const dayPerShift = norm.match(/(?:逢)?(?:星期|禮拜|週)([一二三四五六日天][一二三四五六日天、,，\/\s]*).*?(\d+(?:\.\d+)?)\s*(?:個鐘|小時|hours?|hrs?|h\b)/i);
+      if (dayPerShift) {
+        const dayChars = dayPerShift[1].match(/[一二三四五六日天]/g) || [];
+        const gross = Number(parseFloat(dayPerShift[2]).toFixed(2));
+        for (const ch of dayChars) {
+          if (dowMap[ch] !== undefined) entries.push({ dowOffset: dowMap[ch], start: "", end: "", gross });
+        }
+      }
+      return entries;
+    }
+
+    // 指定單週匯入（絕不覆蓋歷史 W1-W5，自動同步下方月曆，並回傳未能本地解析的行供 AI 自動接手）
     function applyWhatsAppToBranch(branch, rawText, targetWeekIdx) {
-      let updated = 0, created = 0, paywallHit = false;
+      let updated = 0, created = 0, paywallHit = false, calendarSyncedCount = 0;
       const unparsedLines = [];
+      const cal = get6WeekCalendar(branch.currentWeekStart);
+      const targetWeekStart = cal[targetWeekIdx]?.start || null;
       const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
       for (const rawLine of lines) {
         const line = normalizeCantoneseShiftText(rawLine);
@@ -1103,15 +1149,16 @@
           continue;
         }
 
-        const existing = branch.employees.find(e => e.name.toLowerCase() === name.toLowerCase());
-        if (existing) {
-          if (hasRate) existing.rate = rate;
-          if (hasBrk) existing.breakPerWeek = brk;
+        const shiftEntries = extractDayShiftEntries(rest);
+        let targetEmp = branch.employees.find(e => e.name.toLowerCase() === name.toLowerCase());
+        if (targetEmp) {
+          if (hasRate) targetEmp.rate = rate;
+          if (hasBrk) targetEmp.breakPerWeek = brk;
           if (parsedH !== null) {
-            existing.weeks[targetWeekIdx] = parsedH; // 只更新目標週次！
+            targetEmp.weeks[targetWeekIdx] = parsedH; // 只更新目標週次！
           } else if (nums.length >= 4) {
             while (nums.length < 6) nums.push(nums[nums.length - 1]);
-            existing.weeks = nums.slice(0, 6);
+            targetEmp.weeks = nums.slice(0, 6);
           }
           updated++;
         } else {
@@ -1122,11 +1169,33 @@
           const wks = [0, 0, 0, 0, 0, 0];
           if (parsedH !== null) wks[targetWeekIdx] = parsedH;
           else if (nums.length >= 4) { while (nums.length < 6) nums.push(nums[nums.length - 1]); for (let i=0;i<6;i++) wks[i]=nums[i]; }
-          branch.employees.push({ id: Date.now() + Math.floor(Math.random()*1000), name, isNewHire: false, rate, breakPerWeek: brk, allowance: 0, weeks: wks });
+          targetEmp = { id: Date.now() + Math.floor(Math.random()*1000), name, isNewHire: false, rate, breakPerWeek: brk, allowance: 0, weeks: wks };
+          branch.employees.push(targetEmp);
           created++;
         }
+
+        // 自動同步至下方互動排班月曆（覆蓋該員工喺目標週的舊更期，避免重複疊加）
+        if (targetEmp && targetWeekStart && shiftEntries.length > 0) {
+          if (!branch.dayShifts) branch.dayShifts = {};
+          const empNameLower = targetEmp.name.toLowerCase();
+          for (let d = 0; d < 7; d++) {
+            const iso = addDaysISO(targetWeekStart, d);
+            if (Array.isArray(branch.dayShifts[iso])) {
+              branch.dayShifts[iso] = branch.dayShifts[iso].filter(s => s.empId !== targetEmp.id && String(s.name || "").toLowerCase() !== empNameLower);
+            }
+          }
+          const totalWeekBrk = hasBrk ? brk : (targetEmp.breakPerWeek || 0);
+          const perShiftBrk = Number((totalWeekBrk / shiftEntries.length).toFixed(2));
+          for (const ent of shiftEntries) {
+            const iso = addDaysISO(targetWeekStart, ent.dowOffset);
+            if (!branch.dayShifts[iso]) branch.dayShifts[iso] = [];
+            const net = Math.max(0, Number((ent.gross - perShiftBrk).toFixed(2)));
+            branch.dayShifts[iso].push({ empId: targetEmp.id, name: targetEmp.name, start: ent.start, end: ent.end, brk: perShiftBrk, net });
+            calendarSyncedCount++;
+          }
+        }
       }
-      return { updated, created, paywallHit, unparsedLines };
+      return { updated, created, paywallHit, unparsedLines, calendarSyncedCount };
     }
 
     function advanceBranchWeek(branch) {
@@ -1577,6 +1646,7 @@
       const raw = (box?.value || "").trim();
       if (!raw) return showToast("請先輸入或貼上更表內容");
       const targetWeek = parseInt(document.getElementById("targetWeekSelect").value, 10);
+      selectedImportWeekIdx = targetWeek;
       let res = applyWhatsAppToBranch(b, raw, targetWeek);
 
       // 若有非標準格式或自由口語未能由本地規則解析，自動呼叫 Gemini AI 語意整理！
@@ -1599,6 +1669,7 @@
             const aiRes = applyWhatsAppToBranch(b, data.rosterText, targetWeek);
             res.updated += aiRes.updated;
             res.created += aiRes.created;
+            res.calendarSyncedCount = (res.calendarSyncedCount || 0) + (aiRes.calendarSyncedCount || 0);
             if (aiRes.paywallHit) res.paywallHit = true;
             if (box && (res.updated + res.created > 0)) {
               box.value = data.rosterText;
@@ -1615,10 +1686,21 @@
         }
       }
 
+      if (res.calendarSyncedCount > 0) {
+        const cal = get6WeekCalendar(b.currentWeekStart);
+        const wkStart = cal[targetWeek]?.start;
+        if (wkStart) {
+          const parts = wkStart.split("-").map(Number);
+          calViewYear = parts[0];
+          calViewMonth = parts[1] - 1;
+        }
+      }
+
       if (res.paywallHit) openPaywall();
       saveDB(); render();
       if (res.updated + res.created > 0) {
-        showToast(`✅ 智能解析完成：更新 ${res.updated} 人、新增 ${res.created} 人（只寫入 W${targetWeek+1}）`);
+        const calNote = res.calendarSyncedCount > 0 ? `，已同步更新下方排班月曆 ${res.calendarSyncedCount} 個更期` : "";
+        showToast(`✅ 智能解析完成：更新 ${res.updated} 人、新增 ${res.created} 人（W${targetWeek+1}${calNote}）`);
       }
     }
 
@@ -2274,7 +2356,7 @@
       document.getElementById("dsModalTitle").textContent = (en ? "📅 Shifts on " : "📅 安排當日更期：") + iso + (hol ? ` (🎉 ${hol})` : "");
       document.getElementById("dsExistingList").innerHTML = shifts.length === 0
         ? `<span class="small-note">${en ? "No shifts scheduled on this day yet." : "當日暫未安排兼職更期。"}</span>`
-        : shifts.map((s, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#faf9f6;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem"><span><strong>${escapeHtml(s.name)}</strong> ${escapeHtml(s.start)}–${escapeHtml(s.end)} (淨 ${s.net}h)</span><button class="danger sm" onclick="removeDayShift(${idx})">移除</button></div>`).join("");
+        : shifts.map((s, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#faf9f6;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:0.84rem"><span><strong>${escapeHtml(s.name)}</strong> ${s.start && s.end ? `${escapeHtml(s.start)}–${escapeHtml(s.end)}` : "排班"} (淨 ${s.net}h)</span><button class="danger sm" onclick="removeDayShift(${idx})">移除</button></div>`).join("");
       document.getElementById("dsEmpSelect").innerHTML = b.employees.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join("");
       document.getElementById("dayShiftModal").classList.add("open");
     }
@@ -2365,7 +2447,8 @@
         const pills = shifts.map(s => {
           const eIdx = Math.max(0, branch.employees.findIndex(e => e.id === s.empId));
           const col = EMP_COLORS[eIdx % EMP_COLORS.length];
-          return `<div class="tt-shift-pill" style="background:${col.bg};color:${col.fg}">${escapeHtml(s.name)} ${escapeHtml(s.start)} (${s.net}h)</div>`;
+          const timeTag = s.start ? ` ${escapeHtml(s.start)}` : "";
+          return `<div class="tt-shift-pill" style="background:${col.bg};color:${col.fg}">${escapeHtml(s.name)}${timeTag} (${s.net}h)</div>`;
         }).join("");
 
         htmlOut += `
@@ -2610,7 +2693,7 @@
     function copyWeeklyWhatsAppRoster() {
       const b = getActiveBranch();
       const cal = get6WeekCalendar(b.currentWeekStart);
-      const curWeek = cal[5];
+      const curWeek = cal[selectedImportWeekIdx] || cal[5];
       const dayMap = ensureDayShifts(b);
       const dayNames = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
       const lines = [`【${b.name}｜本週兼職更表 ${curWeek.label}】`];
@@ -2621,7 +2704,9 @@
         const hol = HK_HOLIDAYS_2026[iso] ? ` (🎉${HK_HOLIDAYS_2026[iso]})` : "";
         if (shifts.length > 0) {
           hasDaily = true;
-          const items = shifts.map(s => `${s.name} ${s.start}-${s.end}${s.brk > 0 ? `(扣${s.brk}h飯鐘)` : ""}`).join("、");
+          const items = shifts.map(s => (s.start && s.end)
+            ? `${s.name} ${s.start}-${s.end}${s.brk > 0 ? `(扣${s.brk}h飯鐘)` : ""}`
+            : `${s.name} ${s.net}h`).join("、");
           lines.push(`• ${iso.slice(5)} ${dayNames[d]}${hol}：${items}`);
         }
       }
