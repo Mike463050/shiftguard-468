@@ -315,10 +315,10 @@
           <input type="file" id="rosterPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleRosterPhotoUpload(event)" />
           <button id="voiceBtn" onclick="toggleCantoneseVoice()">🎙️ 廣東話語音報更</button>
           <button onclick="fillSample()">填入實戰範例</button>
-          <button class="primary" onclick="submitWhatsApp()">🤖 AI 解析並寫入</button>
+          <button id="waSubmitBtn" class="primary" onclick="submitWhatsApp()">🤖 AI 智能解析並寫入</button>
         </div>
       </div>
-      <textarea id="waInput" placeholder="直接貼上本週廣東話更表，或按上方「📷 影手寫更表入機」影相識別：&#10;Miss Chan：星期二四 18:00-22:00，星期六 10:00-18:00 扣0鐘 時薪120&#10;阿軒導師：星期一三五 15:00-21:00 扣3鐘 時薪100"></textarea>
+      <textarea id="waInput" placeholder="隨便貼上任何格式更表或口語文字（唔跟格式都自動識！），或按「📷 影手寫更表入機」：&#10;• 標準：Miss Chan：星期一三五 15:30-20:30 扣0.5鐘 時薪120&#10;• 口語／隨意寫：阿軒今個禮拜返咗18個半鐘 時薪100 / Kevin total 18.5h&#10;• 按日分組：星期一：阿傑 11-7、Mandy 2-8"></textarea>
     </section>
 
     <section class="card" data-biztab="overview">
@@ -1018,38 +1018,70 @@
       return found ? Number(total.toFixed(2)) : null;
     }
 
-    // 指定單週匯入（絕不覆蓋歷史 W1-W5）
+    // 直接識別總工時寫法（如「總工時 18.5h」、「18個半鐘」、「total 18.5 hours」）
+    function parseDirectTotalHours(text) {
+      const c1 = text.match(/(?:總工時|total|返咗|共|合計)?\s*(\d+(?:\.\d+)?)\s*(?:個半鐘|半鐘)/i);
+      if (c1) return Number((parseFloat(c1[1]) + 0.5).toFixed(2));
+      const c2 = text.match(/(?:總工時|total|返咗|共|合計)?\s*(\d+(?:\.\d+)?)\s*(?:個鐘|小時|hours?|hrs?|h\b)/i);
+      if (c2) return Number(parseFloat(c2[1]).toFixed(2));
+      return null;
+    }
+
+    // 指定單週匯入（絕不覆蓋歷史 W1-W5，並回傳未能本地解析的行供 AI 自動接手）
     function applyWhatsAppToBranch(branch, rawText, targetWeekIdx) {
       let updated = 0, created = 0, paywallHit = false;
+      const unparsedLines = [];
       const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
       for (const rawLine of lines) {
         const line = normalizeCantoneseShiftText(rawLine);
+        // 若整行以「星期X：」開頭（按星期分組格式），交由 AI 拆解合併
+        if (/^(?:星期|禮拜|週)[一二三四五六日天]/.test(line)) {
+          unparsedLines.push(rawLine);
+          continue;
+        }
+
+        let name = "", rest = "";
         const m = line.match(/^([^:：\d]+?)\s*[:：]\s*(.+)$/) || line.match(/^([^\s:：\d]+)\s+(.+)$/);
-        if (!m) continue;
-        const name = m[1].trim();
-        let rest = m[2].trim();
+        if (m) {
+          name = m[1].trim();
+          rest = m[2].trim();
+        } else {
+          // 無冒號且姓名含空格時，嘗試比對現有員工姓名
+          const matchedEmp = branch.employees.find(e => line.toLowerCase().startsWith(e.name.toLowerCase()));
+          if (matchedEmp) {
+            name = matchedEmp.name;
+            rest = line.slice(matchedEmp.name.length).trim();
+          }
+        }
+        if (!name || !rest) { unparsedLines.push(rawLine); continue; }
 
-        let rate = 75;
+        let hasRate = false, rate = 75;
         const rm = rest.match(/(?:時薪|HK\$|\$)\s*(\d+(?:\.\d+)?)/i);
-        if (rm) { rate = parseFloat(rm[1]); rest = rest.slice(0, rm.index) + " " + rest.slice(rm.index + rm[0].length); }
+        if (rm) { hasRate = true; rate = parseFloat(rm[1]); rest = rest.slice(0, rm.index) + " " + rest.slice(rm.index + rm[0].length); }
 
-        let brk = 0;
+        let hasBrk = false, brk = 0;
         const bm = rest.match(/(?:扣|-)\s*(\d+(?:\.\d+)?)\s*(?:個?鐘|小時|h|hr)/i);
-        if (bm) { brk = parseFloat(bm[1]); rest = rest.slice(0, bm.index) + " " + rest.slice(bm.index + bm[0].length); }
+        if (bm) { hasBrk = true; brk = parseFloat(bm[1]); rest = rest.slice(0, bm.index) + " " + rest.slice(bm.index + bm[0].length); }
 
         const rngH = parseTimeRangeHours(rest);
-        const existing = branch.employees.find(e => e.name === name);
+        const directH = rngH === null ? parseDirectTotalHours(rest) : null;
+        const parsedH = rngH !== null ? rngH : directH;
+        const nums = parsedH === null ? (rest.replace(/(?:W|Week|週|第)\s*\d+\s*[:：]?/gi, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number) : [];
+
+        if (parsedH === null && nums.length < 4) {
+          unparsedLines.push(rawLine);
+          continue;
+        }
+
+        const existing = branch.employees.find(e => e.name.toLowerCase() === name.toLowerCase());
         if (existing) {
-          existing.rate = rate;
-          existing.breakPerWeek = brk;
-          if (rngH !== null) {
-            existing.weeks[targetWeekIdx] = rngH; // 只更新目標週次！
-          } else {
-            const nums = (rest.replace(/(?:W|Week|週|第)\s*\d+\s*[:：]?/gi, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number);
-            if (nums.length >= 4) {
-              while (nums.length < 6) nums.push(nums[nums.length - 1]);
-              existing.weeks = nums.slice(0, 6);
-            }
+          if (hasRate) existing.rate = rate;
+          if (hasBrk) existing.breakPerWeek = brk;
+          if (parsedH !== null) {
+            existing.weeks[targetWeekIdx] = parsedH; // 只更新目標週次！
+          } else if (nums.length >= 4) {
+            while (nums.length < 6) nums.push(nums[nums.length - 1]);
+            existing.weeks = nums.slice(0, 6);
           }
           updated++;
         } else {
@@ -1058,12 +1090,13 @@
             break;
           }
           const wks = [0, 0, 0, 0, 0, 0];
-          if (rngH !== null) wks[targetWeekIdx] = rngH;
+          if (parsedH !== null) wks[targetWeekIdx] = parsedH;
+          else if (nums.length >= 4) { while (nums.length < 6) nums.push(nums[nums.length - 1]); for (let i=0;i<6;i++) wks[i]=nums[i]; }
           branch.employees.push({ id: Date.now() + Math.floor(Math.random()*1000), name, isNewHire: false, rate, breakPerWeek: brk, allowance: 0, weeks: wks });
           created++;
         }
       }
-      return { updated, created, paywallHit };
+      return { updated, created, paywallHit, unparsedLines };
     }
 
     function advanceBranchWeek(branch) {
@@ -1508,14 +1541,55 @@
         "[06/12/2026, 01:15] Miss Chan: 星期一、三、五 下晝3點半到8點半 扣半個鐘 120蚊個鐘\n[06/12/2026, 01:18] 阿軒導師: 星期二四 6pm-10pm，星期六 11點到8點 扣一個鐘 100蚊個鐘";
     }
 
-    function submitWhatsApp() {
+    async function submitWhatsApp() {
       const b = getActiveBranch();
-      const raw = document.getElementById("waInput").value;
+      const box = document.getElementById("waInput");
+      const raw = (box?.value || "").trim();
+      if (!raw) return showToast("請先輸入或貼上更表內容");
       const targetWeek = parseInt(document.getElementById("targetWeekSelect").value, 10);
-      const res = applyWhatsAppToBranch(b, raw, targetWeek);
+      let res = applyWhatsAppToBranch(b, raw, targetWeek);
+
+      // 若有非標準格式或自由口語未能由本地規則解析，自動呼叫 Gemini AI 語意整理！
+      if (!res.paywallHit && (res.unparsedLines.length > 0 || (res.updated + res.created === 0))) {
+        const btn = document.getElementById("waSubmitBtn");
+        const origLabel = btn ? btn.textContent : "🤖 AI 智能解析並寫入";
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ AI 理解自由格式中…"; }
+        try {
+          const textForAI = (res.updated + res.created === 0) ? raw : res.unparsedLines.join("\n");
+          const resp = await fetch("/api/scan-roster", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              rawText: textForAI,
+              existingStaffNames: b.employees.map(e => e.name)
+            })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && data.rosterText) {
+            const aiRes = applyWhatsAppToBranch(b, data.rosterText, targetWeek);
+            res.updated += aiRes.updated;
+            res.created += aiRes.created;
+            if (aiRes.paywallHit) res.paywallHit = true;
+            if (box && (res.updated + res.created > 0)) {
+              box.value = data.rosterText;
+            }
+          } else if (res.updated + res.created === 0) {
+            showToast(data.message || "未能識別格式，請於 Vercel 雲端版使用 AI 自由格式解析");
+          }
+        } catch (err) {
+          if (res.updated + res.created === 0) {
+            showToast("AI 語意解析連線失敗，請於 shiftguard-468.vercel.app 使用");
+          }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+        }
+      }
+
       if (res.paywallHit) openPaywall();
       saveDB(); render();
-      showToast(`解析完成：更新 ${res.updated} 人、新增 ${res.created} 人（只寫入 W${targetWeek+1}，歷史週未受影響）`);
+      if (res.updated + res.created > 0) {
+        showToast(`✅ 智能解析完成：更新 ${res.updated} 人、新增 ${res.created} 人（只寫入 W${targetWeek+1}）`);
+      }
     }
 
     function openSignModal(empId) {
@@ -2664,18 +2738,9 @@
     // === 藍海核心：可攜式兼職工時護照（WFA 追蹤＋免裝 App 勞資雙簽防偽存證） ===
     let currentMagicPayload = null;
 
-    function buildDeterministicQrSvg(hashHex) {
-      const size = 7, cell = 10;
-      let rects = "";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isCorner = (r < 2 && c < 2) || (r < 2 && c >= size - 2) || (r >= size - 2 && c < 2);
-          const code = hashHex.charCodeAt((r * size + c) % hashHex.length);
-          const on = isCorner || ((code + r * 3 + c * 7) % 2 === 0);
-          if (on) rects += `<rect x="${c * cell + 4}" y="${r * cell + 4}" width="${cell - 1}" height="${cell - 1}" rx="1.5" fill="#0f4c3a"/>`;
-        }
-      }
-      return `<svg width="78" height="78" viewBox="0 0 78 78" style="background:#fff;border:1px solid #d4cfc2;border-radius:8px;flex-shrink:0">${rects}</svg>`;
+    function buildRealQrHtml(targetUrl, hashHex, sizePx = 86) {
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=${sizePx * 2}x${sizePx * 2}&color=0f4c3a&bgcolor=ffffff&margin=4&data=${encodeURIComponent(targetUrl)}`;
+      return `<div style="background:#ffffff;border:1px solid #d4cfc2;border-radius:10px;padding:5px;width:${sizePx + 12}px;height:${sizePx + 12}px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.08)" title="掃描核對防偽雙簽連結"><img src="${qrSrc}" alt="防偽驗證 QR Code #${escapeHtml(hashHex)}" width="${sizePx}" height="${sizePx}" style="display:block;border-radius:6px" onerror="this.outerHTML='<div style=\'font-size:10px;color:#0f4c3a;text-align:center;font-weight:700;line-height:1.3\'>離線模式<br/>#${escapeHtml(hashHex).slice(0,8)}</div>'" /></div>`;
     }
 
     function getPassportSummary(empName) {
@@ -2719,53 +2784,64 @@
       const box = document.getElementById("passportBody");
       if (!name || !box) return;
       const p = getPassportSummary(name);
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const periodStr = `${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}`;
+      const magicUrl = buildWorkerMagicLink();
+      const realQrHtml = buildRealQrHtml(magicUrl, p.verifyHash, 82);
       const wfaType = document.getElementById("ppWfaType")?.value || "non_single";
       const tiers = wfaType === "single"
         ? [{ h: 36, label: "單親基本 (36h)" }, { h: 72, label: "單親高額 (72h)" }]
         : [{ h: 144, label: "基本 (144h)" }, { h: 168, label: "中額 (168h)" }, { h: 192, label: "高額 (192h)" }];
       const maxTier = tiers[tiers.length - 1].h;
-      const pct = Math.min(100, Math.round((p.combinedHrs / maxTier) * 100));
+      const verifiedPct = Math.min(100, Number(((p.total4W / maxTier) * 100).toFixed(1)));
+      const otherPct = Math.min(Number((100 - verifiedPct).toFixed(1)), Number(((p.otherHrs / maxTier) * 100).toFixed(1)));
       let wfaStatus = `距離 ${tiers[0].h}h 門檻尚差 ${Math.max(0, Number((tiers[0].h - p.combinedHrs).toFixed(1)))}h`;
       let wfaCls = "warning";
       for (let i = tiers.length - 1; i >= 0; i--) {
         if (p.combinedHrs >= tiers[i].h) { wfaStatus = `✅ 已達 ${tiers[i].label}`; wfaCls = "safe"; break; }
       }
-      const branchRows = p.entries.map(en => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem"><span><strong>${escapeHtml(en.branch)}</strong></span><span>${en.hours4W}h｜<strong>HK$${en.pay.toLocaleString()}</strong></span></div>`).join("");
+      const branchRows = p.entries.map(en => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.84rem"><span><strong>${escapeHtml(en.branch)}</strong> <span class="small-note" style="display:inline;margin-left:4px">(${escapeHtml(en.status)})</span></span><span>${en.hours4W}h｜<strong>HK$${en.pay.toLocaleString()}</strong></span></div>`).join("");
 
       box.innerHTML = `
         <div style="border:1px solid var(--border-strong);border-radius:16px;overflow:hidden;background:#ffffff;box-shadow:var(--shadow-sm)">
-          <div style="background:linear-gradient(135deg,#0f4c3a 0%,#16654e 100%);color:#ffffff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px">
-            <div>
-              <div style="font-size:0.7rem;letter-spacing:0.1em;opacity:0.85;margin-bottom:4px">SHIFTGUARD VERIFIED PASS</div>
+          <div style="background:linear-gradient(135deg,#0f4c3a 0%,#16654e 100%);color:#ffffff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px">
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                <span style="font-size:0.7rem;letter-spacing:0.1em;opacity:0.85">SHIFTGUARD VERIFIED PASS</span>
+                <span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.35);padding:2px 9px;border-radius:999px;font-size:0.72rem;font-weight:700">${p.anyCC || p.total4W >= 68 ? "✅ 享 468 法定保障" : "累積工時中"}</span>
+              </div>
               <div style="font-size:1.3rem;font-weight:700">${escapeHtml(p.empName)}</div>
-              <div style="font-size:0.78rem;opacity:0.88;margin-top:3px">存證碼 #${escapeHtml(p.verifyHash)} ・ ${p.latestSigned ? "✅ 勞資已雙簽" : "⏳ 待員工確認"}</div>
+              <div style="font-size:0.78rem;opacity:0.92;margin-top:4px">核實週期：<strong>${escapeHtml(periodStr)}</strong></div>
+              <div style="font-size:0.75rem;opacity:0.85;margin-top:2px">存證碼 #${escapeHtml(p.verifyHash)} ・ ${p.latestSigned ? "✅ 勞資已雙簽" : "⏳ 待員工掃碼確認"}</div>
             </div>
-            <div style="text-align:right">
-              <span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.35);padding:5px 11px;border-radius:999px;font-size:0.76rem;font-weight:700">${p.anyCC || p.total4W >= 68 ? "✅ 享 468 法定保障" : "累積工時中"}</span>
-            </div>
+            ${realQrHtml}
           </div>
           <div style="padding:18px 20px">
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;text-align:center">
-              <div style="background:#faf9f6;border-radius:10px;padding:12px 8px"><div class="small-note">本月總工時</div><div style="font-size:1.25rem;font-weight:700;color:var(--primary);margin-top:2px">${p.combinedHrs}h</div></div>
-              <div style="background:#faf9f6;border-radius:10px;padding:12px 8px"><div class="small-note">近 4 週入息</div><div style="font-size:1.25rem;font-weight:700;margin-top:2px">HK$${p.totalPay.toLocaleString()}</div></div>
-              <div style="background:#faf9f6;border-radius:10px;padding:12px 8px"><div class="small-note">713 平均日薪</div><div style="font-size:1.25rem;font-weight:700;margin-top:2px">HK$${p.adw713}</div></div>
+              <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px 8px"><div class="small-note">跨僱主合併工時</div><div style="font-size:1.25rem;font-weight:700;color:var(--primary);margin-top:2px">${p.combinedHrs}h</div></div>
+              <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px 8px"><div class="small-note">已核實 4 週入息</div><div style="font-size:1.25rem;font-weight:700;margin-top:2px">HK$${p.totalPay.toLocaleString()}</div></div>
+              <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px 8px"><div class="small-note">713 平均日薪</div><div style="font-size:1.25rem;font-weight:700;margin-top:2px">HK$${p.adw713}</div></div>
             </div>
-            <div style="margin-bottom:14px">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;margin-bottom:6px">
-                <strong>在職家庭津貼（WFA）進度</strong>
+            <div style="background:#f6faf8;border:1px solid rgba(15,76,58,0.16);border-radius:12px;padding:13px 14px;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.84rem;margin-bottom:8px">
+                <strong>在職家庭津貼（WFA）雙色工時進度</strong>
                 <span class="badge ${wfaCls}">${wfaStatus}</span>
               </div>
-              <div class="demo-progress-bar" style="height:10px;margin:0 0 6px"><div class="demo-progress-fill" style="width:${pct}%;background:var(--primary)"></div></div>
-              <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted)"><span>已累計 ${p.combinedHrs}h</span><span>最高級別 ${maxTier}h</span></div>
-            </div>
-            <div style="margin-bottom:12px">${branchRows}</div>
-            <details style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.8rem">
-              <summary style="cursor:pointer;font-weight:700;color:var(--primary)">▸ Phase 2 機構合作願景（零工保障／入息核實 API・非轉介抽佣）</summary>
-              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-                <button class="sm" onclick="requestPartnerOffer('零工單日意外險')">🛡️ 零工單日保障查詢</button>
-                <button class="sm" onclick="requestPartnerOffer('虛擬銀行入息核實通道')">🏦 銀行入息核實查詢</button>
+              <div style="width:100%;height:11px;background:#e5e2d9;border-radius:999px;overflow:hidden;display:flex;margin-bottom:8px">
+                <div style="width:${verifiedPct}%;background:#0f4c3a;height:100%;transition:width 0.35s ease" title="本系統核實工時 ${p.total4W}h"></div>
+                <div style="width:${otherPct}%;background:#c5923e;height:100%;transition:width 0.35s ease" title="其他僱主自填工時 ${p.otherHrs}h"></div>
               </div>
-            </details>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.74rem;color:var(--muted)">
+                <span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#0f4c3a;margin-right:4px"></span>本系統雙簽核實 <strong>${p.total4W}h</strong></span>
+                  <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#c5923e;margin-right:4px"></span>其他僱主自填 <strong>${p.otherHrs}h</strong></span>
+                </span>
+                <span>最高級別 ${maxTier}h</span>
+              </div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px">各分店已核實紀錄明細（${escapeHtml(periodStr)}）：</div>
+            <div>${branchRows}</div>
           </div>
         </div>
       `;
@@ -2839,12 +2915,15 @@
     function printShiftPassportPDF() {
       const name = document.getElementById("ppEmpSelect")?.value;
       const p = getPassportSummary(name);
+      const b = getActiveBranch();
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const periodStr = `${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}`;
       const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
-      const qrSvg = buildDeterministicQrSvg(p.verifyHash);
+      const qrHtml = buildRealQrHtml(buildWorkerMagicLink(), p.verifyHash, 88);
       const win = window.open("", "_blank");
       if (!win) { window.print(); return; }
       const rows = p.entries.map(en => `<tr><td>${escapeHtml(en.branch)}</td><td>${en.hours4W} 小時</td><td>HK$${en.pay.toLocaleString()}</td><td>HK$${en.adw}/日</td><td>${escapeHtml(en.status)}</td></tr>`).join("");
-      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 可攜式兼職工時護照 - ${escapeHtml(p.empName)}</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:32px;color:#14171a;line-height:1.65}.head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f4c3a;padding-bottom:14px;margin-bottom:18px}h1{font-size:1.4rem;margin:0;color:#0f4c3a}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left}th{background:#f6f5f1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.box{border:1px solid #d4cfc2;border-radius:8px;padding:10px 12px;background:#faf9f6}.foot{margin-top:24px;font-size:0.8rem;color:#5c6670;border-top:1px solid #e5e2d9;padding-top:10px}</style></head><body><div class="head"><div><h1>ShiftGuard 468｜可攜式兼職工時護照與勞資雙簽存證</h1><div style="font-size:0.85rem;color:#5c6670;margin-top:4px">持有人：<strong>${escapeHtml(p.empName)}</strong>｜發證時間（HKT）：${nowHKT}｜防偽碼：<strong>#${escapeHtml(p.verifyHash)}</strong></div></div>${qrSvg}</div><div class="grid"><div class="box"><div style="font-size:0.78rem;color:#5c6670">本月跨僱主總工時</div><strong style="font-size:1.25rem;color:#0f4c3a">${p.combinedHrs} 小時</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">已核實近 4 週入息</div><strong style="font-size:1.25rem">HK$${p.totalPay.toLocaleString()}</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">713 每日平均工資 (ADW)</div><strong style="font-size:1.25rem">HK$${p.adw713} / 日</strong></div></div><table><thead><tr><th>僱主／分店名稱</th><th>近 4 週淨工時</th><th>核實實發薪金</th><th>713 平均日薪</th><th>468 連續性合約狀態</th></tr></thead><tbody>${rows}</tbody></table><div class="foot">本工時護照由 ShiftGuard 468 勞資雙向合規系統生成（附 SHA-256 防偽驗證碼 #${escapeHtml(p.verifyHash)}），可供員工用於在職家庭津貼（WFA）工時追蹤、學資處或公屋入息核對及勞資雙方留存參考。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 可攜式兼職工時護照 - ${escapeHtml(p.empName)}</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:32px;color:#14171a;line-height:1.65}.head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f4c3a;padding-bottom:14px;margin-bottom:18px}h1{font-size:1.4rem;margin:0;color:#0f4c3a}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.9rem}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left}th{background:#f6f5f1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.box{border:1px solid #d4cfc2;border-radius:8px;padding:10px 12px;background:#faf9f6}.foot{margin-top:24px;font-size:0.8rem;color:#5c6670;border-top:1px solid #e5e2d9;padding-top:10px}</style></head><body><div class="head"><div><h1>ShiftGuard 468｜可攜式兼職工時護照與勞資雙簽存證</h1><div style="font-size:0.85rem;color:#5c6670;margin-top:4px">持有人：<strong>${escapeHtml(p.empName)}</strong>｜核實週期：<strong>${escapeHtml(periodStr)}</strong>｜發證時間（HKT）：${nowHKT}｜防偽碼：<strong>#${escapeHtml(p.verifyHash)}</strong></div></div>${qrHtml}</div><div class="grid"><div class="box"><div style="font-size:0.78rem;color:#5c6670">本月跨僱主總工時</div><strong style="font-size:1.25rem;color:#0f4c3a">${p.combinedHrs} 小時</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">已核實近 4 週入息</div><strong style="font-size:1.25rem">HK$${p.totalPay.toLocaleString()}</strong></div><div class="box"><div style="font-size:0.78rem;color:#5c6670">713 每日平均工資 (ADW)</div><strong style="font-size:1.25rem">HK$${p.adw713} / 日</strong></div></div><table><thead><tr><th>僱主／分店名稱</th><th>近 4 週淨工時</th><th>核實實發薪金</th><th>713 平均日薪</th><th>468 連續性合約狀態</th></tr></thead><tbody>${rows}</tbody></table><div class="foot">本工時護照由 ShiftGuard 468 勞資雙向合規系統生成（附 SHA-256 防偽驗證碼 #${escapeHtml(p.verifyHash)}），可供員工用於在職家庭津貼（WFA）工時追蹤、學資處或公屋入息核對及勞資雙方留存參考。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
     }
 
@@ -2982,7 +3061,7 @@
       }
     }
 
-    // === 跨店合規急補更撮合 ＋ FPS 即日出糧結算（12% 抽佣模型） ===
+    // === 跨店合規急補更撮合 ＋ FPS 即日出糧結算（12% 撮合與 FPS 代結算原型） ===
     const CROSS_POOL_DEMO = {
       care: [
         { name: "陳姑娘（持護理員證書）", rate: 135, safeHeadroom: 22, rating: "4.9★", dist: "距 1.2km" },
