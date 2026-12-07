@@ -1,9 +1,27 @@
 // Vercel Serverless Function: /api/scan-roster
-// Safely proxies compressed handwritten roster photos OR messy free-form text rosters to active 2026 Gemini models with automatic fallback.
+// Safely proxies compressed handwritten roster photos OR messy free-form text rosters to active 2026 Gemini models with automatic fallback + IP rate limiting.
+
+const scanRateBucket = new Map();
+function allowScanRequest(ip, limit = 15, windowMs = 10 * 60 * 1000) {
+  const now = Date.now();
+  const recent = (scanRateBucket.get(ip) || []).filter(ts => now - ts < windowMs);
+  if (recent.length >= limit) return false;
+  recent.push(now);
+  scanRateBucket.set(ip, recent);
+  return true;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  if (!allowScanRequest(ip)) {
+    return res.status(429).json({
+      error: "RATE_LIMITED",
+      message: "短時間內解析請求過多，請稍候幾分鐘再試。"
+    });
   }
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.geminiapi || process.env.GEMINIAPI;

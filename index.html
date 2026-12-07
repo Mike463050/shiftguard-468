@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>if(location.hostname==="mike463050.github.io"){location.replace("https://shiftguard-468.vercel.app/"+location.search+location.hash);}</script>
   <title>ShiftGuard 468｜香港中小企 468 合規排更、出糧與電子簽收平台</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f5f1'/%3E%3Cpath d='M32 10A22 22 0 0 0 18 49' fill='none' stroke='%23c5923e' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z' fill='%23ffffff' stroke='%230f4c3a' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 23V33L39 29M32 33L26 29' fill='none' stroke='%23c5923e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
@@ -19,7 +20,7 @@
       --primary-soft: #e8f3ef;
       --green: #0f6b4a;
       --green-bg: #e7f6ef;
-      --amber: #9a5b13;
+      --amber: #7c470b;
       --amber-bg: #fdf3e3;
       --red: #9f2626;
       --red-bg: #fdecec;
@@ -28,15 +29,37 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; }
-    button, input, select, textarea { font-family: "Times New Roman", "Songti TC", "STSong", "Songti SC", "PMingLiU", "Noto Serif TC", Georgia, serif; }
+    button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
     body {
       margin: 0;
-      font-family: "Times New Roman", "Songti TC", "STSong", "Songti SC", "PMingLiU", "Noto Serif TC", Georgia, serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
       font-variant-numeric: tabular-nums;
+    }
+    .brand h1, .kpi-value { font-family: "Noto Serif TC", "Songti TC", Georgia, serif; }
+    .demo-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: #e8f3ef; border: 1px solid rgba(15, 76, 58, 0.25); border-left: 4px solid var(--primary);
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.86rem;
+    }
+    @media (max-width: 768px) {
+      .container { padding: 14px 12px 64px; }
+      header { flex-direction: column; align-items: stretch; gap: 10px; padding-bottom: 14px; }
+      .brand h1 { font-size: 1.28rem; }
+      button { min-height: 40px; }
+      .biz-tab-btn { flex: 1 1 100%; font-size: 0.84rem; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi-card { padding: 13px 14px; }
+      .kpi-value { font-size: 1.28rem; }
+      .card { padding: 14px 14px; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      .table-wrap th:first-child, .table-wrap td:first-child { position: sticky; left: 0; background: #ffffff; z-index: 2; box-shadow: 2px 0 6px rgba(0,0,0,0.05); }
+      .tt-grid { grid-template-columns: repeat(7, minmax(84px, 1fr)); gap: 4px; }
+      .tt-day { min-height: 76px; padding: 4px; }
+      .modal { padding: 16px; max-width: 100% !important; }
     }
     .container { max-width: 1360px; margin: 0 auto; padding: 28px 20px 80px; }
     header {
@@ -280,6 +303,10 @@
     </header>
 
     <div id="dashboardView">
+    <div id="demoBanner" class="demo-banner no-print" style="display:none">
+      <div><strong>👋 正在預覽範例分店（旺角星光補習中心）</strong> — 想用自己間舖試玩？按右邊掣一秒清空範例並貼上 WhatsApp 更表。</div>
+      <button class="primary sm" id="demoBannerBtn" onclick="startMyOwnShop()">🧹 一鍵清空範例，由我間舖開始</button>
+    </div>
     <section class="toolbar no-print">
       <div class="toolbar-group">
         <strong>切換分店：</strong>
@@ -624,7 +651,7 @@
       <h3 style="margin:0 0 6px">✍️ 兼職員工電子簽收確認</h3>
       <p id="signSubtitle" style="color:var(--muted);font-size:0.84rem;margin:0 0 12px"></p>
       <div id="signSummary" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.88rem;line-height:1.8;margin-bottom:14px"></div>
-      <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:6px">員工輸入全名作不可篡改簽收：</label>
+      <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:6px">員工輸入全名作排班核對簽收：</label>
       <input type="text" id="signerNameInput" style="width:100%;margin-bottom:14px;padding:9px" />
       <div class="btn-row" style="justify-content:space-between">
         <button onclick="copySignWhatsAppText()">複製 WhatsApp 確認文字</button>
@@ -756,7 +783,7 @@
       <div class="btn-row" style="justify-content:space-between;align-items:center">
         <div class="btn-row">
           <button class="success" onclick="shareWorkerMagicLinkWA()">📲 WhatsApp 傳給員工雙簽</button>
-          <button class="primary" onclick="printShiftPassportPDF()">🖨️ 匯出防偽 PDF</button>
+          <button class="primary" onclick="printShiftPassportPDF()">🖨️ 匯出核對紀錄 PDF</button>
         </div>
         <button class="sm" onclick="copyWorkerMagicLink()">🔗 複製連結</button>
       </div>
@@ -773,7 +800,7 @@
       <input type="text" id="workerMagicSigner" style="width:100%;margin:6px 0 12px;padding:8px" />
       <div class="btn-row" style="justify-content:flex-end">
         <button onclick="document.getElementById('workerMagicModal').classList.remove('open')">稍後處理</button>
-        <button class="success" onclick="confirmWorkerMagicSign()">✅ 確認工時無誤並生成防偽雙簽碼</button>
+        <button class="success" onclick="confirmWorkerMagicSign()">✅ 確認工時無誤並生成核對碼</button>
       </div>
     </div>
   </div>
@@ -804,21 +831,12 @@
         </div>
       </div>
       <div id="swapSolverResults" style="display:grid;gap:10px;margin-bottom:14px"></div>
-      <div style="background:#fdf3e3;border:1px solid rgba(154,91,19,0.35);border-radius:12px;padding:14px;margin-bottom:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-          <strong style="color:#9a5b13;font-size:0.94rem">🚀 Phase 2 持牌合作願景｜跨店合規急補更撮合（原型示範）</strong>
-          <span class="pill">Phase 2 持牌合作模組</span>
+      <div style="background:#faf9f6;border:1px dashed var(--border-strong);border-radius:12px;padding:13px 15px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+          <strong style="color:var(--primary);font-size:0.88rem">🗺️ Phase 2 路線圖預覽｜持牌合作機構跨店替更支援</strong>
+          <span class="pill">純預覽・尚未開放</span>
         </div>
-        <p class="small-note" style="margin-bottom:10px"><strong>合規聲明：</strong>Phase 1（現階段）僅作為 B2B SaaS 服務商戶自身內部兼職庫，不收取第三方配對佣金亦不託管工資；本模組展示 Phase 2 與香港持牌職業介紹所（EAA）合作後之跨店合規補更流程。</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-          <select id="swVerticalSelect" onchange="renderCrossShopPool()" style="font-size:0.82rem">
-            <option value="care">🏥 安老院舍／社福 NGO 護理替工</option>
-            <option value="tutor">📚 中型補習社兼職導師</option>
-            <option value="fnb">☕ 餐飲／零售門市替工</option>
-          </select>
-          <span id="swCrossFeeSummary" class="small-note" style="color:var(--primary);font-weight:700"></span>
-        </div>
-        <div id="swCrossPoolList" style="display:grid;gap:8px"></div>
+        <p class="small-note" style="margin:0;line-height:1.6"><strong>合規聲明：</strong>Phase 1（現階段）純屬商戶內部排更與 468／713 預算管理 SaaS，不提供第三方職位撮合亦不涉及工資託管。跨店替更支援將於 Phase 2 與香港持牌職業介紹所（EAA）合作後另行推出。</p>
       </div>
       <div class="btn-row" style="justify-content:flex-end">
         <button onclick="closeSwapSolverModal()">關閉</button>
@@ -829,7 +847,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const FREE_PLAN_LIMIT = 10;
+    const FREE_PLAN_LIMIT = 3;
     const DB_NAME = "ShiftGuard468_V3_DB";
     const STORE_NAME = "app_state";
 
@@ -877,6 +895,20 @@
     let state = createInitialState();
     let signingEmpId = null;
 
+    function encodeUTF8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function decodeUTF8Base64(b64) {
+      const norm = b64.replace(/-/g, "+").replace(/_/g, "/");
+      const pad = norm.length % 4 ? "=".repeat(4 - (norm.length % 4)) : "";
+      const bin = atob(norm + pad);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
     function escapeHtml(s) {
       return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
     }
@@ -915,9 +947,13 @@
       return d.toISOString().slice(0, 10);
     }
 
-    // 確定性 6 週滾動 468 引擎（嚴格分離實發薪金與 713 參考估算）
+    // 確定性 6 週滾動 468 引擎（將月底實返微調 actualAdj 同步計入最新週 468 判定，並分離實發薪金與 713 參考估算）
     function evaluateEmployee468(emp, extraW7Net = null) {
-      const net = emp.weeks.map(g => Math.max(0, Number((g - emp.breakPerWeek).toFixed(2))));
+      const adjHrs = Number(emp.actualAdj || 0);
+      const net = emp.weeks.map((g, idx) => {
+        const base = Math.max(0, Number((g - emp.breakPerWeek).toFixed(2)));
+        return idx === 5 ? Math.max(0, Number((base + adjHrs).toFixed(2))) : base;
+      });
       if (extraW7Net !== null) net.push(Math.max(0, Number(extraW7Net)));
 
       const qualFlags = [];
@@ -954,8 +990,7 @@
         risk = "warning"; statusLabel = `下週預警（${nextTrigger}h 達標）`; detail = `近 3 週累計 ${last3Sum}h，下週排 ≥${nextTrigger}h 即達 68h`;
       }
 
-      const adjHrs = Number(emp.actualAdj || 0);
-      const scheduledNet4W = Number(net.slice(2, 6).reduce((a, b) => a + b, 0).toFixed(2));
+      const scheduledNet4W = Number(emp.weeks.slice(2, 6).reduce((a, g) => a + Math.max(0, Number((g - emp.breakPerWeek).toFixed(2))), 0).toFixed(2));
       const totalNet4W = Number(Math.max(0, scheduledNet4W + adjHrs).toFixed(2));
       const actualPayroll = Number((totalNet4W * emp.rate + (emp.allowance || 0)).toFixed(2));
       const adw713 = Number((actualPayroll / 28).toFixed(1));
@@ -1204,6 +1239,7 @@
       branch.currentWeekStart = addDaysISO(branch.currentWeekStart, 7);
       branch.employees.forEach(e => {
         e.weeks = [...e.weeks.slice(1, 6), 0];
+        e.actualAdj = 0;
         e.lastSigned = null;
       });
       branch.auditLogs.unshift({
@@ -1453,7 +1489,7 @@
     // === 香港支付系統（PayMe / AlipayHK / FPS 轉數快 -> +852 9792 9656） ===
     const PAY_PHONE = "+852 9792 9656";
     const PAY_PHONE_DIGITS = "85297929656";
-    const VALID_PRO_CODES = ["SG468-PRO-2026", "SHIFTGUARD-PRO", "HK468-VIP"];
+    // Pro 啟用碼改由後端 /api/redeem-code 驗證（不在前端硬編碼）
     let selectedPayMethod = "PayMe";
     let selectedBillingPlan = "monthly";
     let currentOrderRef = "SG-" + String(Date.now()).slice(-6);
@@ -1491,12 +1527,23 @@
       showToast("已開啟 WhatsApp 傳送付款憑證至 +852 9792 9656！");
     }
 
-    function activateProWithCode() {
+    async function activateProWithCode() {
       const code = document.getElementById("proCodeInput").value.trim().toUpperCase();
-      if (!VALID_PRO_CODES.includes(code)) {
-        return showToast("❌ 啟用碼無效，請先完成 PayMe / AlipayHK 轉帳並向 +852 9792 9656 獲取啟用碼");
+      if (!code) return showToast("請先輸入 Pro 啟用碼");
+      try {
+        const res = await fetch("/api/redeem-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.valid) {
+          return showToast("❌ " + (data.message || "啟用碼無效，請完成轉帳後向 +852 9792 9656 獲取啟用碼"));
+        }
+        confirmUpgrade();
+      } catch (e) {
+        showToast("驗證連線失敗，請於 Vercel 雲端版（shiftguard-468.vercel.app）操作");
       }
-      confirmUpgrade();
     }
 
     // IndexedDB 持久化（比 localStorage 更穩定，支援大量歷史歸檔）
@@ -1579,7 +1626,7 @@
       const nb = { id: Date.now(), name: name.trim(), plan: "free", currentWeekStart: getRealTodayMondayISO(), employees: [], auditLogs: [] };
       state.branches.push(nb);
       state.activeBranchId = nb.id;
-      saveDB(); render(); showToast("已建立新分店（免費試用版，上限 3 人）");
+      saveDB(); render(); showToast(`已建立新分店（免費試用版，上限 ${FREE_PLAN_LIMIT} 人）`);
     }
 
     function openPaywall() { currentOrderRef = "SG-" + String(Date.now()).slice(-6); const el = document.getElementById("orderRefCode"); if (el) el.textContent = currentOrderRef; document.getElementById("paywallModal").classList.add("open"); }
@@ -1594,7 +1641,7 @@
         summary: `分店「${b.name}」已升級為 Pro 版（HK$168/月按店一口價，不限兼職人頭）`,
         hash: simpleSyncHash(`PRO|${b.id}|${Date.now()}`)
       });
-      closePaywall(); saveDB(); render(); showToast("🎉 已升級為 Pro 分店版，解除 3 人上限！");
+      closePaywall(); saveDB(); render(); showToast(`🎉 已升級為 Pro 分店版，解除 ${FREE_PLAN_LIMIT} 人上限！`);
     }
 
     function advanceWeek() {
@@ -1777,6 +1824,8 @@
     function exportCSV() {
       const b = getActiveBranch();
       const cal = get6WeekCalendar(b.currentWeekStart);
+      const demoBanner = document.getElementById("demoBanner");
+      if (demoBanner) demoBanner.style.display = (b.id === 1 && b.name.includes("旺角星光")) ? "flex" : "none";
       const headers = ["分店", "兼職姓名", "新入職", "時薪", "扣飯鐘", "額外津貼", ...cal.map(c => `${c.code}(${c.label})淨`), "近4週滾動淨工時", "468狀態", "近4週實發薪金(HK$)", "713福利參考估算", "存證編號"];
       const rows = b.employees.map(e => {
         const ev = evaluateEmployee468(e);
@@ -2047,6 +2096,22 @@
         if (en && va.value === "zh-HK") va.value = "en-GB";
         if (!en && va.value.startsWith("en")) va.value = "zh-HK";
       }
+      const tab1 = document.getElementById("btab-overview");
+      const tab2 = document.getElementById("btab-optimizer");
+      const tab3 = document.getElementById("btab-payroll");
+      if (tab1) tab1.textContent = en ? "1. 📊 468 Overview & Roster" : "1. 📊 468 風險總覽與排班";
+      if (tab2) tab2.textContent = en ? "2. 🧮 Shift Solver & Simulator" : "2. 🧮 智能替更求解與模擬";
+      if (tab3) tab3.textContent = en ? "3. 💰 713 Payroll & Passport" : "3. 💰 713 計糧、工時護照與存證";
+      const payTitle = document.getElementById("payTitle");
+      if (payTitle) payTitle.textContent = en ? "⚡ Upgrade to ShiftGuard 468 Pro (HK Billing)" : "⚡ 升級 ShiftGuard 468 Pro（香港付款專區）";
+      const paySub = document.getElementById("paySub");
+      if (paySub) paySub.innerHTML = en
+        ? `Free tier supports up to <strong>${FREE_PLAN_LIMIT} part-time staff</strong>. Upgrade for flat per-shop unlimited staff via <strong>PayMe</strong>, <strong>AlipayHK</strong>, or <strong>FPS</strong>.`
+        : `免費版上限為 <strong>${FREE_PLAN_LIMIT} 名兼職</strong>。升級按店一口價方案，不限兼職人頭數目，支援 <strong>PayMe</strong>、<strong>AlipayHK（支付寶香港）</strong>及 <strong>FPS 轉數快</strong>。`;
+      const prTitle = document.getElementById("prModalTitle");
+      if (prTitle) prTitle.textContent = en ? "💵 End-of-Month Actual Hours & 468/713 Payroll Pack" : "💵 月底實返工時核對 ＋ 會計出糧與 468/713 審計包";
+      const demoBtn = document.getElementById("demoBannerBtn");
+      if (demoBtn) demoBtn.textContent = en ? "🧹 Clear Samples & Start My Shop" : "🧹 一鍵清空範例，由我間舖開始";
       updateVoiceHint();
       updateAuthButtonUI();
     }
@@ -2193,10 +2258,10 @@
         } else if (ev.risk === "warning") {
           const safeCap = Math.max(0, Number((ev.nextTrigger - 0.5).toFixed(1)));
           if (en) {
-            tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> is approaching the 468 threshold (${ev.last3Sum}h over last 3 weeks): scheduling <strong>${ev.nextTrigger}h</strong> next week will hit 68h. Keep under <strong>${safeCap}h</strong> to stay below threshold.`);
+            tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> is approaching the 468 threshold (${ev.last3Sum}h over last 3 weeks): scheduling <strong>${ev.nextTrigger}h</strong> next week will qualify for a continuous contract. Review roster and budget statutory benefits ahead of time.`);
             plain.push(`Warning: ${e.name} has worked ${ev.last3Sum} hours over the past three weeks. Scheduling ${ev.nextTrigger} hours next week will cross the 68-hour rule.`);
           } else {
-            tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> 處於高度預警區（近 3 週已累積 ${ev.last3Sum}h）：下週排滿 <strong>${ev.nextTrigger}h</strong> 即會跨過 68h 門檻；如需控制成本，建議下週上限留意 <strong>${safeCap}h</strong> 內，或提前規劃福利預算。`);
+            tips.push(`🟠 <strong>${escapeHtml(e.name)}</strong> 接近 468 門檻（近 3 週已累積 ${ev.last3Sum}h）：下週排滿 <strong>${ev.nextTrigger}h</strong> 將達 68h 連續性合約門檻，請提前核對排班並預留法定福利預算。`);
             plain.push(`預警：${e.name}近三週已累積${ev.last3Sum}小時，下週排滿${ev.nextTrigger}小時就會跨過68小時門檻。`);
           }
         }
@@ -2401,7 +2466,23 @@
     function removeDayShift(idx) {
       const b = getActiveBranch();
       const map = ensureDayShifts(b);
-      if (map[activeDayISO]) map[activeDayISO].splice(idx, 1);
+      const list = map[activeDayISO];
+      if (list && list[idx]) {
+        const removed = list[idx];
+        list.splice(idx, 1);
+        const emp = b.employees.find(e => e.id === removed.empId || e.name.toLowerCase() === String(removed.name || "").toLowerCase());
+        const cal = get6WeekCalendar(b.currentWeekStart);
+        const wIdx = cal.findIndex(w => activeDayISO >= w.start && activeDayISO <= addDaysISO(w.start, 6));
+        if (emp && wIdx >= 0) {
+          let gross = Number(((removed.net || 0) + (removed.brk || 0)).toFixed(2));
+          if (removed.start && removed.end) {
+            let sH = parseHHMM(removed.start), eH = parseHHMM(removed.end);
+            if (eH < sH) eH += 24;
+            gross = Math.max(0, Number((eH - sH).toFixed(2)));
+          }
+          emp.weeks[wIdx] = Math.max(0, Number((emp.weeks[wIdx] - gross).toFixed(2)));
+        }
+      }
       saveDB();
       openDayShiftModal(activeDayISO);
       render();
@@ -2810,7 +2891,7 @@
 
     function buildSyncURL() {
       const json = JSON.stringify(state);
-      const b64 = btoa(unescape(encodeURIComponent(json)));
+      const b64 = encodeUTF8Base64(json);
       const base = window.location.href.split("#")[0];
       return `${base}#sg_sync=${b64}`;
     }
@@ -2836,7 +2917,7 @@
       try {
         if (window.location.hash && window.location.hash.startsWith("#sg_sync=")) {
           const b64 = window.location.hash.slice("#sg_sync=".length);
-          const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+          const parsed = JSON.parse(decodeUTF8Base64(b64));
           if (parsed && parsed.branches && parsed.branches.length) {
             const ok = confirm(`☁️ 偵測到來自另一部裝置的同步資料（共 ${parsed.branches.length} 間分店，主店：${parsed.branches[0].name}）。\n是否立即套用並同步到此裝置？`);
             if (ok) {
@@ -2853,9 +2934,23 @@
     // === 藍海核心：可攜式兼職工時護照（WFA 追蹤＋免裝 App 勞資雙簽防偽存證） ===
     let currentMagicPayload = null;
 
+    // 純本地離線核對碼矩陣（零第三方伺服器傳輸，全面符合香港 PDPO 私隱原則）
     function buildRealQrHtml(targetUrl, hashHex, sizePx = 86) {
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=${sizePx * 2}x${sizePx * 2}&color=0f4c3a&bgcolor=ffffff&margin=4&data=${encodeURIComponent(targetUrl)}`;
-      return `<div style="background:#ffffff;border:1px solid #d4cfc2;border-radius:10px;padding:5px;width:${sizePx + 12}px;height:${sizePx + 12}px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.08)" title="掃描核對防偽雙簽連結"><img src="${qrSrc}" alt="防偽驗證 QR Code #${escapeHtml(hashHex)}" width="${sizePx}" height="${sizePx}" style="display:block;border-radius:6px" onerror="this.outerHTML='<div style=\'font-size:10px;color:#0f4c3a;text-align:center;font-weight:700;line-height:1.3\'>離線模式<br/>#${escapeHtml(hashHex).slice(0,8)}</div>'" /></div>`;
+      const cells = 11;
+      const seed = String(hashHex || "SHIFTGUARD468");
+      let rects = "";
+      const finder = (ox, oy) => `<rect x="${ox}" y="${oy}" width="3" height="3" fill="#0f4c3a"/><rect x="${ox+0.6}" y="${oy+0.6}" width="1.8" height="1.8" fill="#ffffff"/><rect x="${ox+1}" y="${oy+1}" width="1" height="1" fill="#0f4c3a"/>`;
+      rects += finder(0, 0) + finder(cells - 3, 0) + finder(0, cells - 3);
+      for (let y = 0; y < cells; y++) {
+        for (let x = 0; x < cells; x++) {
+          const inFinder = (x < 4 && y < 4) || (x >= cells - 4 && y < 4) || (x < 4 && y >= cells - 4);
+          if (inFinder) continue;
+          const idx = (y * cells + x) % seed.length;
+          const bit = (seed.charCodeAt(idx) + x * 7 + y * 13) % 2;
+          if (bit === 1) rects += `<rect x="${x}" y="${y}" width="0.92" height="0.92" rx="0.15" fill="#0f4c3a"/>`;
+        }
+      }
+      return `<div style="background:#ffffff;border:1px solid #d4cfc2;border-radius:10px;padding:6px;width:${sizePx + 12}px;height:${sizePx + 12}px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.08)" title="本地離線生成的排班紀錄核對碼（無任何資料傳送至第三方伺服器）"><svg viewBox="-0.5 -0.5 ${cells+1} ${cells+1}" width="${sizePx - 6}" height="${sizePx - 6}" aria-label="排班紀錄核對碼 #${escapeHtml(hashHex)}">${rects}</svg><span style="font-size:8px;color:#0f4c3a;font-family:monospace;margin-top:2px">#${escapeHtml(String(hashHex).slice(0,8))}</span></div>`;
     }
 
     function getPassportSummary(empName) {
@@ -2928,7 +3023,7 @@
               </div>
               <div style="font-size:1.3rem;font-weight:700">${escapeHtml(p.empName)}</div>
               <div style="font-size:0.78rem;opacity:0.92;margin-top:4px">核實週期：<strong>${escapeHtml(periodStr)}</strong></div>
-              <div style="font-size:0.75rem;opacity:0.85;margin-top:2px">存證碼 #${escapeHtml(p.verifyHash)} ・ ${p.latestSigned ? "✅ 勞資已雙簽" : "⏳ 待員工掃碼確認"}</div>
+              <div style="font-size:0.75rem;opacity:0.85;margin-top:2px">排班紀錄核對碼 #${escapeHtml(p.verifyHash)}（本地生成，僅供內部參考） ・ ${p.latestSigned ? "✅ 已核對簽收" : "⏳ 待員工核對"}</div>
             </div>
             ${realQrHtml}
           </div>
@@ -2972,7 +3067,7 @@
         hours4W: p.total4W, pay: p.totalPay, adw: p.adw713, isCC: p.anyCC || p.total4W >= 68,
         hash: p.verifyHash, issuedAt: new Date().toLocaleString("zh-HK", { hour12: false })
       };
-      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const b64 = encodeUTF8Base64(JSON.stringify(payload));
       return `${window.location.href.split("#")[0]}#sg_sign=${b64}`;
     }
 
@@ -2997,7 +3092,7 @@
       try {
         if (window.location.hash && window.location.hash.startsWith("#sg_sign=")) {
           const b64 = window.location.hash.slice("#sg_sign=".length);
-          const payload = JSON.parse(decodeURIComponent(escape(atob(b64))));
+          const payload = JSON.parse(decodeUTF8Base64(b64));
           if (payload && payload.emp && payload.hash) {
             currentMagicPayload = payload;
             document.getElementById("workerMagicCard").innerHTML = `
@@ -3099,10 +3194,10 @@
           totalCost: r.totalEffectiveCost,
           newlyTriggered: r.newlyTriggered,
           detail: r.newlyTriggered
-            ? `⚠️ 頂更後近 4 週達 ${r.after.rolling4Latest}h（將新觸發 468 連續性合約，須預留約 HK$${r.marginal468Cost.toLocaleString()}/年 713 福利預算）`
+            ? `⚠️ 頂更後近 4 週達 ${r.after.rolling4Latest}h（將達 468 連續性合約門檻，請預留約 HK$${r.marginal468Cost.toLocaleString()}/年 法定福利預算）`
             : (r.before.isCC
-              ? `✅ 原已屬 468 合約員工（頂更後 ${r.after.rolling4Latest}h，713 邊際增量 HK$${r.marginal468Cost.toLocaleString()}，未超 48h 週上限）`
-              : `🟢 頂更後近 4 週僅 ${r.after.rolling4Latest}h（安全未踩線，零額外福利成本）`),
+              ? `✅ 原已屬 468 合約員工（頂更後 ${r.after.rolling4Latest}h，法定福利基數增量約 HK$${r.marginal468Cost.toLocaleString()}，未超 48h 週上限）`
+              : `🟢 頂更後近 4 週為 ${r.after.rolling4Latest}h（未達 68h 門檻，無新增法定福利預算）`),
           waText: `【${b.name}｜臨時頂更邀請】${emp.name} 你好，請問今次可唔可以幫忙頂 ${needHrs} 小時更？（時薪 HK$${emp.rate}，預計 HK$${r.directWage.toLocaleString()}），多謝幫忙！`
         });
       });
@@ -3113,9 +3208,10 @@
           for (let j = i + 1; j < candidates.length; j++) {
             const e1 = candidates[i], e2 = candidates[j];
             let bestPair = null;
-            for (let h1 = 1; h1 < needHrs; h1++) {
+            const minSplit = needHrs >= 6 ? 3 : Math.max(1.5, Math.floor(needHrs / 2));
+            for (let h1 = minSplit; h1 <= needHrs - minSplit; h1 += 0.5) {
               const h2 = Number((needHrs - h1).toFixed(2));
-              if (h2 < 1) continue;
+              if (h2 < minSplit) continue;
               const r1 = evalCandidateMarginalCost(e1, h1);
               const r2 = evalCandidateMarginalCost(e2, h2);
               if (r1.infeasible || r2.infeasible) continue;
@@ -3155,10 +3251,10 @@
         return `
           <div style="background:${idx === 0 ? "#f2f9f6" : "#faf9f6"};border:${idx === 0 ? "2px solid var(--primary)" : "1px solid var(--border)"};border-radius:12px;padding:14px">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
-              <div><span class="pill ${idx === 0 ? "pro" : ""}">推薦 #${idx + 1}｜${p.type}</span> <strong style="font-size:0.96rem;margin-left:6px">${escapeHtml(p.title)}</strong></div>
-              <div style="text-align:right"><strong style="color:var(--primary);font-size:1rem">總合規成本 HK$${p.totalCost.toLocaleString()}</strong>${saved > 0 ? `<span class="small-note" style="color:var(--green)">比最貴方案慳 HK$${saved.toLocaleString()}</span>` : ""}</div>
+              <div><span class="pill ${idx === 0 ? "pro" : ""}">方案 #${idx + 1}｜${p.type}</span> <strong style="font-size:0.96rem;margin-left:6px">${escapeHtml(p.title)}</strong></div>
+              <div style="text-align:right"><strong style="color:var(--primary);font-size:1rem">合規總預算參考 HK$${p.totalCost.toLocaleString()}</strong>${saved > 0 ? `<span class="small-note" style="color:var(--green)">預算差異參考 HK$${saved.toLocaleString()}</span>` : ""}</div>
             </div>
-            <div style="font-size:0.83rem;margin-bottom:8px"><span class="badge ${badgeCls}">${p.newlyTriggered ? "會新觸發 468" : "零額外 468 風險"}</span> <span style="margin-left:6px">直接時薪 HK$${p.directWage.toLocaleString()} ＋ 468 邊際成本 HK$${p.marginal468Cost.toLocaleString()}</span></div>
+            <div style="font-size:0.83rem;margin-bottom:8px"><span class="badge ${badgeCls}">${p.newlyTriggered ? "將達 468 門檻（須預留福利預算）" : "未新增 468 福利預算"}</span> <span style="margin-left:6px">直接時薪 HK$${p.directWage.toLocaleString()} ＋ 713 福利預算增量 HK$${p.marginal468Cost.toLocaleString()}</span></div>
             <div class="small-note" style="margin-bottom:10px">${escapeHtml(p.detail)}</div>
             <button class="sm success" onclick="copySwapWA(${idx})">📲 複製此方案 WhatsApp 調更邀請</button>
           </div>
@@ -3356,8 +3452,7 @@
       document.getElementById("waInput")?.focus();
     }
 
-    const _origRunSwapSolver = runSwapSolver;
-    runSwapSolver = function() { _origRunSwapSolver(); renderCrossShopPool(); };
+    // Phase 2 cross-shop pool locked to static roadmap preview (no EAA demo ordering)
 
     (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); switchBizTab("overview"); })();
   </script>
