@@ -45,20 +45,39 @@
       background: #e8f3ef; border: 1px solid rgba(15, 76, 58, 0.25); border-left: 4px solid var(--primary);
       border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.86rem;
     }
+    .mobile-cards-wrap { display: none; gap: 10px; }
+    .m-emp-card {
+      background: #ffffff; border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 13px 14px; box-shadow: var(--shadow-sm);
+    }
+    .m-emp-card.risk-qualified { border-left: 4px solid var(--red); }
+    .m-emp-card.risk-warning { border-left: 4px solid var(--amber); }
+    .m-emp-card.risk-safe { border-left: 4px solid var(--green); }
+    .m-emp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .m-emp-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #faf9f6; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin: 8px 0; font-size: 0.78rem; text-align: center; }
+    .m-emp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .m-emp-edit { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+    .m-emp-edit.open { display: grid; gap: 8px; }
+    .m-weeks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .m-cal-agenda { display: none; gap: 8px; }
+    .m-cal-row { background: #faf9f6; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+    .m-cal-row.is-today { border: 2px solid var(--primary); background: #f2f9f6; }
+    .m-cal-row.is-holiday { background: var(--amber-bg); border-color: rgba(124,71,11,0.4); }
     @media (max-width: 768px) {
       .container { padding: 14px 12px 64px; }
       header { flex-direction: column; align-items: stretch; gap: 10px; padding-bottom: 14px; }
       .brand h1 { font-size: 1.28rem; }
-      button { min-height: 40px; }
+      button { min-height: 44px; }
+      button.sm { min-height: 38px; padding: 6px 10px; }
       .biz-tab-btn { flex: 1 1 100%; font-size: 0.84rem; }
       .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .kpi-card { padding: 13px 14px; }
-      .kpi-value { font-size: 1.28rem; }
-      .card { padding: 14px 14px; }
-      .table-wrap { -webkit-overflow-scrolling: touch; }
-      .table-wrap th:first-child, .table-wrap td:first-child { position: sticky; left: 0; background: #ffffff; z-index: 2; box-shadow: 2px 0 6px rgba(0,0,0,0.05); }
-      .tt-grid { grid-template-columns: repeat(7, minmax(84px, 1fr)); gap: 4px; }
-      .tt-day { min-height: 76px; padding: 4px; }
+      .kpi-value { font-size: 1.26rem; }
+      .card { padding: 14px 12px; }
+      #rosterTableWrap { display: none; }
+      .mobile-cards-wrap { display: grid; }
+      .tt-grid { display: none; }
+      .m-cal-agenda { display: grid; }
       .modal { padding: 16px; max-width: 100% !important; }
     }
     .container { max-width: 1360px; margin: 0 auto; padding: 28px 20px 80px; }
@@ -278,18 +297,18 @@
         <p id="brandSub">香港 468／713 勞資雙向合規排更與工時存證平台</p>
       </div>
       <div class="btn-row no-print" style="align-items:center">
-        <button class="primary" onclick="jumpToImportCard()">＋ 匯入更表（WhatsApp／影相）</button>
+        <button class="primary" id="headerImportBtn" onclick="jumpToImportCard()">＋ 匯入更表（WhatsApp／影相）</button>
         <div class="nav-dropdown" id="ddExport">
-          <button onclick="toggleNavMenu('ddExport')">📤 出糧與存證 ▾</button>
+          <button id="ddExportBtn" onclick="toggleNavMenu('ddExport')">📤 出糧與存證 ▾</button>
           <div class="nav-menu">
             <button id="payrollHeaderBtn" onclick="closeNavMenus();openPayrollModal()">💵 月底實返出糧審計包</button>
             <button id="passportHeaderBtn" onclick="closeNavMenus();openPassportModal()">🪪 兼職工時護照（WFA＋雙簽）</button>
-            <button onclick="closeNavMenus();exportCSV()">📄 匯出勞工處舉證 CSV</button>
-            <button onclick="closeNavMenus();window.print()">🖨️ 列印／另存 PDF</button>
+            <button id="csvHeaderBtn" onclick="closeNavMenus();exportCSV()">📄 匯出勞工處舉證 CSV</button>
+            <button id="printHeaderBtn" onclick="closeNavMenus();window.print()">🖨️ 列印／另存 PDF</button>
           </div>
         </div>
         <div class="nav-dropdown" id="ddSettings">
-          <button onclick="toggleNavMenu('ddSettings')">⚙️ 帳號與設定 ▾</button>
+          <button id="ddSettingsBtn" onclick="toggleNavMenu('ddSettings')">⚙️ 帳號與設定 ▾</button>
           <div class="nav-menu">
             <button id="authBtn" onclick="closeNavMenus();openAuthModal()">☁️ 雲端登入 / 註冊</button>
             <button id="syncHeaderBtn" onclick="closeNavMenus();openSyncModal()">☁️ 免費跨裝置同步</button>
@@ -309,7 +328,7 @@
     </div>
     <section class="toolbar no-print">
       <div class="toolbar-group">
-        <strong>切換分店：</strong>
+        <strong id="branchSwitchLbl">切換分店：</strong>
         <select id="branchSelect" onchange="selectBranch(this.value)"></select>
         <span id="planBadge"></span>
         <button id="addBranchBtn" onclick="createBranch()">＋ 新增分店</button>
@@ -318,7 +337,7 @@
       </div>
       <div class="toolbar-group">
         <span id="savingsText" style="font-size:0.82rem;color:#0f4c3a"></span>
-        <button class="primary" onclick="advanceWeek()">⏭️ 一鍵進入下一週（自動歸檔 W1）</button>
+        <button class="primary" id="advanceWeekBtn" onclick="advanceWeek()">⏭️ 一鍵進入下一週（自動歸檔 W1）</button>
       </div>
     </section>
 
@@ -335,13 +354,13 @@
         <h2 class="card-title" id="sec1Title">1. WhatsApp ／ 手寫更表影相 ／ 語音一鍵匯入（不覆蓋歷史週次）</h2>
         <div class="btn-row">
           <label style="font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:6px">
-            只寫入目標週次：
+            <span id="targetWeekLbl">只寫入目標週次：</span>
             <select id="targetWeekSelect"></select>
           </label>
           <button id="photoScanBtn" class="amber" onclick="triggerRosterPhotoScan()">📷 影手寫更表入機</button>
           <input type="file" id="rosterPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleRosterPhotoUpload(event)" />
           <button id="voiceBtn" onclick="toggleCantoneseVoice()">🎙️ 廣東話語音報更</button>
-          <button onclick="fillSample()">填入實戰範例</button>
+          <button id="fillSampleBtn" onclick="fillSample()">填入實戰範例</button>
           <button id="waSubmitBtn" class="primary" onclick="submitWhatsApp()">🤖 AI 智能解析並寫入</button>
         </div>
       </div>
@@ -355,7 +374,8 @@
           <button class="primary" onclick="addEmployee()">＋ 新增兼職員工</button>
         </div>
       </div>
-      <div class="table-wrap">
+      <div id="mobileRosterCards" class="mobile-cards-wrap"></div>
+      <div class="table-wrap" id="rosterTableWrap">
         <table>
           <thead id="tableHead"></thead>
           <tbody id="rosterBody"></tbody>
@@ -727,12 +747,12 @@
   <div class="modal-backdrop" id="syncModal">
     <div class="modal" style="max-width:540px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h3 style="margin:0">☁️ 免費跨裝置同步中心（老闆 ↔ 店長即時共用）</h3>
+        <h3 id="syncModalTitle" style="margin:0">☁️ 免費跨裝置同步中心（老闆 ↔ 店長即時共用）</h3>
         <button class="sm" onclick="closeSyncModal()">✕</button>
       </div>
-      <p class="small-note" style="margin-bottom:12px">無需月費伺服器！店長喺手機排完更，一鍵產生加密同步連結發俾老闆，老闆喺電腦或手機打開即自動同步所有分店、月曆同 468 紀錄。</p>
+      <p id="syncModalSub" class="small-note" style="margin-bottom:12px">無需月費伺服器！店長喺手機排完更，一鍵產生同步連結發俾老闆，老闆喺電腦或手機打開即自動同步所有分店、月曆同 468 紀錄。</p>
       <div style="background:#faf9f6;border:1px solid var(--border-strong);border-radius:12px;padding:14px;margin-bottom:12px">
-        <strong style="font-size:0.88rem;color:var(--primary)">方法 1｜一鍵產生跨裝置同步連結（最快・完全免費）</strong>
+        <strong id="syncM1Title" style="font-size:0.88rem;color:var(--primary)">方法 1｜一鍵產生跨裝置同步連結（最快・完全免費）</strong>
         <p class="small-note" style="margin:4px 0 10px">將目前分店所有更表、工時微調與簽收存證打包成一條專屬連結，經 WhatsApp 傳給老闆或另一部手機即可秒速還原。</p>
         <div class="btn-row">
           <button class="primary sm" onclick="copySyncLink()">🔗 複製同步連結</button>
@@ -757,8 +777,8 @@
     <div class="modal" style="max-width:650px;max-height:88vh;overflow-y:auto;padding:24px 26px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
-          <h3 style="margin:0;font-size:1.18rem">🪪 兼職工時護照</h3>
-          <span class="small-note">跨分店工時核實・在職家庭津貼（WFA）追蹤・免裝 App 勞資雙簽</span>
+          <h3 id="ppModalTitle" style="margin:0;font-size:1.18rem">🪪 兼職工時護照</h3>
+          <span id="ppModalSub" class="small-note">跨分店工時核實・在職家庭津貼（WFA）追蹤・免裝 App 核對</span>
         </div>
         <button class="sm" onclick="closePassportModal()">✕</button>
       </div>
@@ -809,21 +829,21 @@
   <div class="modal-backdrop" id="swapSolverModal">
     <div class="modal" style="max-width:740px;max-height:90vh;overflow-y:auto">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h3 style="margin:0">🧮 一鍵 468 臨時射波最低成本替更求解器（約束優化演算法）</h3>
+        <h3 id="swModalTitle" style="margin:0">🧮 一鍵 468 臨時替更合規預算求解器（約束優化演算法）</h3>
         <button class="sm" onclick="closeSwapSolverModal()">✕</button>
       </div>
-      <p class="small-note" style="margin-bottom:12px">當有兼職臨時請假／射波，確定性約束求解引擎會即時模擬未來滾動 4 週，自動比對「直接時薪 ＋ 新觸發 468 法定福利邊際成本」，幫你喺 0.1 秒內找出全店最低合規總成本 Top 3 替更或拆更方案。</p>
+      <p id="swModalSub" class="small-note" style="margin-bottom:12px">當有兼職臨時請假，約束求解引擎會即時模擬未來滾動 4 週，自動比對「直接時薪 ＋ 468 法定福利預算增量」，找出 Top 3 合規替更或拆更方案。</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px">
         <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
-          <label class="small-note">邊位員工臨時射波／缺勤：</label>
+          <label id="swAbsentLbl" class="small-note">邊位員工臨時請假／缺勤：</label>
           <select id="swAbsentSelect" onchange="runSwapSolver()" style="width:100%;margin-top:6px"></select>
         </div>
         <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
-          <label class="small-note">需要頂更淨時數（小時）：</label>
+          <label id="swHoursLbl" class="small-note">需要頂更淨時數（小時）：</label>
           <input type="number" step="0.5" min="1" max="16" id="swHoursInput" value="6" oninput="runSwapSolver()" style="width:100%;margin-top:6px" />
         </div>
         <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
-          <label class="small-note">是否容許拆更給 2 位兼職：</label>
+          <label id="swSplitLbl" class="small-note">是否容許拆更給 2 位兼職：</label>
           <select id="swAllowSplit" onchange="runSwapSolver()" style="width:100%;margin-top:6px">
             <option value="yes">✅ 容許拆更（自動比對單人 vs 雙人）</option>
             <option value="no">只限單人全頂</option>
@@ -1277,6 +1297,8 @@
     let currentUserEmail = null;
     let authMode = "signin";
     let cloudSyncTimer = null;
+    let lastKnownRemoteUpdatedAt = null;
+    let cloudConflictActive = false;
 
     function saveCloudSession(sess) {
       cloudSession = sess;
@@ -1321,29 +1343,86 @@
       return false;
     }
 
-    async function pushStateToCloud(retry = true) {
-      if (!cloudSession || !cloudSession.access_token) return;
+    // 樂觀鎖（Optimistic Locking）：透過比對 updated_at 防止多裝置同時編輯靜默覆蓋
+    async function pushStateToCloud(retry = true, forceOverwrite = false) {
+      if (!cloudSession || !cloudSession.access_token) return { status: "no_session" };
+      const nextUpdatedAt = new Date().toISOString();
+      state._syncRev = (Number(state._syncRev) || 0) + 1;
       try {
+        if (lastKnownRemoteUpdatedAt && !forceOverwrite) {
+          const patchRes = await fetch(
+            `${SUPABASE_URL}/rest/v1/user_workspaces?user_id=eq.${encodeURIComponent(cloudSession.user_id)}&updated_at=eq.${encodeURIComponent(lastKnownRemoteUpdatedAt)}`,
+            {
+              method: "PATCH",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": `Bearer ${cloudSession.access_token}`,
+                "Content-Type": "application/json",
+                "Prefer": "return=representation"
+              },
+              body: JSON.stringify({ state_json: state, updated_at: nextUpdatedAt })
+            }
+          );
+          if (patchRes.status === 401 && retry) {
+            const ok = await refreshCloudToken();
+            if (ok) return pushStateToCloud(false, forceOverwrite);
+          }
+          if (patchRes.ok) {
+            const updatedRows = await patchRes.json().catch(() => []);
+            if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+              lastKnownRemoteUpdatedAt = updatedRows[0].updated_at || nextUpdatedAt;
+              return { status: "ok", version: state._syncRev };
+            }
+            // 0 rows matched => 另一部裝置剛更新咗雲端資料！
+            if (!cloudConflictActive) {
+              cloudConflictActive = true;
+              const remote = await pullStateFromCloud(false);
+              const remoteRev = remote?._syncRev || "?";
+              const useCloud = confirm(
+                currentLang === "en"
+                  ? `⚠️ Cloud Sync Conflict: Another device updated this workspace (cloud rev ${remoteRev} vs local rev ${state._syncRev}).\nClick OK to load the newer cloud version (recommended), or Cancel to overwrite cloud with this device.`
+                  : `⚠️ 偵測到多裝置同步衝突：另一部裝置剛更新咗雲端資料（雲端版本 v${remoteRev} vs 本機 v${state._syncRev}）。\n按「確定」載入雲端最新更表（防止覆蓋同事改動），或按「取消」以本機版本覆蓋雲端。`
+              );
+              cloudConflictActive = false;
+              if (useCloud && remote) {
+                state = remote;
+                try { localStorage.setItem(getActiveStorageKey(), JSON.stringify(state)); } catch (e) {}
+                render();
+                showToast(currentLang === "en" ? "☁️ Loaded latest cloud version" : "☁️ 已載入雲端最新更表，避免覆蓋衝突");
+                return { status: "reloaded_cloud" };
+              }
+              return pushStateToCloud(false, true);
+            }
+            return { status: "conflict" };
+          }
+        }
+
         const res = await fetch(`${SUPABASE_URL}/rest/v1/user_workspaces`, {
           method: "POST",
           headers: {
             "apikey": SUPABASE_KEY,
             "Authorization": `Bearer ${cloudSession.access_token}`,
             "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates"
+            "Prefer": "resolution=merge-duplicates,return=representation"
           },
           body: JSON.stringify({
             user_id: cloudSession.user_id,
             email: cloudSession.email,
             state_json: state,
-            updated_at: new Date().toISOString()
+            updated_at: nextUpdatedAt
           })
         });
         if (res.status === 401 && retry) {
           const ok = await refreshCloudToken();
-          if (ok) return pushStateToCloud(false);
+          if (ok) return pushStateToCloud(false, forceOverwrite);
+        }
+        if (res.ok) {
+          const rows = await res.json().catch(() => []);
+          lastKnownRemoteUpdatedAt = (Array.isArray(rows) && rows[0]?.updated_at) ? rows[0].updated_at : nextUpdatedAt;
+          return { status: "ok", version: state._syncRev };
         }
       } catch (e) {}
+      return { status: "error" };
     }
 
     async function pullStateFromCloud(retry = true) {
@@ -1363,6 +1442,7 @@
         if (res.ok) {
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length && rows[0].state_json && rows[0].state_json.branches?.length) {
+            lastKnownRemoteUpdatedAt = rows[0].updated_at || null;
             return rows[0].state_json;
           }
         }
@@ -2112,6 +2192,31 @@
       if (prTitle) prTitle.textContent = en ? "💵 End-of-Month Actual Hours & 468/713 Payroll Pack" : "💵 月底實返工時核對 ＋ 會計出糧與 468/713 審計包";
       const demoBtn = document.getElementById("demoBannerBtn");
       if (demoBtn) demoBtn.textContent = en ? "🧹 Clear Samples & Start My Shop" : "🧹 一鍵清空範例，由我間舖開始";
+      const setTxt = (id, zh, eng) => { const el = document.getElementById(id); if (el) el.textContent = en ? eng : zh; };
+      setTxt("headerImportBtn", "＋ 匯入更表（WhatsApp／影相）", "+ Import Roster (WhatsApp / Photo)");
+      setTxt("ddExportBtn", "📤 出糧與存證 ▾", "📤 Payroll & Records ▾");
+      setTxt("ddSettingsBtn", "⚙️ 帳號與設定 ▾", "⚙️ Account & Settings ▾");
+      setTxt("payrollHeaderBtn", "💵 月底實返出糧審計包", "💵 End-of-Month Payroll Pack");
+      setTxt("passportHeaderBtn", "🪪 兼職工時護照（WFA＋雙簽）", "🪪 Shift Passport (WFA + Sign)");
+      setTxt("csvHeaderBtn", "📄 匯出勞工處舉證 CSV", "📄 Export Compliance CSV");
+      setTxt("printHeaderBtn", "🖨️ 列印／另存 PDF", "🖨️ Print / Save PDF");
+      setTxt("syncHeaderBtn", "☁️ 免費跨裝置同步", "☁️ Cross-Device Sync");
+      setTxt("branchSwitchLbl", "切換分店：", "Branch:");
+      setTxt("advanceWeekBtn", "⏭️ 一鍵進入下一週（自動歸檔 W1）", "⏭️ Advance Week (Archive W1)");
+      setTxt("targetWeekLbl", "只寫入目標週次：", "Target Week Only:");
+      setTxt("photoScanBtn", "📷 影手寫更表入機", "📷 Scan Roster Photo");
+      setTxt("fillSampleBtn", "填入實戰範例", "Fill Sample");
+      setTxt("waSubmitBtn", "🤖 AI 智能解析並寫入", "🤖 AI Parse & Save");
+      setTxt("syncModalTitle", "☁️ 免費跨裝置同步中心（老闆 ↔ 店長即時共用）", "☁️ Cross-Device Sync Center (Owner ↔ Manager)");
+      setTxt("syncModalSub", "無需月費伺服器！店長喺手機排完更，一鍵產生同步連結發俾老闆，老闆喺電腦或手機打開即自動同步所有分店、月曆同 468 紀錄。", "Zero server setup: generate a sync link on mobile and open it on any computer or phone to sync branches, calendar, and 468 records.");
+      setTxt("syncM1Title", "方法 1｜一鍵產生跨裝置同步連結（最快・完全免費）", "Method 1 | 1-Click Sync Link (Fastest & Free)");
+      setTxt("ppModalTitle", "🪪 兼職工時護照", "🪪 Portable Shift Passport");
+      setTxt("ppModalSub", "跨分店工時核實・在職家庭津貼（WFA）追蹤・免裝 App 核對", "Cross-branch verified hours · WFA threshold tracker · App-free check");
+      setTxt("swModalTitle", "🧮 一鍵 468 臨時替更合規預算求解器（約束優化演算法）", "🧮 468 Compliant Shift-Swap Budget Solver");
+      setTxt("swModalSub", "當有兼職臨時請假，約束求解引擎會即時模擬未來滾動 4 週，自動比對「直接時薪 ＋ 468 法定福利預算增量」，找出 Top 3 合規替更或拆更方案。", "Simulates the 4-week rolling window and compares direct wages + 468 statutory benefit budget increments to rank Top 3 compliant cover options.");
+      setTxt("swAbsentLbl", "邊位員工臨時請假／缺勤：", "Absent Staff Member:");
+      setTxt("swHoursLbl", "需要頂更淨時數（小時）：", "Net Cover Hours Needed:");
+      setTxt("swSplitLbl", "是否容許拆更給 2 位兼職：", "Allow 2-Person Split Shift:");
       updateVoiceHint();
       updateAuthButtonUI();
     }
@@ -2543,7 +2648,36 @@
           </div>`;
       }
       htmlOut += "</div>";
-      wrap.innerHTML = htmlOut;
+
+      // 手機版（<=768px）7 天單週直向日程列表，免除橫向捲動
+      const targetCal = get6WeekCalendar(branch.currentWeekStart);
+      const activeWk = targetCal[selectedImportWeekIdx] || targetCal[5];
+      const dayNamesMob = en ? ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] : ["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+      let mobAgenda = `<div class="m-cal-agenda">`;
+      for (let d = 0; d < 7; d++) {
+        const iso = addDaysISO(activeWk.start, d);
+        const isToday = iso === todayISO;
+        const hol = HK_HOLIDAYS_2026[iso];
+        const shifts = dayMap[iso] || [];
+        const pills = shifts.length === 0
+          ? `<span class="small-note">${en ? "Tap to add shift" : "點擊安排更期"}</span>`
+          : shifts.map(s => {
+              const eIdx = Math.max(0, branch.employees.findIndex(e => e.id === s.empId));
+              const col = EMP_COLORS[eIdx % EMP_COLORS.length];
+              const tTag = s.start ? ` ${escapeHtml(s.start)}${s.end ? "–" + escapeHtml(s.end) : ""}` : "";
+              return `<span class="tt-shift-pill" style="display:inline-block;margin:2px 4px 2px 0;background:${col.bg};color:${col.fg}">${escapeHtml(s.name)}${tTag} (${s.net}h)</span>`;
+            }).join("");
+        mobAgenda += `
+          <div class="m-cal-row ${isToday ? "is-today" : ""} ${hol ? "is-holiday" : ""}" onclick="openDayShiftModal('${iso}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <strong>${iso.slice(5)} ${dayNamesMob[d]}${isToday ? ` (${en ? "Today" : "今天"})` : ""}</strong>
+              ${hol ? `<span class="tt-hol-pill">🎉 ${escapeHtml(hol.replace("（2026新增）",""))}</span>` : ""}
+            </div>
+            <div>${pills}</div>
+          </div>`;
+      }
+      mobAgenda += `</div>`;
+      wrap.innerHTML = htmlOut + mobAgenda;
     }
 
     // === 713 法定假日／病假／年假薪酬計算機 ＋ 香港勞工法實戰指引 ===
@@ -2722,6 +2856,46 @@
           <th>近4週滾動淨工時</th><th>468 狀態與下週預警</th><th>近4週實發薪金</th><th>電子簽收存證</th><th class="no-print">操作</th>
         </tr>
       `;
+
+      const mobWrap = document.getElementById("mobileRosterCards");
+      if (mobWrap) {
+        const riskOrder = { qualified: 0, warning: 1, safe: 2 };
+        const sortedEmps = [...b.employees].sort((a, c) => (riskOrder[evaluateEmployee468(a).risk] ?? 2) - (riskOrder[evaluateEmployee468(c).risk] ?? 2));
+        mobWrap.innerHTML = sortedEmps.length === 0
+          ? `<div class="small-note" style="padding:10px 0">${en ? "No part-time staff yet. Tap + Add Staff or Import Roster above." : "暫未有兼職員工，請按上方「＋ 匯入更表」或「＋ 新增兼職員工」。"}</div>`
+          : sortedEmps.map(e => {
+              const ev = evaluateEmployee468(e);
+              const pct = Math.min(100, Math.round((ev.rolling4Latest / 68) * 100));
+              const barColor = ev.risk === "qualified" ? "var(--red)" : ev.risk === "warning" ? "var(--amber)" : "var(--green)";
+              return `
+                <div class="m-emp-card risk-${ev.risk}">
+                  <div class="m-emp-top">
+                    <div>
+                      <strong style="font-size:1rem">${escapeHtml(e.name)}</strong>
+                      <span class="small-note">HK$${e.rate}/h · ${en ? "Break" : "飯鐘"} ${e.breakPerWeek}h</span>
+                    </div>
+                    <span class="badge ${ev.risk}">${escapeHtml(ev.statusLabel)}</span>
+                  </div>
+                  <div class="bar-track" style="width:100%"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+                  <div class="m-emp-metrics">
+                    <div><span class="small-note">${en ? "Current W6" : "本週淨工時"}</span><strong>${ev.net[5]}h</strong></div>
+                    <div><span class="small-note">${en ? "4W Rolling" : "近4週滾動"}</span><strong>${ev.rolling4Latest}/68h</strong></div>
+                    <div><span class="small-note">${en ? "4W Payroll" : "4週實發"}</span><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></div>
+                  </div>
+                  <div class="small-note">${escapeHtml(ev.detail)}</div>
+                  <div class="m-emp-actions">
+                    <button class="sm" onclick="document.getElementById('medit-${e.id}').classList.toggle('open')">✏️ ${en ? "Edit Weeks" : "調整週工時"}</button>
+                    <button class="success sm" onclick="openSignModal(${e.id})">${e.lastSigned ? "✅ " + (en ? "Signed" : "已核對") : (en ? "Sign-Off" : "員工核對")}</button>
+                    <button class="danger sm" onclick="deleteEmp(${e.id})">${en ? "Del" : "刪"}</button>
+                  </div>
+                  <div class="m-emp-edit" id="medit-${e.id}">
+                    <div class="m-weeks-grid">
+                      ${e.weeks.map((g, wi) => `<div><span class="small-note">${cal[wi].code} (${cal[wi].label.slice(0,5)})</span><input type="number" step="0.5" value="${g}" style="width:100%" onchange='editEmpWeek(${e.id},${wi},this.value)' /></div>`).join("")}
+                    </div>
+                  </div>
+                </div>`;
+            }).join("");
+      }
 
       const tbody = document.getElementById("rosterBody");
       tbody.innerHTML = "";
