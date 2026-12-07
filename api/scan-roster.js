@@ -1,5 +1,5 @@
 // Vercel Serverless Function: /api/scan-roster
-// Safely proxies compressed handwritten roster photos to Gemini 2.5 Flash without exposing GEMINI_API_KEY in frontend code.
+// Safely proxies compressed handwritten roster photos to active 2026 Gemini multimodal models with automatic fallback.
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -34,40 +34,57 @@ export default async function handler(req, res) {
       "3. 只輸出純文字行，不要加 ``` 或任何前言結語。"
     ].join("\n");
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const upstream = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: mimeType, data: imageBase64 } }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 512
-        }
-      })
-    });
+    // 2026 active Gemini models (automatic fallback so retired models never break OCR)
+    const MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-3.6-flash",
+      "gemini-4-hydrogen"
+    ];
 
-    const data = await upstream.json();
-    if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        error: "GEMINI_API_ERROR",
-        message: data?.error?.message || "Gemini 視覺識別服務暫時繁忙"
+    let lastErr = "Gemini 視覺識別服務暫時繁忙";
+    let lastStatus = 502;
+
+    for (const model of MODELS) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const upstream = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data: imageBase64 } }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 512
+          }
+        })
       });
+
+      const data = await upstream.json().catch(() => ({}));
+      if (upstream.ok) {
+        const rosterText = (data?.candidates?.[0]?.content?.parts || [])
+          .map(p => p.text || "")
+          .join("\n")
+          .trim();
+        return res.status(200).json({ rosterText, model });
+      }
+      lastStatus = upstream.status;
+      lastErr = data?.error?.message || lastErr;
+      if (upstream.status !== 404 && upstream.status !== 400 && upstream.status !== 429) {
+        break;
+      }
     }
 
-    const rosterText = (data?.candidates?.[0]?.content?.parts || [])
-      .map(p => p.text || "")
-      .join("\n")
-      .trim();
-
-    return res.status(200).json({ rosterText });
+    return res.status(lastStatus).json({
+      error: "GEMINI_API_ERROR",
+      message: lastErr
+    });
   } catch (err) {
     return res.status(500).json({ error: "SERVER_ERROR", message: String(err?.message || err) });
   }
