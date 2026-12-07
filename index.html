@@ -725,39 +725,40 @@
     </div>
   </div>
 
-  <!-- 可攜式兼職工時護照（WFA 在職家庭津貼追蹤＋免裝 App 勞資雙簽防偽存證）Modal -->
+  <!-- 極簡瑞士金融風：兼職工時護照（WFA 追蹤＋勞資雙簽存證）Modal -->
   <div class="modal-backdrop" id="passportModal">
-    <div class="modal" style="max-width:720px;max-height:90vh;overflow-y:auto">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h3 style="margin:0">🪪 可攜式兼職工時護照（WFA 職津追蹤 ＋ 勞資雙簽防偽存證）</h3>
+    <div class="modal" style="max-width:650px;max-height:88vh;overflow-y:auto;padding:24px 26px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <h3 style="margin:0;font-size:1.18rem">🪪 兼職工時護照</h3>
+          <span class="small-note">跨分店工時核實・在職家庭津貼（WFA）追蹤・免裝 App 勞資雙簽</span>
+        </div>
         <button class="sm" onclick="closePassportModal()">✕</button>
       </div>
-      <p class="small-note" style="margin-bottom:12px">全港首創勞資雙向透明存證：自動跨分店匯總兼職員工已驗證工時與入息，即時追蹤香港在職家庭津貼（WFA）工時門檻，並支援免裝 App 員工手機雙簽確認與防偽 PDF 匯出。</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px">
-        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
-          <label class="small-note">選擇兼職員工（自動合併跨分店）：</label>
-          <select id="ppEmpSelect" onchange="renderPassportModal()" style="width:100%;margin-top:6px"></select>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr 0.8fr;gap:10px;margin-bottom:16px">
+        <div>
+          <label class="small-note">員工</label>
+          <select id="ppEmpSelect" onchange="renderPassportModal()" style="width:100%;margin-top:4px"></select>
         </div>
-        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
-          <label class="small-note">在職家庭津貼（WFA）住戶類別：</label>
-          <select id="ppWfaType" onchange="renderPassportModal()" style="width:100%;margin-top:6px">
-            <option value="non_single">非單親住戶（144 / 168 / 192 小時）</option>
-            <option value="single">單親住戶（36 / 72 小時）</option>
+        <div>
+          <label class="small-note">職津（WFA）類別</label>
+          <select id="ppWfaType" onchange="renderPassportModal()" style="width:100%;margin-top:4px">
+            <option value="non_single">非單親（144h 起）</option>
+            <option value="single">單親（36h 起）</option>
           </select>
         </div>
-        <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px">
-          <label class="small-note">其他僱主本月兼職工時（選填）：</label>
-          <input type="number" step="0.5" id="ppOtherHrs" value="0" oninput="renderPassportModal()" style="width:100%;margin-top:6px" />
+        <div>
+          <label class="small-note">其他僱主工時</label>
+          <input type="number" step="0.5" id="ppOtherHrs" value="0" oninput="renderPassportModal()" style="width:100%;margin-top:4px" />
         </div>
       </div>
-      <div id="passportBody" style="margin-bottom:14px"></div>
-      <div class="btn-row" style="justify-content:space-between">
+      <div id="passportBody" style="margin-bottom:16px"></div>
+      <div class="btn-row" style="justify-content:space-between;align-items:center">
         <div class="btn-row">
-          <button class="success" onclick="shareWorkerMagicLinkWA()">📲 WhatsApp 傳免裝 App 雙簽連結</button>
-          <button onclick="copyWorkerMagicLink()">🔗 複製員工雙簽連結</button>
-          <button class="primary" onclick="printShiftPassportPDF()">🖨️ 匯出防偽工時護照 PDF</button>
+          <button class="success" onclick="shareWorkerMagicLinkWA()">📲 WhatsApp 傳給員工雙簽</button>
+          <button class="primary" onclick="printShiftPassportPDF()">🖨️ 匯出防偽 PDF</button>
         </div>
-        <button onclick="closePassportModal()">關閉</button>
+        <button class="sm" onclick="copyWorkerMagicLink()">🔗 複製連結</button>
       </div>
     </div>
   </div>
@@ -2720,60 +2721,51 @@
       const p = getPassportSummary(name);
       const wfaType = document.getElementById("ppWfaType")?.value || "non_single";
       const tiers = wfaType === "single"
-        ? [{ h: 36, label: "單親基本津貼門檻 (36h)" }, { h: 72, label: "單親高額津貼門檻 (72h)" }]
-        : [{ h: 144, label: "非單親基本津貼門檻 (144h)" }, { h: 168, label: "中額津貼門檻 (168h)" }, { h: 192, label: "高額津貼門檻 (192h)" }];
+        ? [{ h: 36, label: "單親基本 (36h)" }, { h: 72, label: "單親高額 (72h)" }]
+        : [{ h: 144, label: "基本 (144h)" }, { h: 168, label: "中額 (168h)" }, { h: 192, label: "高額 (192h)" }];
       const maxTier = tiers[tiers.length - 1].h;
       const pct = Math.min(100, Math.round((p.combinedHrs / maxTier) * 100));
-      let wfaStatus = `距離首個門檻（${tiers[0].h}h）仲差 ${Math.max(0, Number((tiers[0].h - p.combinedHrs).toFixed(1)))} 小時`;
+      let wfaStatus = `距離 ${tiers[0].h}h 門檻尚差 ${Math.max(0, Number((tiers[0].h - p.combinedHrs).toFixed(1)))}h`;
       let wfaCls = "warning";
       for (let i = tiers.length - 1; i >= 0; i--) {
         if (p.combinedHrs >= tiers[i].h) { wfaStatus = `✅ 已達 ${tiers[i].label}`; wfaCls = "safe"; break; }
       }
-      const qrSvg = buildDeterministicQrSvg(p.verifyHash);
-      const branchRows = p.entries.map(en => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border);font-size:0.83rem"><span><strong>${escapeHtml(en.branch)}</strong>（${escapeHtml(en.status)}）</span><span>${en.hours4W}h｜HK$${en.pay.toLocaleString()}</span></div>`).join("");
+      const branchRows = p.entries.map(en => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem"><span><strong>${escapeHtml(en.branch)}</strong></span><span>${en.hours4W}h｜<strong>HK$${en.pay.toLocaleString()}</strong></span></div>`).join("");
 
       box.innerHTML = `
-        <div style="background:#ffffff;border:1px solid var(--border-strong);border-radius:14px;padding:16px">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="border:1px solid var(--border-strong);border-radius:16px;overflow:hidden;background:#ffffff;box-shadow:var(--shadow-sm)">
+          <div style="background:linear-gradient(135deg,#0f4c3a 0%,#16654e 100%);color:#ffffff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px">
             <div>
-              <div class="pill pro" style="margin-bottom:6px">SHIFTGUARD PORTABLE PASSPORT</div>
-              <h4 style="margin:0;font-size:1.15rem">${escapeHtml(p.empName)}｜近 4 週已驗證工時護照</h4>
-              <span class="small-note">防偽存證碼：<strong>#${escapeHtml(p.verifyHash)}</strong>｜簽收狀態：${p.latestSigned ? `✅ 勞資雙簽（${escapeHtml(p.latestSigned.time)}）` : "⏳ 待員工免裝 App 確認"}</span>
+              <div style="font-size:0.7rem;letter-spacing:0.1em;opacity:0.85;margin-bottom:4px">SHIFTGUARD VERIFIED PASS</div>
+              <div style="font-size:1.3rem;font-weight:700">${escapeHtml(p.empName)}</div>
+              <div style="font-size:0.78rem;opacity:0.88;margin-top:3px">存證碼 #${escapeHtml(p.verifyHash)} ・ ${p.latestSigned ? "✅ 勞資已雙簽" : "⏳ 待員工確認"}</div>
             </div>
-            ${qrSvg}
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px">
-            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">跨店合併工時</span><strong style="font-size:1.1rem;color:var(--primary)">${p.combinedHrs} 小時</strong></div>
-            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">已核實近 4 週入息</span><strong style="font-size:1.1rem">HK$${p.totalPay.toLocaleString()}</strong></div>
-            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">713 每日平均工資</span><strong style="font-size:1.1rem">HK$${p.adw713}/日</strong></div>
-            <div style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px"><span class="small-note">468 連續性合約</span><strong style="font-size:0.92rem;color:${p.anyCC || p.total4W >= 68 ? "var(--green)" : "var(--muted)"}">${p.anyCC || p.total4W >= 68 ? "✅ 享有法定保障" : "累積中"}</strong></div>
-          </div>
-          <div style="background:#eff7f4;border:1px solid rgba(15,76,58,0.2);border-radius:10px;padding:12px;margin-bottom:12px">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-              <strong style="font-size:0.86rem;color:var(--primary)">📊 在職家庭津貼（WFA）工時門檻進度</strong>
-              <span class="badge ${wfaCls}">${wfaStatus}</span>
+            <div style="text-align:right">
+              <span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.35);padding:5px 11px;border-radius:999px;font-size:0.76rem;font-weight:700">${p.anyCC || p.total4W >= 68 ? "✅ 享 468 法定保障" : "累積工時中"}</span>
             </div>
-            <div class="demo-progress-bar" style="margin:8px 0 4px"><div class="demo-progress-fill" style="width:${pct}%;background:var(--primary)"></div></div>
-            <span class="small-note">本月累計 ${p.combinedHrs}h / 最高級別 ${maxTier}h（已合併本系統 ${p.total4W}h ＋ 其他僱主 ${p.otherHrs}h；可供職津、學資處及公屋入息審查參考）</span>
           </div>
-          <div><strong style="font-size:0.82rem;color:var(--muted)">各分店已核實紀錄明細：</strong>${branchRows}</div>
-          <div style="margin-top:12px;background:#faf9f6;border:1px solid var(--border-strong);border-radius:10px;padding:12px">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-              <strong style="font-size:0.86rem;color:var(--primary)">🏦 Phase 2 機構合作願景｜個人自主防偽入息憑證（非轉介抽佣）</strong>
-              <span class="pill pro">核實指數：${p.totalPay >= 8000 ? "A+ 穩定" : p.totalPay >= 4000 ? "A 良好" : "B+ 累積中"}</span>
+          <div style="padding:18px 20px">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;text-align:center">
+              <div style="background:#faf9f6;border-radius:10px;padding:12px 8px"><div class="small-note">本月總工時</div><div style="font-size:1.25rem;font-weight:700;color:var(--primary);margin-top:2px">${p.combinedHrs}h</div></div>
+              <div style="background:#faf9f6;border-radius:10px;padding:12px 8px"><div class="small-note">近 4 週入息</div><div style="font-size:1.25rem;font-weight:700;margin-top:2px">HK$${p.totalPay.toLocaleString()}</div></div>
+              <div style="background:#faf9f6;border-radius:10px;padding:12px 8px"><div class="small-note">713 平均日薪</div><div style="font-size:1.25rem;font-weight:700;margin-top:2px">HK$${p.adw713}</div></div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:0.8rem">
-              <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px">
-                <strong>🛡️ 零工單日意外／醫療保障</strong><br/>
-                <span class="small-note">每日 HK$8 起｜自動帶入已雙簽更表紀錄，開工即保。</span>
-                <button class="sm" style="margin-top:6px" onclick="requestPartnerOffer('零工單日意外險')">查詢合作保障</button>
+            <div style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;margin-bottom:6px">
+                <strong>在職家庭津貼（WFA）進度</strong>
+                <span class="badge ${wfaCls}">${wfaStatus}</span>
               </div>
-              <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px">
-                <strong>🏦 虛擬銀行免紙本糧單核實通道</strong><br/>
-                <span class="small-note">憑 SHA-256 防偽工時護照申請信用卡或低息現金流備用額。</span>
-                <button class="sm" style="margin-top:6px" onclick="requestPartnerOffer('虛擬銀行入息核實通道')">一鍵帶入護照查詢</button>
-              </div>
+              <div class="demo-progress-bar" style="height:10px;margin:0 0 6px"><div class="demo-progress-fill" style="width:${pct}%;background:var(--primary)"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--muted)"><span>已累計 ${p.combinedHrs}h</span><span>最高級別 ${maxTier}h</span></div>
             </div>
+            <div style="margin-bottom:12px">${branchRows}</div>
+            <details style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.8rem">
+              <summary style="cursor:pointer;font-weight:700;color:var(--primary)">▸ Phase 2 機構合作願景（零工保障／入息核實 API・非轉介抽佣）</summary>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+                <button class="sm" onclick="requestPartnerOffer('零工單日意外險')">🛡️ 零工單日保障查詢</button>
+                <button class="sm" onclick="requestPartnerOffer('虛擬銀行入息核實通道')">🏦 銀行入息核實查詢</button>
+              </div>
+            </details>
           </div>
         </div>
       `;
