@@ -1060,19 +1060,28 @@
         }
 
         let name = "", rest = "";
-        const m = line.match(/^([^:：\d]+?)\s*[:：]\s*(.+)$/)
-          || line.match(/^([^\s:：\d]+)\s+(.+)$/)
-          || line.match(/^([^\s:：\d]+?)\s*(?=(?:逢?星期|禮拜|週|總工時|total|\d))(.+)$/i);
-        if (m) {
-          name = m[1].trim();
-          rest = m[2].trim();
-        } else {
-          // 無冒號且姓名含空格時，嘗試比對現有員工姓名
-          const matchedEmp = branch.employees.find(e => line.toLowerCase().startsWith(e.name.toLowerCase()));
-          if (matchedEmp) {
-            name = matchedEmp.name;
-            rest = line.slice(matchedEmp.name.length).trim();
-          }
+        // 1. 優先比對現有員工全名（由長到短，避免「Miss Chan」被拆成「Miss」）
+        const matchedEmp = [...branch.employees]
+          .sort((a, b) => b.name.length - a.name.length)
+          .find(e => e.name && line.toLowerCase().startsWith(e.name.toLowerCase()));
+        if (matchedEmp && line.length > matchedEmp.name.length) {
+          name = matchedEmp.name;
+          rest = line.slice(matchedEmp.name.length).replace(/^[\s:：]+/, "").trim();
+        }
+        // 2. 標準冒號分隔（例如「Miss Chan: ...」或「cotton：...」）
+        if (!name) {
+          const mColon = line.match(/^([^:：\d]+?)\s*[:：]\s*(.+)$/);
+          if (mColon) { name = mColon[1].trim(); rest = mColon[2].trim(); }
+        }
+        // 3. 口語關鍵字切分（支援無空格如「cotton星期二四...」、「阿軒今個禮拜返咗18個半鐘...」）
+        if (!name) {
+          const mKw = line.match(/^([^:：\d]+?)\s*(?=(?:逢?星期|今個?禮拜|今個?星期|本週|今週|禮拜|週|總工時|total\b))(.+)$/i);
+          if (mKw && mKw[1].trim()) { name = mKw[1].trim(); rest = mKw[2].trim(); }
+        }
+        // 4. 一般空格分隔（例如「Kevin 18.5h $95」）
+        if (!name) {
+          const mSp = line.match(/^([^\s:：\d]+)\s+(.+)$/);
+          if (mSp) { name = mSp[1].trim(); rest = mSp[2].trim(); }
         }
         if (!name || !rest) { unparsedLines.push(rawLine); continue; }
 
