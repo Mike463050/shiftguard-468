@@ -547,6 +547,7 @@
             <button id="printHeaderBtn" onclick="closeNavMenus();window.print()">列印／另存 PDF</button>
           </div>
         </div>
+        <button id="langBtn" onclick="toggleLang()" style="font-weight:600">🌐 English</button>
         <div class="nav-dropdown" id="ddSettings">
           <button id="ddSettingsBtn" onclick="toggleNavMenu('ddSettings')">帳號與設定 ▾</button>
           <div class="nav-menu">
@@ -554,7 +555,6 @@
             <button id="syncHeaderBtn" onclick="closeNavMenus();openSyncModal()">免費跨裝置同步</button>
             <button id="payHeaderBtn" onclick="closeNavMenus();openPaywall()">升級 Pro / 香港付款</button>
             <button id="guideLink" onclick="closeNavMenus();toggleView()">互動使用教學</button>
-            <button id="langBtn" onclick="closeNavMenus();toggleLang()">English / 繁中</button>
           </div>
         </div>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
@@ -648,7 +648,7 @@
         <span class="small-note" id="snapFootnote" style="margin:0">依《僱傭條例》468 規則（連續 4 週每週 ≥17h 或 4 週累計 ≥68h）及 60 日強積金門檻試算，供合規預算規劃參考。</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="sm primary" id="btnSnapShareWA" onclick="shareQuickSnapshotWA()">WhatsApp 傳送報告予老闆／會計</button>
-          <button class="sm" id="btnSnapUpgrade" onclick="openBillingModal()">解鎖全店不限人數（HK$168/月）</button>
+          <button class="sm" id="btnSnapUpgrade" onclick="openPaywall()">解鎖全店不限人數（HK$168/月）</button>
         </div>
       </div>
     </section>
