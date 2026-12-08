@@ -1332,11 +1332,29 @@
       const last3Sum = Number((net[len-3] + net[len-2] + net[len-1]).toFixed(2));
       const nextTrigger = Number(Math.max(0, 68 - last3Sum).toFixed(2));
 
-      let risk = "safe", statusLabel = "安全範圍", detail = `下週排 ≥${nextTrigger}h（或 ≥17h）才達門檻`;
+      const en = (typeof currentLang !== "undefined" && currentLang === "en");
+      const qualByTxt = latestQualBy === "單週 ≥17h"
+        ? (en ? "1-Wk ≥17h" : "單週 ≥17h")
+        : latestQualBy.startsWith("滾動 4 週")
+        ? (en ? latestQualBy.replace("滾動 4 週", "Rolling 4W") : latestQualBy)
+        : (en ? "Below threshold" : "未達標");
+      let risk = "safe";
+      let statusLabel = en ? "Safe Range" : "安全範圍";
+      let detail = en
+        ? `Schedule ≥${nextTrigger}h (or ≥17h) next wk to qualify`
+        : `下週排 ≥${nextTrigger}h（或 ≥17h）才達門檻`;
       if (isCC) {
-        risk = "qualified"; statusLabel = "已達 468 連續性合約"; detail = `最新週達標：${latestQualBy}`;
-      } else if (last3Sum >= 51 || qualFlags.slice(-3).every(Boolean)) {
-        risk = "warning"; statusLabel = `下週預警（${nextTrigger}h 達標）`; detail = `近 3 週累計 ${last3Sum}h，下週排 ≥${nextTrigger}h 即達 68h`;
+        risk = "qualified";
+        statusLabel = en ? "468 Continuous Contract" : "已達 468 連續性合約";
+        detail = en ? `Latest wk qualified: ${qualByTxt}` : `最新週達標：${qualByTxt}`;
+      } else if (last3Sum >= 51 || qualFlags.slice(-3).every(Boolean) || rolling4Latest >= 60) {
+        risk = "warning";
+        statusLabel = (rolling4Latest >= 60 && last3Sum < 51)
+          ? (en ? `Overtime Buffer (${rolling4Latest}/68h)` : `加班緩衝預警（${rolling4Latest}/68h）`)
+          : (en ? `Next-Wk Alert (${nextTrigger}h)` : `下週預警（${nextTrigger}h 達標）`);
+        detail = en
+          ? `Last 3W = ${last3Sum}h · ≥${nextTrigger}h next wk reaches 68h`
+          : `近 3 週累計 ${last3Sum}h，下週排 ≥${nextTrigger}h 即達 68h（預留超時緩衝）`;
       }
 
       const scheduledNet4W = Number(emp.weeks.slice(2, 6).reduce((a, g) => a + Math.max(0, Number((g - emp.breakPerWeek).toFixed(2))), 0).toFixed(2));
@@ -3409,22 +3427,24 @@
         const pct = Math.min(100, Math.round((ev.rolling4Latest / 68) * 100));
         const barColor = ev.risk === "qualified" ? "var(--red)" : ev.risk === "warning" ? "var(--amber)" : "var(--green)";
         const signHtml = e.lastSigned
-          ? `<span class="badge safe">✅ 已簽收</span><span class="small-note">存證編號: ${escapeHtml(e.lastSigned.hash)}</span>`
-          : `<span class="small-note">未簽收</span>`;
+          ? `<span class="badge safe">✅ ${en ? "Signed" : "已簽收"}</span><span class="small-note">${en ? "Ref:" : "存證編號:"} ${escapeHtml(e.lastSigned.hash)}</span>`
+          : `<span class="small-note">${en ? "Unsigned" : "未簽收"}</span>`;
 
         const tr = document.createElement("tr");
+        tr.dataset.risk = ev.risk;
+        tr.dataset.signed = e.lastSigned ? "1" : "0";
         tr.innerHTML = `
           <td><input type="text" class="name-input" value="${escapeHtml(e.name)}" onchange='editEmp(${e.id},"name",this.value)' /></td>
           <td><input type="checkbox" ${e.isNewHire ? "checked" : ""} onchange='editEmp(${e.id},"isNewHire",this.checked)' /></td>
           <td><input type="number" value="${e.rate}" onchange='editEmp(${e.id},"rate",this.value)' /></td>
           <td><input type="number" step="0.5" value="${e.breakPerWeek}" onchange='editEmp(${e.id},"breakPerWeek",this.value)' /></td>
           <td><input type="number" step="50" value="${e.allowance || 0}" onchange='editEmp(${e.id},"allowance",this.value)' /></td>
-          ${e.weeks.map((g, wi) => `<td><input type="number" step="0.5" value="${g}" onchange='editEmpWeek(${e.id},${wi},this.value)' /><span class="small-note">淨${ev.net[wi]}h</span></td>`).join("")}
+          ${e.weeks.map((g, wi) => `<td><input type="number" step="0.5" value="${g}" onchange='editEmpWeek(${e.id},${wi},this.value)' /><span class="small-note">${en ? "Net " : "淨"}${ev.net[wi]}h</span></td>`).join("")}
           <td><strong>${ev.rolling4Latest} / 68h</strong><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${barColor}"></div></div></td>
           <td><span class="badge ${ev.risk}">${escapeHtml(ev.statusLabel)}</span><span class="small-note">${escapeHtml(ev.detail)}</span></td>
           <td><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></td>
           <td>${signHtml}</td>
-          <td class="no-print"><div class="btn-row"><button class="success sm" onclick="openSignModal(${e.id})">電子簽收</button><button class="danger sm" onclick="deleteEmp(${e.id})">刪</button></div></td>
+          <td class="no-print"><div class="btn-row"><button class="success sm" onclick="openSignModal(${e.id})">${en ? "Sign-Off" : "電子簽收"}</button><button class="danger sm" onclick="deleteEmp(${e.id})">${en ? "Del" : "刪"}</button></div></td>
         `;
         tbody.appendChild(tr);
       });
@@ -4171,15 +4191,14 @@
       if (!tbody) return;
       const rows = tbody.querySelectorAll("tr");
       rows.forEach(tr => {
-        const txt = tr.textContent || "";
+        const r = tr.dataset?.risk || "";
+        const s = tr.dataset?.signed || "0";
         if (currentRiskFilter === "all") {
           tr.style.display = "";
         } else if (currentRiskFilter === "alert") {
-          const isAlert = /468|預警|達標|Qualified|Warning|Alert/i.test(txt) && !/安全範圍|Safe/i.test(txt);
-          tr.style.display = isAlert ? "" : "none";
+          tr.style.display = (r === "qualified" || r === "warning") ? "" : "none";
         } else if (currentRiskFilter === "unsigned") {
-          const isUnsigned = /待簽收|未簽|Pending|Unsigned/i.test(txt);
-          tr.style.display = isUnsigned ? "" : "none";
+          tr.style.display = (s === "0") ? "" : "none";
         }
       });
     }
@@ -4294,6 +4313,12 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       setTxt("rfAlert", "468 達標與預警", "468 Triggered & Alert");
       setTxt("rfUnsigned", "待簽收確認", "Pending Sign-Off");
       setTxt("calToggleBtn", calendarExpanded ? "收合 42 日排班月曆 ▴" : "展開 42 日排班月曆 ▾", calendarExpanded ? "Hide 42-Day Calendar ▴" : "Show 42-Day Calendar ▾");
+      const tenSel = document.getElementById("snapTenure");
+      if (tenSel && tenSel.options && tenSel.options.length >= 3) {
+        tenSel.options[0].textContent = en ? "< 60 days" : "< 60 日";
+        tenSel.options[1].textContent = en ? "60–89 days" : "60–89 日";
+        tenSel.options[2].textContent = en ? "3+ months" : "3 個月或以上";
+      }
       const rec = document.getElementById("billingReceiptNote");
       if (rec) {
         rec.innerHTML = en
