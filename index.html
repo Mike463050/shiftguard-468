@@ -6,27 +6,31 @@
   <script>if(location.hostname==="mike463050.github.io"){location.replace("https://shiftguard-468.vercel.app/"+location.search+location.hash);}</script>
   <title>ShiftGuard 468｜香港中小企 468 合規排更、出糧與電子簽收平台</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f5f1'/%3E%3Cpath d='M32 10A22 22 0 0 0 18 49' fill='none' stroke='%23c5923e' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z' fill='%23ffffff' stroke='%230f4c3a' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 23V33L39 29M32 33L26 29' fill='none' stroke='%23c5923e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap">
   <style>
     :root {
-      --bg: #f6f6f4;
-      --surface: #ffffff;
-      --surface-2: #efeeea;
-      --border: #e4e2dc;
-      --border-strong: #d1cec5;
-      --text: #16181a;
-      --muted: #5b626a;
+      --bg: #f5f4f0;
+      --surface: #faf9f5;
+      --surface-2: #eeece4;
+      --border: #dfdcd2;
+      --border-strong: #c8c3b5;
+      --text: #1c1b18;
+      --muted: #57544c;
       --primary: #0f4c3a;
       --primary-hover: #0b3a2c;
-      --primary-soft: #e9f3ef;
+      --primary-soft: #e8f1ee;
       --green: #0f6b4a;
       --green-bg: #eaf6f0;
-      --amber: #854d0e;
-      --amber-bg: #fef6e7;
-      --red: #a12626;
-      --red-bg: #fdf0f0;
-      --shadow-sm: 0 1px 2px rgba(20, 23, 26, 0.04);
-      --shadow-md: 0 12px 32px rgba(20, 23, 26, 0.10);
-      --radius: 14px;
+      --amber: #8a4b08;
+      --amber-bg: #fbf3e4;
+      --red: #8f1d1d;
+      --red-bg: #faeaea;
+      --shadow-sm: 0 1px 2px rgba(28, 27, 24, 0.05);
+      --shadow-md: 0 12px 32px rgba(28, 27, 24, 0.10);
+      --radius: 6px;
+      --font-serif: "Times New Roman", Times, "Noto Serif TC", "Songti TC", "STSong", serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "PingFang HK", "Inter", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -39,13 +43,14 @@
     }
     body {
       margin: 0;
-      font-family: var(--font-sans);
+      font-family: var(--font-serif);
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
-      line-height: 1.55;
+      font-size: 15.5px;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      font-variant-numeric: tabular-nums;
+      text-rendering: optimizeLegibility;
+      font-variant-numeric: tabular-nums lining-nums;
     }
     .container { max-width: 1280px; margin: 0 auto; padding: 24px 24px 72px; }
 
@@ -322,6 +327,206 @@
     .nav-dropdown.open .nav-menu { display: grid; gap: 2px; }
     .nav-menu button { width: 100%; text-align: left; justify-content: flex-start; border: none; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 0.83rem; }
     .nav-menu button:hover { background: var(--surface-2); }
+  
+    /* === Paper & Instruments Editorial Ledger + Debate Upgrades === */
+    h1, h2, h3, .card-title, .kpi-val, .snap-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .kpi-card {
+      border-top: 2px solid var(--primary);
+      border-radius: var(--radius);
+    }
+    .card {
+      border-radius: var(--radius);
+    }
+    .num, td, th, input[type="number"] {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    /* Sticky Staff Name column + W3-W6 Active Window emphasis */
+    #rosterTableWrap table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    #rosterTableWrap th:first-child,
+    #rosterTableWrap td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: var(--surface);
+      border-right: 1px solid var(--border-strong);
+      box-shadow: 4px 0 8px -5px rgba(28, 27, 24, 0.14);
+    }
+    #rosterTableWrap thead th:first-child {
+      z-index: 6;
+      background: var(--surface-2);
+    }
+    #rosterTableWrap th:nth-child(4),
+    #rosterTableWrap td:nth-child(4),
+    #rosterTableWrap th:nth-child(5),
+    #rosterTableWrap td:nth-child(5) {
+      opacity: 0.72;
+    }
+    #rosterTableWrap th:nth-child(6),
+    #rosterTableWrap td:nth-child(6) {
+      border-left: 2px solid var(--primary);
+      background: rgba(15, 76, 58, 0.035);
+    }
+    #rosterTableWrap th:nth-child(7),
+    #rosterTableWrap td:nth-child(7),
+    #rosterTableWrap th:nth-child(8),
+    #rosterTableWrap td:nth-child(8) {
+      background: rgba(15, 76, 58, 0.035);
+    }
+    #rosterTableWrap th:nth-child(9),
+    #rosterTableWrap td:nth-child(9) {
+      border-right: 2px solid var(--primary);
+      background: rgba(15, 76, 58, 0.035);
+    }
+    /* Risk Filter Pills */
+    .risk-filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 0 0 10px;
+    }
+    .risk-pill {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .risk-pill.active {
+      background: var(--primary);
+      color: #faf9f5;
+      border-color: var(--primary);
+    }
+    /* 30-Second Zero-Signup 468 & Statutory Cost Snapshot */
+    .snap-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .snap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .snap-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .snap-title {
+      font-size: 1.08rem;
+      color: var(--text);
+      margin: 2px 0 0;
+    }
+    .snap-pii-badge {
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #b7d4ca;
+      border-radius: 4px;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+    .snap-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+    .snap-field label {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .snap-field input, .snap-field select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 0.94rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: #fff;
+      color: var(--text);
+    }
+    .snap-out {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .snap-metric-k {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .snap-metric-v {
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .snap-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .receipt-box {
+      margin: 10px 0;
+      padding: 8px 10px;
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      border-radius: 4px;
+      font-size: 0.84rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .cal-collapsed {
+      display: none !important;
+    }
+    @media (max-width: 720px) {
+      .snap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .snap-out { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .snap-pii-badge { white-space: normal; }
+      #rosterTableWrap th:first-child,
+      #rosterTableWrap td:first-child {
+        max-width: 112px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -382,6 +587,72 @@
       <button class="biz-tab-btn" id="btab-payroll" onclick="switchBizTab('payroll')">713 計糧、工時護照與存證</button>
     </nav>
 
+        <!-- 30-Second Zero-Signup 468 & Statutory Cost Snapshot -->
+    <section class="snap-card no-print" id="quickSnapshotCard" data-biztab="overview">
+      <div class="snap-head">
+        <div>
+          <div class="snap-eyebrow" id="snapEyebrow">30-SECOND 468 &amp; STATUTORY BUDGET SNAPSHOT · 免註冊快測</div>
+          <h2 class="snap-title" id="snapTitle">30 秒 468 合規及法定成本快測（連 WhatsApp 一鍵發送予老闆／會計）</h2>
+        </div>
+        <span class="snap-pii-badge" id="snapPiiBadge">零敏感資料：毋須身份證／電話 · 支援代號及本機優先</span>
+      </div>
+      <div class="snap-grid">
+        <div class="snap-field">
+          <label for="snapW1" id="snapLblW1">W1 工時</label>
+          <input type="number" id="snapW1" value="16" min="0" max="80" step="0.5" oninput="updateQuickSnapshot()" />
+        </div>
+        <div class="snap-field">
+          <label for="snapW2" id="snapLblW2">W2 工時</label>
+          <input type="number" id="snapW2" value="18" min="0" max="80" step="0.5" oninput="updateQuickSnapshot()" />
+        </div>
+        <div class="snap-field">
+          <label for="snapW3" id="snapLblW3">W3 工時</label>
+          <input type="number" id="snapW3" value="17" min="0" max="80" step="0.5" oninput="updateQuickSnapshot()" />
+        </div>
+        <div class="snap-field">
+          <label for="snapW4" id="snapLblW4">W4 工時</label>
+          <input type="number" id="snapW4" value="18" min="0" max="80" step="0.5" oninput="updateQuickSnapshot()" />
+        </div>
+        <div class="snap-field">
+          <label for="snapRate" id="snapLblRate">時薪 (HK$)</label>
+          <input type="number" id="snapRate" value="65" min="40" max="1000" step="1" oninput="updateQuickSnapshot()" />
+        </div>
+        <div class="snap-field">
+          <label for="snapTenure" id="snapLblTenure">受僱期</label>
+          <select id="snapTenure" onchange="updateQuickSnapshot()">
+            <option value="lt60">&lt; 60 日</option>
+            <option value="60to89">60–89 日</option>
+            <option value="ge90" selected>3 個月或以上</option>
+          </select>
+        </div>
+      </div>
+      <div class="snap-out">
+        <div>
+          <div class="snap-metric-k" id="snapOutStatusK">468 連續性合約判定</div>
+          <div class="snap-metric-v" id="snapOutStatus">—</div>
+        </div>
+        <div>
+          <div class="snap-metric-k" id="snapOutPayK">4 週預計基本薪金</div>
+          <div class="snap-metric-v" id="snapOutPay">HK$0</div>
+        </div>
+        <div>
+          <div class="snap-metric-k" id="snapOutMpfK">僱主強積金 5% 預留</div>
+          <div class="snap-metric-v" id="snapOutMpf">HK$0</div>
+        </div>
+        <div>
+          <div class="snap-metric-k" id="snapOutAdwK">713 法定假日日薪參考</div>
+          <div class="snap-metric-v" id="snapOutAdw">HK$0/日</div>
+        </div>
+      </div>
+      <div class="snap-actions">
+        <span class="small-note" id="snapFootnote" style="margin:0">依《僱傭條例》468 規則（連續 4 週每週 ≥17h 或 4 週累計 ≥68h）及 60 日強積金門檻試算，供合規預算規劃參考。</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="sm primary" id="btnSnapShareWA" onclick="shareQuickSnapshotWA()">WhatsApp 傳送報告予老闆／會計</button>
+          <button class="sm" id="btnSnapUpgrade" onclick="openBillingModal()">解鎖全店不限人數（HK$168/月）</button>
+        </div>
+      </div>
+    </section>
+
     <section class="kpi-grid" id="kpiGrid" data-biztab="overview"></section>
 
     <section class="card no-print" id="importRosterCard" data-biztab="overview">
@@ -409,6 +680,11 @@
           <button class="primary" id="addEmpBtn" onclick="addEmployee()">＋ 新增兼職員工</button>
         </div>
       </div>
+            <div class="risk-filter-bar no-print" id="riskFilterBar">
+        <button class="risk-pill active" id="rfAll" onclick="setRiskFilter('all')">全部員工</button>
+        <button class="risk-pill" id="rfAlert" onclick="setRiskFilter('alert')">468 達標與預警</button>
+        <button class="risk-pill" id="rfUnsigned" onclick="setRiskFilter('unsigned')">待簽收確認</button>
+      </div>
       <div id="mobileRosterCards" class="mobile-cards-wrap"></div>
       <div class="table-wrap" id="rosterTableWrap">
         <table>
@@ -433,6 +709,7 @@
       <div class="card-header">
         <h2 class="card-title" id="calTitle">3. 📅 實時互動排班月曆（內建 2026–2027 香港法定假日）</h2>
         <div class="btn-row" style="align-items:center">
+          <button class="sm" id="calToggleBtn" onclick="toggleCalendarPanel()">展開 42 日排班月曆 ▾</button>
           <button class="sm success" id="waRosterCopyBtn" onclick="copyWeeklyWhatsAppRoster()">複製本週 WhatsApp 更表</button>
           <button class="sm" id="calPrevBtn" onclick="changeCalendarMonth(-1)">◀ 上個月</button>
           <strong id="calMonthLabel" style="min-width:118px;text-align:center;font-size:0.95rem"></strong>
@@ -440,8 +717,8 @@
           <button class="sm primary" id="calNextBtn" onclick="changeCalendarMonth(1)">下個月 ▶</button>
         </div>
       </div>
-      <div class="cal-grid-wrap" id="visualCalendarWrap"></div>
-      <div class="small-note" id="calLegend" style="margin-top:10px">
+      <div class="cal-grid-wrap cal-collapsed" id="visualCalendarWrap"></div>
+      <div class="small-note cal-collapsed" id="calLegend" style="margin-top:10px">
         操作提示：日曆自動跟隨系統真實日期並內建 2026–2027 香港法定假日。<strong>點擊任何一天</strong>即可新增／移除當日員工色塊更期（自動寫入對應週次並即時更新 468 計算）。
       </div>
     </section>
@@ -687,7 +964,8 @@
       </div>
 
       <div style="margin-bottom:12px">
-        <label class="small-note">步驟 1：完成 PayMe / AlipayHK 轉帳後，輸入轉帳參考編號並傳送憑證核實：</label>
+        <div class="receipt-box" id="billingReceiptNote"><strong>正式香港公司收據保證：</strong>完成 PayMe／AlipayHK／FPS 轉帳後，24 小時內經 WhatsApp 發出正式收據（可供會計入帳及報稅）。</div>
+      <label class="small-note">步驟 1：完成 PayMe / AlipayHK 轉帳後，輸入轉帳參考編號並傳送憑證核實：</label>
         <div style="display:flex;gap:8px;margin-top:6px">
           <input type="text" id="txRefInput" placeholder="輸入轉帳參考編號（如 PM123456）" style="flex:1;padding:7px 9px" />
           <button class="success sm" onclick="sendPaymentReceiptWA()">📲 WhatsApp 傳憑證</button>
@@ -3863,6 +4141,180 @@
     // Phase 2 cross-shop pool locked to static roadmap preview (no EAA demo ordering)
 
     (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); switchBizTab("overview"); })();
+  
+    // === Debate & Redesign Upgrades: Risk Filter, Collapsible Calendar, 30s 468 Snapshot ===
+    let currentRiskFilter = "all";
+    let calendarExpanded = false;
+
+    function setRiskFilter(mode) {
+      currentRiskFilter = mode || "all";
+      ["rfAll", "rfAlert", "rfUnsigned"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      const activeId = currentRiskFilter === "alert" ? "rfAlert" : (currentRiskFilter === "unsigned" ? "rfUnsigned" : "rfAll");
+      const activeEl = document.getElementById(activeId);
+      if (activeEl) activeEl.classList.add("active");
+      applyRiskFilterToDOM();
+    }
+
+    function applyRiskFilterToDOM() {
+      const tbody = document.getElementById("rosterBody");
+      if (!tbody) return;
+      const rows = tbody.querySelectorAll("tr");
+      rows.forEach(tr => {
+        const txt = tr.textContent || "";
+        if (currentRiskFilter === "all") {
+          tr.style.display = "";
+        } else if (currentRiskFilter === "alert") {
+          const isAlert = /468|預警|達標|Qualified|Warning|Alert/i.test(txt) && !/安全範圍|Safe/i.test(txt);
+          tr.style.display = isAlert ? "" : "none";
+        } else if (currentRiskFilter === "unsigned") {
+          const isUnsigned = /待簽收|未簽|Pending|Unsigned/i.test(txt);
+          tr.style.display = isUnsigned ? "" : "none";
+        }
+      });
+    }
+
+    function toggleCalendarPanel() {
+      calendarExpanded = !calendarExpanded;
+      const wrap = document.getElementById("visualCalendarWrap");
+      const leg = document.getElementById("calLegend");
+      if (wrap) wrap.classList.toggle("cal-collapsed", !calendarExpanded);
+      if (leg) leg.classList.toggle("cal-collapsed", !calendarExpanded);
+      syncUpgradeWidgetsLang();
+    }
+
+    function computeQuickSnapshotData() {
+      const w1 = Math.max(0, Number(document.getElementById("snapW1")?.value || 0));
+      const w2 = Math.max(0, Number(document.getElementById("snapW2")?.value || 0));
+      const w3 = Math.max(0, Number(document.getElementById("snapW3")?.value || 0));
+      const w4 = Math.max(0, Number(document.getElementById("snapW4")?.value || 0));
+      const rate = Math.max(0, Number(document.getElementById("snapRate")?.value || 0));
+      const tenure = document.getElementById("snapTenure")?.value || "ge90";
+      const totalHrs = Number((w1 + w2 + w3 + w4).toFixed(2));
+      const all17 = (w1 >= 17 && w2 >= 17 && w3 >= 17 && w4 >= 17);
+      const is468 = all17 || totalHrs >= 68;
+      const isNear = !is468 && totalHrs >= 56;
+      const remainTo68 = Number(Math.max(0, 68 - totalHrs).toFixed(1));
+      const basePay = Math.round(totalHrs * rate);
+      const mpf5 = tenure === "lt60" ? 0 : Math.round(basePay * 0.05);
+      const adwRef = tenure === "ge90" && is468 ? Math.round(basePay / 28) : 0;
+      return { w1, w2, w3, w4, rate, tenure, totalHrs, all17, is468, isNear, remainTo68, basePay, mpf5, adwRef };
+    }
+
+    function updateQuickSnapshot() {
+      const d = computeQuickSnapshotData();
+      const en = (typeof currentLang !== "undefined" && currentLang === "en");
+      const elStatus = document.getElementById("snapOutStatus");
+      const elPay = document.getElementById("snapOutPay");
+      const elMpf = document.getElementById("snapOutMpf");
+      const elAdw = document.getElementById("snapOutAdw");
+      if (!elStatus) return;
+
+      if (d.is468) {
+        elStatus.style.color = "#8f1d1d";
+        elStatus.textContent = en
+          ? `468 Triggered (${d.totalHrs}h) — Budget Statutory Benefits`
+          : `已達 468 連續性合約（${d.totalHrs}h）— 請預留法定福利`;
+      } else if (d.isNear) {
+        elStatus.style.color = "#8a4b08";
+        elStatus.textContent = en
+          ? `Approaching 68h (${d.totalHrs}h, ${d.remainTo68}h buffer)`
+          : `接近 68h 門檻（${d.totalHrs}h，尚餘 ${d.remainTo68}h）`;
+      } else {
+        elStatus.style.color = "#0f4c3a";
+        elStatus.textContent = en
+          ? `Below 468 Threshold (${d.totalHrs}h / 68h)`
+          : `未達 468 門檻（${d.totalHrs}h / 68h）`;
+      }
+      if (elPay) elPay.textContent = `HK$${d.basePay.toLocaleString()}`;
+      if (elMpf) {
+        elMpf.textContent = d.tenure === "lt60"
+          ? (en ? "HK$0 (<60d)" : "HK$0（未滿 60 日）")
+          : `HK$${d.mpf5.toLocaleString()}`;
+      }
+      if (elAdw) {
+        elAdw.textContent = (d.tenure === "ge90" && d.is468)
+          ? (en ? `HK$${d.adwRef}/day` : `HK$${d.adwRef}/日`)
+          : (en ? "N/A (<3m or non-468)" : "暫未適用（未滿 3 個月或非 468）");
+      }
+    }
+
+    function shareQuickSnapshotWA() {
+      const d = computeQuickSnapshotData();
+      const en = (typeof currentLang !== "undefined" && currentLang === "en");
+      const statusText = d.is468
+        ? (en ? "468 Continuous Contract Active" : "已達 468 連續性合約標準")
+        : (en ? `Below 468 (${d.remainTo68}h buffer to 68h)` : `未達 468 門檻（距 68h 尚餘 ${d.remainTo68}h）`);
+      const text = en
+        ? `ShiftGuard 468 Compliance & Budget Snapshot
+4-Week Hours: ${d.w1}h + ${d.w2}h + ${d.w3}h + ${d.w4}h = ${d.totalHrs}h (${statusText})
+Est. 4-Week Base Pay: HK$${d.basePay.toLocaleString()} | Employer MPF 5%: HK$${d.mpf5.toLocaleString()} | 713 ADW Ref: HK$${d.adwRef}/day
+Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
+        : `【ShiftGuard 468 合規及薪酬預算快測】
+4 週工時：${d.w1}h + ${d.w2}h + ${d.w3}h + ${d.w4}h = ${d.totalHrs} 小時（${statusText}）
+預計 4 週基本薪金：HK$${d.basePay.toLocaleString()}｜僱主強積金 5% 預留：HK$${d.mpf5.toLocaleString()}｜713 法定假日日薪參考：HK$${d.adwRef}/日
+完整 6 週滾動預警及更表簽核：https://shiftguard-468.vercel.app/`;
+      const url = "https://wa.me/?text=" + encodeURIComponent(text);
+      if (typeof window !== "undefined" && typeof window.open === "function") {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+      return url;
+    }
+
+    function syncUpgradeWidgetsLang() {
+      const en = (typeof currentLang !== "undefined" && currentLang === "en");
+      const setTxt = (id, zh, enStr) => { const el = document.getElementById(id); if (el) el.textContent = en ? enStr : zh; };
+      setTxt("snapEyebrow", "30-SECOND 468 & STATUTORY BUDGET SNAPSHOT · 免註冊快測", "30-SECOND 468 & STATUTORY BUDGET SNAPSHOT · ZERO-SIGNUP");
+      setTxt("snapTitle", "30 秒 468 合規及法定成本快測（連 WhatsApp 一鍵發送予老闆／會計）", "30-Second 468 Compliance & Statutory Budget Snapshot (WhatsApp Share)");
+      setTxt("snapPiiBadge", "零敏感資料：毋須身份證／電話 · 支援代號及本機優先", "Zero-PII: No HKID or phone required · Alias & local-first");
+      setTxt("snapLblW1", "W1 工時", "W1 Hrs");
+      setTxt("snapLblW2", "W2 工時", "W2 Hrs");
+      setTxt("snapLblW3", "W3 工時", "W3 Hrs");
+      setTxt("snapLblW4", "W4 工時", "W4 Hrs");
+      setTxt("snapLblRate", "時薪 (HK$)", "Rate (HK$)");
+      setTxt("snapLblTenure", "受僱期", "Tenure");
+      setTxt("snapOutStatusK", "468 連續性合約判定", "468 Contract Status");
+      setTxt("snapOutPayK", "4 週預計基本薪金", "Est. 4-Wk Base Pay");
+      setTxt("snapOutMpfK", "僱主強積金 5% 預留", "Employer MPF 5%");
+      setTxt("snapOutAdwK", "713 法定假日日薪參考", "713 ADW Holiday Ref");
+      setTxt("snapFootnote", "依《僱傭條例》468 規則（連續 4 週每週 ≥17h 或 4 週累計 ≥68h）及 60 日強積金門檻試算，供合規預算規劃參考。", "Calculated per HK Cap. 57 468 rule (≥17h/wk for 4 wks or ≥68h/4 wks) & 60-day MPF rule for budget planning.");
+      setTxt("btnSnapShareWA", "WhatsApp 傳送報告予老闆／會計", "Share Snapshot via WhatsApp");
+      setTxt("btnSnapUpgrade", "解鎖全店不限人數（HK$168/月）", "Unlock Unlimited Staff (HK$168/mo)");
+      setTxt("rfAll", "全部員工", "All Staff");
+      setTxt("rfAlert", "468 達標與預警", "468 Triggered & Alert");
+      setTxt("rfUnsigned", "待簽收確認", "Pending Sign-Off");
+      setTxt("calToggleBtn", calendarExpanded ? "收合 42 日排班月曆 ▴" : "展開 42 日排班月曆 ▾", calendarExpanded ? "Hide 42-Day Calendar ▴" : "Show 42-Day Calendar ▾");
+      const rec = document.getElementById("billingReceiptNote");
+      if (rec) {
+        rec.innerHTML = en
+          ? "<strong>Official HK Company Receipt Included:</strong> Issued via WhatsApp within 24 hours of PayMe/AlipayHK/FPS transfer for accounting &amp; tax records."
+          : "<strong>正式香港公司收據保證：</strong>完成 PayMe／AlipayHK／FPS 轉帳後，24 小時內經 WhatsApp 發出正式收據（可供會計入帳及報稅）。";
+      }
+      updateQuickSnapshot();
+    }
+
+    (function hookUpgrades() {
+      if (typeof applyLanguageUI === "function") {
+        const origApplyLang = applyLanguageUI;
+        applyLanguageUI = function(...args) {
+          const r = origApplyLang.apply(this, args);
+          syncUpgradeWidgetsLang();
+          return r;
+        };
+      }
+      if (typeof render === "function") {
+        const origRender = render;
+        render = function(...args) {
+          const r = origRender.apply(this, args);
+          applyRiskFilterToDOM();
+          return r;
+        };
+      }
+      syncUpgradeWidgetsLang();
+    })();
+
   </script>
 </body>
 </html>
