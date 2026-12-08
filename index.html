@@ -362,27 +362,33 @@
       z-index: 6;
       background: var(--surface-2);
     }
-    #rosterTableWrap th:nth-child(4),
-    #rosterTableWrap td:nth-child(4),
-    #rosterTableWrap th:nth-child(5),
-    #rosterTableWrap td:nth-child(5) {
-      opacity: 0.72;
-    }
     #rosterTableWrap th:nth-child(6),
-    #rosterTableWrap td:nth-child(6) {
-      border-left: 2px solid var(--primary);
-      background: rgba(15, 76, 58, 0.035);
-    }
+    #rosterTableWrap td:nth-child(6),
     #rosterTableWrap th:nth-child(7),
-    #rosterTableWrap td:nth-child(7),
+    #rosterTableWrap td:nth-child(7) {
+      opacity: 0.68;
+    }
     #rosterTableWrap th:nth-child(8),
     #rosterTableWrap td:nth-child(8) {
-      background: rgba(15, 76, 58, 0.035);
+      border-left: 2px solid var(--primary);
+      background: rgba(15, 76, 58, 0.04);
     }
     #rosterTableWrap th:nth-child(9),
-    #rosterTableWrap td:nth-child(9) {
+    #rosterTableWrap td:nth-child(9),
+    #rosterTableWrap th:nth-child(10),
+    #rosterTableWrap td:nth-child(10) {
+      background: rgba(15, 76, 58, 0.04);
+    }
+    #rosterTableWrap th:nth-child(11),
+    #rosterTableWrap td:nth-child(11) {
       border-right: 2px solid var(--primary);
-      background: rgba(15, 76, 58, 0.035);
+      background: rgba(15, 76, 58, 0.04);
+    }
+    #rosterTableWrap td .btn-row {
+      flex-wrap: nowrap;
+    }
+    #rosterTableWrap td button {
+      white-space: nowrap;
     }
     /* Risk Filter Pills */
     .risk-filter-bar {
@@ -403,7 +409,9 @@
       color: var(--text);
       cursor: pointer;
     }
-    .risk-pill.active {
+    .risk-pill.active,
+    .risk-pill.active:hover,
+    .risk-pill.active:focus {
       background: var(--primary);
       color: #faf9f5;
       border-color: var(--primary);
@@ -645,7 +653,7 @@
         </div>
       </div>
       <div class="snap-actions">
-        <span class="small-note" id="snapFootnote" style="margin:0">依《僱傭條例》468 規則（連續 4 週每週 ≥17h 或 4 週累計 ≥68h）及 60 日強積金門檻試算，供合規預算規劃參考。</span>
+        <span class="small-note" id="snapFootnote" style="margin:0">依《僱傭條例》468 規則（入職首 3 週須每週 ≥17h，第 4 週起每週 ≥17h 或 4 週累計 ≥68h）及一般兼職 60 日強積金門檻試算（註：飲食／建造業「行業計劃」日薪炒散須由首日供 MPF；713 日薪僅供預算估算）。</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="sm primary" id="btnSnapShareWA" onclick="shareQuickSnapshotWA()">WhatsApp 傳送報告予老闆／會計</button>
           <button class="sm" id="btnSnapUpgrade" onclick="openPaywall()">解鎖全店不限人數（HK$168/月）</button>
@@ -964,7 +972,7 @@
       </div>
 
       <div style="margin-bottom:12px">
-        <div class="receipt-box" id="billingReceiptNote"><strong>正式香港公司收據保證：</strong>完成 PayMe／AlipayHK／FPS 轉帳後，24 小時內經 WhatsApp 發出正式收據（可供會計入帳及報稅）。</div>
+        <div class="receipt-box" id="billingReceiptNote"><strong>電子付款確認單保證：</strong>完成 PayMe／AlipayHK／FPS 轉帳後，24 小時內經 WhatsApp 發出正式電子付款確認單（附訂單編號，方便帳目核對）。</div>
       <label class="small-note">步驟 1：完成 PayMe / AlipayHK 轉帳後，輸入轉帳參考編號並傳送憑證核實：</label>
         <div style="display:flex;gap:8px;margin-top:6px">
           <input type="text" id="txRefInput" placeholder="輸入轉帳參考編號（如 PM123456）" style="flex:1;padding:7px 9px" />
@@ -4279,7 +4287,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       setTxt("snapOutPayK", "4 週預計基本薪金", "Est. 4-Wk Base Pay");
       setTxt("snapOutMpfK", "僱主強積金 5% 預留", "Employer MPF 5%");
       setTxt("snapOutAdwK", "713 法定假日日薪參考", "713 ADW Holiday Ref");
-      setTxt("snapFootnote", "依《僱傭條例》468 規則（連續 4 週每週 ≥17h 或 4 週累計 ≥68h）及 60 日強積金門檻試算，供合規預算規劃參考。", "Calculated per HK Cap. 57 468 rule (≥17h/wk for 4 wks or ≥68h/4 wks) & 60-day MPF rule for budget planning.");
+      setTxt("snapFootnote", "依《僱傭條例》468 規則（入職首 3 週須每週 ≥17h，第 4 週起每週 ≥17h 或 4 週累計 ≥68h）及一般兼職 60 日強積金門檻試算（註：飲食／建造業「行業計劃」日薪炒散須由首日供 MPF；713 日薪僅供預算估算）。", "Per HK Cap. 57 468 rule (first 3 wks ≥17h/wk; wk 4+ ≥17h/wk or ≥68h/4 wks) & general 60-day MPF rule (Note: Catering/Construction Industry Schemes require Day-1 MPF; 713 ADW is an indicative budget estimate).");
       setTxt("btnSnapShareWA", "WhatsApp 傳送報告予老闆／會計", "Share Snapshot via WhatsApp");
       setTxt("btnSnapUpgrade", "解鎖全店不限人數（HK$168/月）", "Unlock Unlimited Staff (HK$168/mo)");
       setTxt("rfAll", "全部員工", "All Staff");
@@ -4289,8 +4297,8 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       const rec = document.getElementById("billingReceiptNote");
       if (rec) {
         rec.innerHTML = en
-          ? "<strong>Official HK Company Receipt Included:</strong> Issued via WhatsApp within 24 hours of PayMe/AlipayHK/FPS transfer for accounting &amp; tax records."
-          : "<strong>正式香港公司收據保證：</strong>完成 PayMe／AlipayHK／FPS 轉帳後，24 小時內經 WhatsApp 發出正式收據（可供會計入帳及報稅）。";
+          ? "<strong>Payment Confirmation Included:</strong> Official electronic payment confirmation with order ref issued via WhatsApp within 24 hours of PayMe/AlipayHK/FPS transfer."
+          : "<strong>電子付款確認單保證：</strong>完成 PayMe／AlipayHK／FPS 轉帳後，24 小時內經 WhatsApp 發出正式電子付款確認單（附訂單編號，方便帳目核對）。";
       }
       updateQuickSnapshot();
     }
