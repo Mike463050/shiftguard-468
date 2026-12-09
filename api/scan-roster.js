@@ -1,9 +1,24 @@
 // Vercel Serverless Function: /api/scan-roster
-// Safely proxies compressed handwritten roster photos OR messy free-form text rosters to active 2026 Gemini models with automatic fallback + IP rate limiting.
+// Safely proxies compressed handwritten roster photos OR messy free-form text rosters to Gemini models.
+// Hardened with same-origin guard, Vercel edge IP rate limiting, AbortController timeout, and aligned model fallback.
 
 const scanRateBucket = new Map();
+const MAX_BUCKET_SIZE = 5000;
+
+function getClientIp(req) {
+  const raw = req.headers["x-vercel-forwarded-for"] || req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown";
+  return String(raw).split(",")[0].trim() || "unknown";
+}
+
 function allowScanRequest(ip, limit = 15, windowMs = 10 * 60 * 1000) {
   const now = Date.now();
+  if (scanRateBucket.size > MAX_BUCKET_SIZE) {
+    for (const [key, timestamps] of scanRateBucket.entries()) {
+      const alive = timestamps.filter(ts => now - ts < windowMs);
+      if (alive.length === 0) scanRateBucket.delete(key);
+      else scanRateBucket.set(key, alive);
+    }
+  }
   const recent = (scanRateBucket.get(ip) || []).filter(ts => now - ts < windowMs);
   if (recent.length >= limit) return false;
   recent.push(now);
@@ -11,12 +26,69 @@ function allowScanRequest(ip, limit = 15, windowMs = 10 * 60 * 1000) {
   return true;
 }
 
+function isAllowedOrigin(req) {
+  const fetchSite = String(req.headers["sec-fetch-site"] || "").toLowerCase();
+  if (fetchSite === "same-origin") return true;
+
+  const allowed = new Set(["https://shiftguard-468.vercel.app"]);
+  if (process.env.VERCEL_URL) allowed.add(`https://${process.env.VERCEL_URL}`);
+  if (process.env.ALLOWED_ORIGINS) {
+    for (const o of process.env.ALLOWED_ORIGINS.split(",")) {
+      const t = o.trim();
+      if (t) allowed.add(t);
+    }
+  }
+  const host = String(req.headers["host"] || "").trim();
+  if (host) {
+    allowed.add(`https://${host}`);
+    allowed.add(`http://${host}`);
+  }
+
+  const origin = String(req.headers["origin"] || "").trim();
+  if (origin) {
+    return allowed.has(origin) || /^https:\/\/shiftguard-468-[a-z0-9-]+\.vercel\.app$/i.test(origin);
+  }
+  const referer = String(req.headers["referer"] || "").trim();
+  if (referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      return allowed.has(refOrigin) || /^https:\/\/shiftguard-468-[a-z0-9-]+\.vercel\.app$/i.test(refOrigin);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function getGeminiModels() {
+  const custom = String(process.env.GEMINI_MODEL_LIST || "").split(",").map(m => m.trim()).filter(Boolean);
+  return custom.length > 0 ? custom : ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"];
+}
+
+async function fetchWithTimeout(url, options, timeoutMs = 7500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  if (!isAllowedOrigin(req)) {
+    return res.status(403).json({
+      error: "FORBIDDEN_ORIGIN",
+      message: "此解析服務僅供 ShiftGuard 468 官方網頁使用。"
+    });
+  }
+
+  const ip = getClientIp(req);
   if (!allowScanRequest(ip)) {
     return res.status(429).json({
       error: "RATE_LIMITED",
@@ -87,44 +159,47 @@ export default async function handler(req, res) {
     }
 
     // 2026 active Gemini models (automatic fallback so retired models never break OCR / NLP)
-    const MODELS = [
-      "gemini-3.5-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-3.6-flash",
-      "gemini-4-hydrogen"
-    ];
-
+    const MODELS = getGeminiModels();
     let lastErr = "Gemini AI 識別服務暫時繁忙";
     let lastStatus = 502;
 
     for (const model of MODELS) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const upstream = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 1024
-          }
-        })
-      });
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const upstream = await fetchWithTimeout(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 1024
+            }
+          })
+        }, 7500);
 
-      const data = await upstream.json().catch(() => ({}));
-      if (upstream.ok) {
-        const rosterText = (data?.candidates?.[0]?.content?.parts || [])
-          .map(p => p.text || "")
-          .join("\n")
-          .replace(/^```[\w]*\n?/gm, "")
-          .replace(/```$/gm, "")
-          .trim();
-        return res.status(200).json({ rosterText, model });
-      }
-      lastStatus = upstream.status;
-      lastErr = data?.error?.message || lastErr;
-      if (upstream.status !== 404 && upstream.status !== 400 && upstream.status !== 429) {
-        break;
+        const data = await upstream.json().catch(() => ({}));
+        if (upstream.ok) {
+          const rosterText = (data?.candidates?.[0]?.content?.parts || [])
+            .map(p => p.text || "")
+            .join("\n")
+            .replace(/^```[\w]*\n?/gm, "")
+            .replace(/```$/gm, "")
+            .trim();
+          return res.status(200).json({ rosterText, model });
+        }
+        lastStatus = upstream.status;
+        lastErr = data?.error?.message || lastErr;
+        if (upstream.status !== 404 && upstream.status !== 400 && upstream.status !== 429) {
+          break;
+        }
+      } catch (e) {
+        if (e?.name === "AbortError") {
+          lastStatus = 504;
+          lastErr = "AI 識別逾時，請稍後再試或改用較短更表。";
+        } else {
+          lastErr = String(e?.message || e);
+        }
       }
     }
 
