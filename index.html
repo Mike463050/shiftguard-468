@@ -549,7 +549,7 @@
     <header>
       <div class="brand">
         <h1 id="brandTitle"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0"><rect width="64" height="64" rx="14" fill="#f6f5f1" stroke="#e5e2d9" stroke-width="2"/><path d="M32 10A22 22 0 0 0 18 49" fill="none" stroke="#c5923e" stroke-width="3.2" stroke-linecap="round"/><path d="M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z" fill="#ffffff" stroke="#0f4c3a" stroke-width="3.8" stroke-linejoin="round"/><path d="M32 23V33L39 29M32 33L26 29" fill="none" stroke="#c5923e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ShiftGuard <span style="color:#9a5b13">468</span></span> <span class="pill pro">香港中小企合規版</span></h1>
-        <p id="brandSub">香港 468／713 勞資雙向合規排更與工時存證平台</p>
+        <p id="brandSub">WhatsApp 免裝 App 468 合規＋勞資雙簽存證｜專為香港補習社、診所、Café 及零售小店而設</p>
         <div id="partnerBadgeWrap"></div>
       </div>
       <div class="btn-row no-print" style="align-items:center">
@@ -1010,11 +1010,16 @@
       <p id="signSubtitle" style="color:var(--muted);font-size:0.84rem;margin:0 0 12px"></p>
       <div id="signSummary" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.88rem;line-height:1.8;margin-bottom:14px"></div>
       <label style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:6px">員工輸入全名作排班核對簽收：</label>
-      <input type="text" id="signerNameInput" style="width:100%;margin-bottom:14px;padding:9px" />
-      <div class="btn-row" style="justify-content:space-between">
+      <input type="text" id="signerNameInput" style="width:100%;margin-bottom:10px;padding:9px" />
+      <div id="signDiscrepancyBox" style="display:none;background:#fff7ed;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-bottom:12px">
+        <label style="display:block;font-size:0.8rem;color:#9a3412;font-weight:600;margin-bottom:5px">⚠️ 請簡述工時或薪金出入（會寫入防偽存證並複製回傳訊息）：</label>
+        <input type="text" id="signDiscrepancyNote" placeholder="例：星期三加班多返 1.5h／未計法定假日" style="width:100%;padding:8px" />
+      </div>
+      <div class="btn-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
         <button onclick="copySignWhatsAppText()">複製 WhatsApp 確認文字</button>
-        <div class="btn-row">
+        <div class="btn-row" style="flex-wrap:wrap;gap:6px">
           <button onclick="closeSignModal()">取消</button>
+          <button style="background:#fff7ed;color:#9a3412;border:1px solid #f59e0b" onclick="flagEmployeeDiscrepancy()">⚠️ 標記工時有出入</button>
           <button class="success" onclick="confirmEmployeeSign()">✅ 確認工時無誤並建立存證</button>
         </div>
       </div>
@@ -1155,9 +1160,14 @@
       <p class="small-note" style="margin-bottom:12px">請核對以下由僱主發送之近 4 週工時、468 資格與 713 平均日薪紀錄，確認無誤後按鍵完成勞資雙向防偽存證。</p>
       <div id="workerMagicCard" style="background:#faf9f6;border:1px solid var(--border-strong);border-radius:12px;padding:14px;font-size:0.88rem;line-height:1.8;margin-bottom:12px"></div>
       <label class="small-note">員工確認全名：</label>
-      <input type="text" id="workerMagicSigner" style="width:100%;margin:6px 0 12px;padding:8px" />
-      <div class="btn-row" style="justify-content:flex-end">
+      <input type="text" id="workerMagicSigner" style="width:100%;margin:6px 0 10px;padding:8px" />
+      <div id="workerMagicDiscrepancyBox" style="display:none;background:#fff7ed;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-bottom:12px">
+        <label style="display:block;font-size:0.8rem;color:#9a3412;font-weight:600;margin-bottom:5px">⚠️ 標記工時／糧單差異（系統會生成獨立防偽備忘供雙方核對）：</label>
+        <input type="text" id="workerMagicDiscrepancyNote" placeholder="例：漏計 12/8 加班 2 小時／扣飯鐘有誤" style="width:100%;padding:8px" />
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;flex-wrap:wrap;gap:6px">
         <button onclick="document.getElementById('workerMagicModal').classList.remove('open')">稍後處理</button>
+        <button style="background:#fff7ed;color:#9a3412;border:1px solid #f59e0b" onclick="flagWorkerMagicDiscrepancy()">⚠️ 標記工時有出入</button>
         <button class="success" onclick="confirmWorkerMagicSign()">✅ 確認工時無誤並生成核對碼</button>
       </div>
     </div>
@@ -2361,7 +2371,13 @@
       document.getElementById("signModal").classList.add("open");
     }
 
-    function closeSignModal() { document.getElementById("signModal").classList.remove("open"); }
+    function closeSignModal() {
+      document.getElementById("signModal").classList.remove("open");
+      const box = document.getElementById("signDiscrepancyBox");
+      const inp = document.getElementById("signDiscrepancyNote");
+      if (box) box.style.display = "none";
+      if (inp) inp.value = "";
+    }
 
     function copySignWhatsAppText() {
       const b = getActiveBranch();
@@ -2389,6 +2405,40 @@
         hash
       });
       closeSignModal(); saveDB(); render(); showToast(`✅ 已完成電子簽收並寫入 SHA-256 稽核碼 ${hash}`);
+    }
+
+    async function flagEmployeeDiscrepancy() {
+      const box = document.getElementById("signDiscrepancyBox");
+      const inp = document.getElementById("signDiscrepancyNote");
+      if (box && box.style.display === "none") {
+        box.style.display = "block";
+        inp?.focus();
+        return showToast("請填寫工時或薪金差異說明，再按一次「⚠️ 標記工時有出入」提交");
+      }
+      const note = (inp?.value || "").trim();
+      if (!note) {
+        inp?.focus();
+        return showToast("請先輸入工時有出入的原因（例：漏計加班 1.5h）");
+      }
+      const b = getActiveBranch();
+      const e = b.employees.find(x => x.id === signingEmpId);
+      if (!e) return;
+      const signer = (document.getElementById("signerNameInput")?.value || e.name).trim();
+      const ev = evaluateEmployee468(e);
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      const hash = await computeSHA256Short(`FLAG|${b.name}|${e.name}|${cal[5].label}|${note}|${nowHKT}`);
+      e.lastDiscrepancy = { signer, note, time: nowHKT, hash, week: cal[5].label };
+      b.auditLogs.unshift({
+        type: "DISCREPANCY",
+        time: nowHKT,
+        summary: `⚠️ ${e.name}（${signer}）標記 ${cal[5].label} 工時有出入：「${note}」（原紀錄 ${ev.net[5]}h｜4週 ${ev.rolling4Latest}h）`,
+        hash
+      });
+      const waMsg = `【ShiftGuard 468 工時出入核對備忘】\n分店：${b.name}\n員工：${signer}\n週期：${cal[5].label}\n原紀錄淨工時：${ev.net[5]}h（近 4 週 ${ev.rolling4Latest}h）\n標記差異：${note}\n獨立防偽碼：#${hash}\n時間：${nowHKT}\n請雙方核對更正後再重新確認。`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(waMsg).catch(() => {});
+      closeSignModal(); saveDB(); render();
+      showToast(`⚠️ 已記錄工時差異（防偽碼 #${hash}）並複製 WhatsApp 核對訊息！`);
     }
 
     function exportBackupJSON() {
@@ -2655,8 +2705,8 @@
         ? `${logoSvg}<span>ShiftGuard <span style="color:#9a5b13">468</span></span> <span class="pill pro">HK SME Compliance Edition</span> <span class="pill">2026 468 Ordinance Ready</span>`
         : `${logoSvg}<span>ShiftGuard <span style="color:#9a5b13">468</span></span> <span class="pill pro">香港中小企合規版</span> <span class="pill">2026 年 468 新制專用</span>`;
       document.getElementById("brandSub").textContent = en
-        ? "Built for Hong Kong tutoring centres, cafés & retail shops | WhatsApp roster parsing, 468 alerts & payroll audit logs"
-        : "專為香港補習社、餐飲及零售小店而設｜WhatsApp 報更自動計糧、468 合規預警與工時簽收存證";
+        ? "WhatsApp-Native No-App 468 Compliance & Dual-Signed Proof | Built for HK tutoring centres, clinics, cafés & retail"
+        : "WhatsApp 免裝 App 468 合規＋勞資雙簽存證｜專為香港補習社、診所、Café 及零售小店而設";
       document.getElementById("sec1Title").textContent = en
         ? "WhatsApp / Photo / Voice Roster Import"
         : "WhatsApp ／ 手寫更表影相 ／ 語音一鍵匯入";
@@ -3832,6 +3882,31 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(receipt).catch(() => {});
       document.getElementById("workerMagicModal").classList.remove("open");
       showToast(`✅ 勞資雙簽完成！防偽碼 #${dualHash} 已複製，可直接貼回 WhatsApp 留底`);
+    }
+
+    async function flagWorkerMagicDiscrepancy() {
+      if (!currentMagicPayload) return;
+      const box = document.getElementById("workerMagicDiscrepancyBox");
+      const inp = document.getElementById("workerMagicDiscrepancyNote");
+      if (box && box.style.display === "none") {
+        box.style.display = "block";
+        inp?.focus();
+        return showToast("請簡述工時或薪金差異，再按一次「⚠️ 標記工時有出入」生成防偽備忘");
+      }
+      const note = (inp?.value || "").trim();
+      if (!note) {
+        inp?.focus();
+        return showToast("請先輸入差異說明（例：漏計 12/8 加班 2h）");
+      }
+      const signer = (document.getElementById("workerMagicSigner")?.value || currentMagicPayload.emp).trim();
+      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
+      const flagHash = await computeSHA256Short(`FLAG_DUAL|${currentMagicPayload.hash}|${signer}|${note}|${nowHKT}`);
+      const receipt = `【ShiftGuard 468 員工標記工時差異備忘】\n僱主：${currentMagicPayload.shop}\n員工：${signer}\n核對週期：${currentMagicPayload.period}\n原列近 4 週淨工時：${currentMagicPayload.hours4W}h｜薪金：HK$${Number(currentMagicPayload.pay).toLocaleString()}\n⚠️ 標記差異：${note}\n獨立防偽碼：#${flagHash}\n時間：${nowHKT}\n（此紀錄可獨立留存，待雙方核實更正後再重新確認）`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(receipt).catch(() => {});
+      if (box) box.style.display = "none";
+      if (inp) inp.value = "";
+      document.getElementById("workerMagicModal").classList.remove("open");
+      showToast(`⚠️ 已生成獨立差異防偽碼 #${flagHash} 並複製，可直接貼回 WhatsApp 通知僱主核對`);
     }
 
     function printShiftPassportPDF() {
