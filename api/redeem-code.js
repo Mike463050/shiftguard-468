@@ -72,7 +72,14 @@ export default async function handler(req, res) {
     });
   }
 
-  const rawCode = String(req.body?.code || "").trim().toUpperCase();
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch { return res.status(400).json({ valid: false, message: "請求格式無效。" }); }
+  }
+  const rawCode = typeof body?.code === "string" ? body.code.trim().toUpperCase() : "";
+  if (rawCode.length > 64) {
+    return res.status(400).json({ valid: false, message: "啟用碼格式無效。" });
+  }
   if (!rawCode) {
     return res.status(400).json({ valid: false, message: "請輸入 Pro 啟用碼。" });
   }

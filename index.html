@@ -253,9 +253,14 @@
     }
     @media (max-width: 640px) {
       #paywallModal.modal-backdrop { align-items: flex-end; padding: 0; }
-      #paywallModal .modal { border-radius: 18px 18px 0 0; max-height: 92vh; overflow-y: auto; width: 100%; margin: 0; padding: 18px 16px 24px; }
+      #paywallModal .modal { border-radius: 18px 18px 0 0; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; width: 100%; margin: 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); }
+      #paywallModal .plan-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+      #paywallModal .plan-grid button { min-height: 48px; width: 100%; }
+      #signModal .btn-row, #workerMagicModal .btn-row { flex-direction: column-reverse; width: 100%; gap: 8px; }
+      #signModal .btn-row button, #workerMagicModal .btn-row button { width: 100%; min-height: 44px; white-space: normal; }
+      #waImportBanner button { min-height: 44px; flex: 1 1 auto; }
     }
-    .partner-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: #eef6f2; border: 1px solid #b7dfd0; color: #0f4c3a; font-size: 0.78rem; font-weight: 600; }
+    .partner-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 12px; background: #eef6f2; border: 1px solid #b7dfd0; color: #0f4c3a; font-size: 0.78rem; font-weight: 600; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
     .wa-import-banner { display: none; background: #eef6f2; border: 1.5px solid #0f4c3a; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.86rem; line-height: 1.6; }
     .wa-import-banner.show { display: block; }
 
@@ -960,9 +965,9 @@
         免費版上限為 <strong>3 名兼職</strong>。升級按店一口價方案，不限兼職人頭數目，支援 <strong>PayMe</strong>、<strong>AlipayHK（支付寶香港）</strong>及 <strong>FPS 轉數快</strong>。
       </p>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div class="plan-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
         <button id="planMonthlyBtn" class="primary" onclick="selectBillingPlan('monthly')">月費早鳥：HK$168 / 月</button>
-        <button id="planYearlyBtn" onclick="selectBillingPlan('yearly')">Founder 早鳥年費：HK$980 / 年（限首 50 店）</button>
+        <button id="planYearlyBtn" onclick="selectBillingPlan('yearly')">Founder 早鳥年費：HK$980 / 年（慳 51%・限首 50 店）</button>
       </div>
 
       <div style="background:#faf9f6;border:1px solid var(--border-strong);border-radius:12px;padding:14px;margin-bottom:12px;font-size:0.85rem">
@@ -2143,7 +2148,7 @@
         if (!res.ok || !data.valid) {
           return showToast("❌ " + (data.message || "啟用碼無效，請完成轉帳後向 +852 9792 9656 獲取啟用碼"));
         }
-        confirmUpgrade();
+        confirmUpgrade(data);
       } catch (e) {
         showToast("驗證連線失敗，請於 Vercel 雲端版（shiftguard-468.vercel.app）操作");
       }
@@ -2235,16 +2240,18 @@
     function openPaywall() { currentOrderRef = "SG-" + String(Date.now()).slice(-6); const el = document.getElementById("orderRefCode"); if (el) el.textContent = currentOrderRef; document.getElementById("paywallModal").classList.add("open"); }
     function closePaywall() { document.getElementById("paywallModal").classList.remove("open"); }
 
-    function confirmUpgrade() {
+    function confirmUpgrade(data = {}) {
       const b = getActiveBranch();
       b.plan = "pro";
+      b.planTier = data.tier || "pro_monthly";
+      const label = b.planTier === "founder_annual" ? "Founder 早鳥年費版（HK$980/年）" : "HK$168/月按店一口價";
       b.auditLogs.unshift({
         type: "BILLING",
         time: new Date().toLocaleString("zh-HK", { hour12: false }),
-        summary: `分店「${b.name}」已升級為 Pro 版（HK$168/月按店一口價，不限兼職人頭）`,
-        hash: simpleSyncHash(`PRO|${b.id}|${Date.now()}`)
+        summary: `分店「${b.name}」已升級為 Pro 版（${label}，不限兼職人頭）`,
+        hash: simpleSyncHash(`PRO|${b.id}|${b.planTier}|${Date.now()}`)
       });
-      closePaywall(); saveDB(); render(); showToast(`🎉 已升級為 Pro 分店版，解除 ${FREE_PLAN_LIMIT} 人上限！`);
+      closePaywall(); saveDB(); render(); showToast(data.message || `🎉 已升級為 Pro 分店版（${label}），解除 ${FREE_PLAN_LIMIT} 人上限！`);
     }
 
     function advanceWeek() {
@@ -4252,7 +4259,7 @@
 
     // Phase 2 cross-shop pool locked to static roadmap preview (no EAA demo ordering)
 
-    (async () => { loadStoredCloudSession(); await loadDB(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); switchBizTab("overview"); })();
+    (async () => { loadStoredCloudSession(); await loadDB(); if (typeof checkIncomingWaImportHash === "function") await checkIncomingWaImportHash(); checkIncomingSyncHash(); checkIncomingWorkerSignHash(); updateAuthButtonUI(); render(); switchBizTab("overview"); })();
   
     // === Debate & Redesign Upgrades: Risk Filter, Collapsible Calendar, 30s 468 Snapshot ===
     let currentRiskFilter = "all";
@@ -4431,7 +4438,6 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       }
       syncUpgradeWidgetsLang();
       initPartnerCoBrand();
-      checkIncomingWaImportHash();
     })();
 
     // === B2B2B Co-Branded ?partner= Header Badge (Zero Backend Cost) ===
@@ -4461,20 +4467,25 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
     }
 
     async function decodeWaImportToken(token) {
-      if (!token || typeof token !== "string") return null;
-      if (token.startsWith("j1.")) {
-        const bytes = base64UrlToUint8Array(token.slice(3));
-        const text = new TextDecoder("utf-8").decode(bytes);
-        return JSON.parse(text);
-      }
-      if (token.startsWith("z1.") && typeof DecompressionStream === "function") {
-        const bytes = base64UrlToUint8Array(token.slice(3));
-        const ds = new DecompressionStream("deflate-raw");
-        const stream = new Blob([bytes]).stream().pipeThrough(ds);
-        const text = await new Response(stream).text();
-        return JSON.parse(text);
-      }
-      return null;
+      if (!token || typeof token !== "string") return { ok: false, error: "invalid" };
+      try {
+        if (token.startsWith("j1.")) {
+          const bytes = base64UrlToUint8Array(token.slice(3));
+          const text = new TextDecoder("utf-8").decode(bytes);
+          return { ok: true, data: JSON.parse(text) };
+        }
+        if (token.startsWith("z1.")) {
+          if (typeof DecompressionStream !== "function") {
+            return { ok: false, error: "unsupported_browser" };
+          }
+          const bytes = base64UrlToUint8Array(token.slice(3));
+          const ds = new DecompressionStream("deflate-raw");
+          const stream = new Blob([bytes]).stream().pipeThrough(ds);
+          const text = await new Response(stream).text();
+          return { ok: true, data: JSON.parse(text) };
+        }
+      } catch (e) {}
+      return { ok: false, error: "invalid" };
     }
 
     function undoLastWaImport() {
@@ -4500,10 +4511,17 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
         const hash = window.location.hash || "";
         if (!hash.startsWith("#wa_import=")) return;
         const token = hash.slice("#wa_import=".length).split("&")[0].trim();
+        const decoded = await decodeWaImportToken(token);
+        if (!decoded?.ok) {
+          showToast(decoded?.error === "unsupported_browser"
+            ? "⚠️ 此瀏覽器版本不支援解壓縮，請按右上角改用 Safari 或 Chrome 開啟連結"
+            : "⚠️ WhatsApp 排更連結無效或已損毀，請重新傳送更表");
+          return;
+        }
         if (window.history && history.replaceState) {
           history.replaceState(null, "", window.location.pathname + window.location.search);
         }
-        const payload = await decodeWaImportToken(token);
+        const payload = decoded.data;
         if (!payload || !Array.isArray(payload.items) || payload.items.length === 0) return;
 
         const b = getActiveBranch();
@@ -4562,10 +4580,11 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
         render();
 
         // Compute immediate 468 risk tally for persistent confirmation banner
-        let redCount = 0;
+        let redCount = 0, warnCount = 0;
         for (const emp of b.employees) {
           const ev = evaluateEmployee468(emp);
-          if (ev.risk === "triggered" || ev.risk === "qualified") redCount++;
+          if (ev.risk === "qualified") redCount++;
+          else if (ev.risk === "warning") warnCount++;
         }
 
         const banner = document.getElementById("waImportBanner");
@@ -4576,7 +4595,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
           banner.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
               <div>
-                <strong>✅ 已從 WhatsApp AI 助手安全匯入更表（不經伺服器留存）</strong>：新增 <strong>${importedCount}</strong> 人、更新 <strong>${updatedCount}</strong> 人｜目前全店 468 達標／高風險：<strong>${redCount}</strong> 人${proNotice}
+                <strong>✅ 已從 WhatsApp AI 助手安全匯入更表（不經伺服器留存）</strong>：新增 <strong>${importedCount}</strong> 人、更新 <strong>${updatedCount}</strong> 人｜目前全店 468 達標：<strong>${redCount}</strong> 人｜緩衝預警：<strong>${warnCount}</strong> 人${proNotice}
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 <button class="sm" onclick="undoLastWaImport()">↩️ 復原匯入前狀態</button>

@@ -100,7 +100,7 @@ export function redactPII(text) {
     .replace(/(?<!\d)(?:\+?852[-\s]?)?[456789]\d{3}[-\s]?\d{4}(?!\d)/g, "[已遮罩電話]");
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 6500) {
+async function fetchWithTimeout(url, options, timeoutMs = 4500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -153,7 +153,7 @@ export function computeRosterAssessment(rawStaffList) {
       const grossW = Math.max(0, Math.min(168, Number(item?.weekHours) || 0));
       const meal = Math.max(0, Math.min(grossW, Number(item?.mealDeductHours) || 0));
       const netW = round1(Math.max(0, grossW - meal));
-      const hasPrev3 = item?.prev3WeeksHours !== null && item?.prev3WeeksHours !== undefined && Number.isFinite(Number(item.prev3WeeksHours));
+      const hasPrev3 = item?.prev3WeeksHours !== null && item?.prev3WeeksHours !== undefined && Number.isFinite(Number(item.prev3WeeksHours)) && (Number(item.prev3WeeksHours) > 0 || item?.prev3WeeksExplicit === true);
       const prev3 = hasPrev3 ? Math.max(0, Number(item.prev3WeeksHours)) : null;
       const rolling4 = hasPrev3 ? round1(prev3 + netW) : round1(netW * 4);
       const rateProvided = item?.hourlyRate !== null && item?.hourlyRate !== undefined && Number(item.hourlyRate) > 0;
@@ -228,14 +228,16 @@ export function buildWaImportUrl(staffList) {
   const rawToken = "j1." + jsonBuf.toString("base64url");
 
   let bestToken = rawToken;
-  try {
-    const deflated = zlib.deflateRawSync(jsonBuf, { level: 9 });
-    const compToken = "z1." + deflated.toString("base64url");
-    if (compToken.length < rawToken.length) {
-      bestToken = compToken;
+  if ((APP_BASE_URL.length + 11 + rawToken.length) > MAX_IMPORT_URL_CHARS) {
+    try {
+      const deflated = zlib.deflateRawSync(jsonBuf, { level: 9 });
+      const compToken = "z1." + deflated.toString("base64url");
+      if (compToken.length < rawToken.length) {
+        bestToken = compToken;
+      }
+    } catch {
+      // Fallback to j1 raw token
     }
-  } catch {
-    // Fallback to j1 raw token
   }
 
   const fullUrl = `${APP_BASE_URL}#wa_import=${bestToken}`;
@@ -318,7 +320,7 @@ async function callGeminiStructured(parts) {
             responseMimeType: "application/json"
           }
         })
-      }, 6500);
+      }, 4200);
 
       const data = await upstream.json().catch(() => ({}));
       if (upstream.ok) {
@@ -358,7 +360,7 @@ async function fetchWhatsAppMediaBase64(mediaId, maxBytes) {
   const metaResp = await fetchWithTimeout(
     `https://graph.facebook.com/${GRAPH_API_VERSION}/${encodeURIComponent(mediaId)}`,
     { headers: { Authorization: `Bearer ${token}` } },
-    4000
+    2200
   );
   if (!metaResp.ok) return null;
   const metaData = await metaResp.json().catch(() => ({}));
@@ -370,7 +372,7 @@ async function fetchWhatsAppMediaBase64(mediaId, maxBytes) {
   const binResp = await fetchWithTimeout(
     metaData.url,
     { headers: { Authorization: `Bearer ${token}` } },
-    5000
+    2200
   );
   if (!binResp.ok) return null;
   const arrBuf = await binResp.arrayBuffer();
@@ -408,7 +410,7 @@ async function sendWhatsAppReply(toPhone, bodyText) {
       type: "text",
       text: { preview_url: false, body: bodyText.slice(0, 4000) }
     })
-  }, 5000);
+  }, 2500);
   const data = await resp.json().catch(() => ({}));
   return { ok: resp.ok, status: resp.status, data };
 }

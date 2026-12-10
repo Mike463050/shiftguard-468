@@ -39,7 +39,7 @@ function isAllowedOrigin(req) {
     }
   }
   const host = String(req.headers["host"] || "").trim();
-  if (host) {
+  if (/^(shiftguard-468(?:-[a-z0-9-]+)?\.vercel\.app|localhost(?::\d+)?)$/i.test(host)) {
     allowed.add(`https://${host}`);
     allowed.add(`http://${host}`);
   }
