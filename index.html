@@ -2534,11 +2534,14 @@
     function exportCSV() {
       const b = getActiveBranch();
       const cal = get6WeekCalendar(b.currentWeekStart);
-      const headers = ["分店", "兼職姓名", "新入職", "時薪", "扣飯鐘", "額外津貼", ...cal.map(c => `${c.code}(${c.label})淨`), "近4週滾動淨工時", "468狀態", "近4週實發薪金(HK$)", "713福利參考估算", "存證編號", "工時差異標記"];
+      const en = currentLang === "en";
+      const headers = en
+        ? ["Branch", "Staff Name", "New Hire", "Hourly Rate", "Meal Break", "Allowance", ...cal.map(c => `${c.code}(${c.label}) Net`), "4W Rolling Net Hrs", "468 Status", "4W Actual Payroll (HK$)", "Est. Annual 713", "Proof Hash", "Discrepancy Flag"]
+        : ["分店", "兼職姓名", "新入職", "時薪", "扣飯鐘", "額外津貼", ...cal.map(c => `${c.code}(${c.label})淨`), "近4週滾動淨工時", "468狀態", "近4週實發薪金(HK$)", "713福利參考估算", "存證編號", "工時差異標記"].map(h => t(h, h));
       const rows = b.employees.map(e => {
         const ev = evaluateEmployee468(e);
         const discStr = e.lastDiscrepancy ? `⚠️ ${e.lastDiscrepancy.note} (#${e.lastDiscrepancy.hash})` : "";
-        return [b.name, e.name, e.isNewHire ? "是" : "否", e.rate, e.breakPerWeek, e.allowance || 0, ...ev.net, ev.rolling4Latest, ev.statusLabel, ev.actualPayroll, ev.estAnnual713, e.lastSigned?.hash || "未簽收", discStr];
+        return [b.name, e.name, e.isNewHire ? t("是", "Yes") : t("否", "No"), e.rate, e.breakPerWeek, e.allowance || 0, ...ev.net, ev.rolling4Latest, t(ev.statusLabel, ev.statusLabel), ev.actualPayroll, ev.estAnnual713, e.lastSigned?.hash || t("未簽收", "Unsigned"), discStr];
       });
       const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(csvSafeCell).join(",")).join("\n");
       const safeBranch = String(b.name || "branch").replace(/[\\/:*?"<>|]/g, "_");
@@ -2556,13 +2559,14 @@
       const e = b.employees[parseInt(sel.value, 10) || 0];
       if (!e) { document.getElementById("simResult").innerHTML = ""; return; }
       const simH = parseFloat(document.getElementById("simSlider").value);
-      document.getElementById("simHoursLabel").textContent = `${simH} 小時`;
+      document.getElementById("simHoursLabel").textContent = t(`${simH} 小時`, `${simH} hrs`);
       const simRes = evaluateEmployee468(e, simH);
       const cls = simRes.isCC ? "qualified" : (simRes.rolling4Latest >= 60 ? "warning" : "safe");
       const txt = simRes.isCC
-        ? `🔴 W7 排 ${simH}h 將令 W4–W7 滾動合計 ${simRes.rolling4Latest}h，觸發 468 連續性合約`
-        : `🟢 W7 排 ${simH}h 後 W4–W7 滾動合計 ${simRes.rolling4Latest}h，未觸發 468`;
-      document.getElementById("simResult").innerHTML = `<span class="badge ${cls}">${txt}</span><span class="small-note">W4–W6 近 3 週淨工時 ${evaluateEmployee468(e).last3Sum}h｜預計額外時薪 HK$${(simH * e.rate).toLocaleString()}</span>`;
+        ? t(`🔴 W7 排 ${simH}h 將令 W4–W7 滾動合計 ${simRes.rolling4Latest}h，觸發 468 連續性合約`, `🔴 Scheduling ${simH}h in W7 brings W4–W7 rolling total to ${simRes.rolling4Latest}h — triggers 468 continuous contract`)
+        : t(`🟢 W7 排 ${simH}h 後 W4–W7 滾動合計 ${simRes.rolling4Latest}h，未觸發 468`, `🟢 Scheduling ${simH}h in W7 brings W4–W7 rolling total to ${simRes.rolling4Latest}h — stays below 468`);
+      const subTxt = t(`W4–W6 近 3 週淨工時 ${evaluateEmployee468(e).last3Sum}h｜預計額外時薪 HK$${(simH * e.rate).toLocaleString()}`, `W4–W6 3-wk net hours: ${evaluateEmployee468(e).last3Sum}h | Est. extra wages: HK$${(simH * e.rate).toLocaleString()}`);
+      document.getElementById("simResult").innerHTML = `<span class="badge ${cls}">${txt}</span><span class="small-note">${subTxt}</span>`;
     }
 
 
@@ -2598,8 +2602,8 @@
       ["嘅", "的"], ["俾", "给"], ["唔", "不"], ["睇", "看"], ["邊位", "哪位"],
       ["點樣", "怎么"], ["搵出", "找出"], ["隨便", "随便"], ["唔跟", "不按"]
     ];
-    const ZH_TRAD = "僱傭條強積職鐘簽證實補轉數寶勞處舉歸護廣語報開關設帳訂號單員時週匯計萬個裡與為對當後進現點還這會說請給從來經結紀錄統總覽資訊檔額費價錢銀聯銀戶業區權限鎖解驗確無誤錯敗連網線機電郵碼傳送複貼刪改寫載圖掃描縮清範試擬預警紅綠燈險問播報暫停讀講解視學畫演親手廳診舖幫補習社劃算觸發達標緩衝連續約法假年薪均剔除積累計總額增減單雙拆優化演算法則約定動歷區跨備份還原導入導出列印另存審計核對憑證發放啟用開通買賣購續約免費升級版專區條款隱私護衛士盾";
-    const ZH_SIMP = "雇佣条强积职钟签证实补转数宝劳处举归护广语报开关设账订号单员时周汇计万个里与为对当后进现点还这会说请给从来经结纪录统总览资讯档额费价钱银联银户业区权限锁解验确无误错败连网线机电邮码传送复贴删改写载图扫描缩清范试拟预警红绿灯险问播报暂停读讲解视学画演亲手厅诊铺帮补习社划算触发达标缓冲连续约法假年薪均剔除积累计总额增减单双拆优化演算法则约定动历区跨备份还原导入导出列印另存审计核对凭证发放启用开通买卖购续约免费升级版专区条款隐私护卫士盾";
+    const ZH_TRAD = "僱傭條強積職鐘簽證實補轉數寶勞處舉歸護廣語報開關設帳訂號單員時週匯計萬個裡與為對當後進現點還這會說請給從來經結紀錄統總覽資訊檔額費價錢銀聯戶業區權鎖驗確無誤錯敗連網線機電郵碼傳複貼刪寫載圖掃縮範試擬預紅綠燈險問暫讀講視學畫親廳診舖幫習劃觸發達標緩衝續約減雙優則動歷備導審憑啟買賣購級專隱衛體簡製鍵選擇間門輸認準規狀態類項內註頁瀏裝腦話離雲儲編輯篩顯閉謝闆長應務產檻風聲聽識別攝壓毀損遺幣塊張據書冊記舊異議評測許違責擔醫飲師庫運顧訪絡參圍難雜純淨併獨組構樓灣國際節欄掣樂終復換湊偽絕過見細餘稱";
+    const ZH_SIMP = "雇佣条强积职钟签证实补转数宝劳处举归护广语报开关设账订号单员时周汇计万个里与为对当后进现点还这会说请给从来经结纪录统总览资讯档额费价钱银联户业区权锁验确无误错败连网线机电邮码传复贴删写载图扫缩范试拟预红绿灯险问暂读讲视学画亲厅诊铺帮习划触发达标缓冲续约减双优则动历备导审凭启买卖购级专隐卫体简制键选择间门输认准规状态类项内注页浏装脑话离云储编辑筛显闭谢板长应务产槛风声听识别摄压毁损遗币块张据书册记旧异议评测许违责担医饮师库运顾访络参围难杂纯净并独组构楼湾国际节栏键乐终复换凑伪绝过见细余称";
     const ZH_CHAR_MAP = {};
     for (let i = 0; i < Math.min(ZH_TRAD.length, ZH_SIMP.length); i++) {
       ZH_CHAR_MAP[ZH_TRAD[i]] = ZH_SIMP[i];
@@ -2649,7 +2653,8 @@
       "匯出會計出糧 CSV": "Export Payroll CSV", "列印／另存出糧審計包 PDF": "Print / Save Payroll Pack PDF",
       "🔗 複製同步連結": "🔗 Copy Sync Link", "📲 WhatsApp 傳給老闆／店長": "📲 Send via WhatsApp",
       "📥 匯出完整 JSON 備份": "📥 Export Full JSON Backup", "📤 匯入 JSON 備份還原": "📤 Import JSON Backup",
-      "關閉視窗": "Close", "收起": "Dismiss", "↩️ 復原匯入前狀態": "↩️ Undo Import"
+      "關閉視窗": "Close", "收起": "Dismiss", "↩️ 復原匯入前狀態": "↩️ Undo Import",
+      "付款方式：": "Payment Method:", "收款電話號碼：": "Payee Phone:", "應付金額：": "Amount Due:", "專屬訂單編號：": "Order Ref:", "（轉帳備註請填此編號）": "(Include this ref in transfer note)"
     };
 
     function applyUniversalDOMLang() {
@@ -2677,8 +2682,8 @@
         } else if (mode === "zh-CN") {
           node.nodeValue = toZhCN(orig);
         } else {
-          // zh-HK: restore if we previously transformed it
-          if (node.nodeValue !== orig && (STATIC_EN_EXACT[trimmed] || toZhCN(orig) === node.nodeValue)) {
+          // zh-HK: cleanly restore original text node
+          if (node.nodeValue !== orig) {
             node.nodeValue = orig;
           }
         }
@@ -3789,8 +3794,11 @@
       const cal = get6WeekCalendar(b.currentWeekStart);
       const curWeek = cal[selectedImportWeekIdx] || cal[5];
       const dayMap = ensureDayShifts(b);
-      const dayNames = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
-      const lines = [`【${b.name}｜本週兼職更表 ${curWeek.label}】`];
+      const en = currentLang === "en";
+      const dayNames = en
+        ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        : ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
+      const lines = [t(`【${b.name}｜本週兼職更表 ${curWeek.label}】`, `[${b.name} | Weekly Part-Time Roster ${curWeek.label}]`)];
       let hasDaily = false;
       for (let d = 0; d < 7; d++) {
         const iso = addDaysISO(curWeek.start, d);
@@ -3799,22 +3807,22 @@
         if (shifts.length > 0) {
           hasDaily = true;
           const items = shifts.map(s => (s.start && s.end)
-            ? `${s.name} ${s.start}-${s.end}${s.brk > 0 ? `(扣${s.brk}h飯鐘)` : ""}`
-            : `${s.name} ${s.net}h`).join("、");
-          lines.push(`• ${iso.slice(5)} ${dayNames[d]}${hol}：${items}`);
+            ? `${s.name} ${s.start}-${s.end}${s.brk > 0 ? t(`(扣${s.brk}h飯鐘)`, `(-${s.brk}h break)`) : ""}`
+            : `${s.name} ${s.net}h`).join(en ? ", " : "、");
+          lines.push(`• ${iso.slice(5)} ${dayNames[d]}${hol}${en ? ": " : "："}${items}`);
         }
       }
       if (!hasDaily) {
-        lines.push("（本週各同事總排班時數）");
+        lines.push(t("（本週各同事總排班時數）", "(Total scheduled hours this week)"));
         b.employees.forEach(e => {
           const ev = evaluateEmployee468(e);
-          lines.push(`• ${e.name}：本週淨工時 ${ev.net[5]}h`);
+          lines.push(t(`• ${e.name}：本週淨工時 ${ev.net[5]}h`, `• ${e.name}: ${ev.net[5]}h net this week`));
         });
       }
-      lines.push("如有調更請提早於群組通知店長，多謝合作！");
+      lines.push(t("如有調更請提早於群組通知店長，多謝合作！", "Please notify the store manager in this group in advance for any shift swaps. Thank you!"));
       const text = lines.join("\n");
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("✅ 已複製本週 WhatsApp 更表！可直接貼上員工群組"));
+        navigator.clipboard.writeText(text).then(() => showToast(t("✅ 已複製本週 WhatsApp 更表！可直接貼上員工群組", "✅ Weekly WhatsApp roster copied! Ready to paste into staff group.")));
       } else {
         prompt("請複製以下本週 WhatsApp 更表：", text);
       }
@@ -3867,23 +3875,26 @@
     function exportPayrollCSV() {
       const b = getActiveBranch();
       const cal = get6WeekCalendar(b.currentWeekStart);
-      const period = `${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}`;
-      const nowHKT = new Date().toLocaleString("zh-HK", { hour12: false });
-      const headers = ["分店", "結算週期", "兼職姓名", "時薪(HK$)", "近4週原排淨工時", "月底實返微調(±h)", "最終實返總工時", "津貼補水(HK$)", "最終應付薪金(HK$)", "713每日平均工資ADW(HK$)", "468連續性合約狀態", "電子簽收存證碼", "工時差異標記", "匯出時間戳"];
+      const en = currentLang === "en";
+      const period = `${cal[2].start}${en ? " to " : " 至 "}${addDaysISO(cal[5].start, 6)}`;
+      const nowHKT = new Date().toLocaleString(en ? "en-HK" : currentLang, { hour12: false });
+      const headers = en
+        ? ["Branch", "Pay Period", "Staff Name", "Rate (HK$)", "Scheduled 4W Net Hrs", "Actual Adj (±h)", "Final Net Hrs", "Allowance (HK$)", "Final Payroll (HK$)", "713 ADW (HK$)", "468 Contract Status", "E-Sign Proof Hash", "Discrepancy Flag", "Exported At"]
+        : ["分店", "結算週期", "兼職姓名", "時薪(HK$)", "近4週原排淨工時", "月底實返微調(±h)", "最終實返總工時", "津貼補水(HK$)", "最終應付薪金(HK$)", "713每日平均工資ADW(HK$)", "468連續性合約狀態", "電子簽收存證碼", "工時差異標記", "匯出時間戳"].map(h => t(h, h));
       const rows = b.employees.map(e => {
         const ev = evaluateEmployee468(e);
-        const discStr = e.lastDiscrepancy ? `⚠️ ${e.lastDiscrepancy.note} (#${e.lastDiscrepancy.hash})` : "無";
-        return [b.name, period, e.name, e.rate, ev.scheduledNet4W, ev.adjHrs, ev.totalNet4W, e.allowance || 0, ev.actualPayroll, ev.adw713, ev.statusLabel, e.lastSigned?.hash || "待簽收", discStr, nowHKT];
+        const discStr = e.lastDiscrepancy ? `⚠️ ${e.lastDiscrepancy.note} (#${e.lastDiscrepancy.hash})` : t("無", "None");
+        return [b.name, period, e.name, e.rate, ev.scheduledNet4W, ev.adjHrs, ev.totalNet4W, e.allowance || 0, ev.actualPayroll, ev.adw713, t(ev.statusLabel, ev.statusLabel), e.lastSigned?.hash || t("待簽收", "Pending"), discStr, nowHKT];
       });
       const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(csvSafeCell).join(",")).join("\n");
       const safeName = String(b.name || "branch").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40);
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = `ShiftGuard_468_會計出糧審計包_${safeName}_${b.currentWeekStart}.csv`;
+      a.download = en ? `ShiftGuard_468_Payroll_Audit_${safeName}_${b.currentWeekStart}.csv` : t(`ShiftGuard_468_會計出糧審計包_${safeName}_${b.currentWeekStart}.csv`, "");
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("📊 已匯出會計出糧與 468/713 審計 Excel (CSV)！");
+      showToast(t("📊 已匯出會計出糧與 468/713 審計 Excel (CSV)！", "📊 Exported Payroll & 468/713 Audit CSV!"));
     }
 
     function printPayrollPack() {
