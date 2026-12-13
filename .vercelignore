@@ -1,0 +1,4 @@
+.agent/
+scripts/
+*.py
+.DS_Store

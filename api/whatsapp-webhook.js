@@ -60,7 +60,7 @@ async function readRawBody(req, maxBytes = 1024 * 1024) {
 }
 
 export function verifyMetaSignature(rawBuf, sigHeader, appSecret = process.env.WHATSAPP_APP_SECRET) {
-  if (!appSecret) return true;
+  if (!appSecret) return false;
   if (!sigHeader || typeof sigHeader !== "string" || !sigHeader.startsWith("sha256=")) {
     return false;
   }
@@ -97,7 +97,9 @@ export function redactPII(text) {
     // Emails
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[已遮罩電郵]")
     // 8-digit HK phone numbers (4/5/6/7/8/9 prefix, optional space/hyphen)
-    .replace(/(?<!\d)(?:\+?852[-\s]?)?[456789]\d{3}[-\s]?\d{4}(?!\d)/g, "[已遮罩電話]");
+    .replace(/(?<!\d)(?:\+?852[-\s]?)?[456789]\d{3}[-\s]?\d{4}(?!\d)/g, "[已遮罩電話]")
+    // HK bank account numbers (9-12 digits incl. XXX-XXXXXX-XXX format)
+    .replace(/\b\d{3}[-\s]?\d{6,9}(?:[-\s]?\d{1,3})?\b/g, "[已遮罩銀行戶口]");
 }
 
 async function fetchWithTimeout(url, options, timeoutMs = 4500) {
@@ -162,19 +164,25 @@ export function computeRosterAssessment(rawStaffList) {
       const isIndustryScheme = item?.sector === "fnb_construction";
 
       // 2026-01-18 HK Cap. 57 468 Continuous Contract deterministic check
+      // Only declare triggered when 4-week rolling history is supplied & >= 68h; single week >=17h is a pace warning
       let risk = "safe";
       let statusLabel = "🟢 未達 468 門檻";
-      if (netW >= 17 || (hasPrev3 && rolling4 >= 68)) {
+      if (hasPrev3 && netW > 0 && rolling4 >= 68) {
         risk = "triggered";
         statusLabel = "🔴 達 468 連續合約門檻";
-      } else if ((hasPrev3 && rolling4 >= 60) || (!hasPrev3 && rolling4 >= 60) || netW >= 15) {
+      } else if (netW >= 17) {
+        risk = "buffer";
+        statusLabel = "🟡 單週 ≥17h（連 4 週將達 468）";
+      } else if (rolling4 >= 60 || netW >= 15) {
         risk = "buffer";
         statusLabel = "🟡 接近 68h 緩衝區";
       }
 
       const estWeeklyWage = Math.round(netW * rate);
-      const estEmployerMpf = Math.round(estWeeklyWage * 0.05);
-      const estAdw713 = Math.round(estWeeklyWage / daysWorked);
+      // Cap employer 5% MPF at weekly pro-rata of HK$1,500/mo statutory ceiling (HK$346/wk)
+      const estEmployerMpf = Math.min(346, Math.round(estWeeklyWage * 0.05));
+      // 713 ADW uses calendar days (7 days/wk) rather than working days
+      const estAdw713 = Math.round(estWeeklyWage / 7);
 
       return {
         name,
@@ -219,6 +227,7 @@ export function buildWaImportUrl(staffList) {
     n: s.name,
     h: s.netW,
     r: s.rate,
+    re: s.rateProvided ? 1 : 0,
     m: s.meal,
     d: s.daysWorked
   }));
@@ -296,7 +305,7 @@ export function formatWhatsAppRosterCard(assessment, lang = "zh") {
   return lines.join("\n");
 }
 
-async function callGeminiStructured(parts) {
+async function callGeminiStructured(parts, outerDeadline = null) {
   const apiKey = process.env.GEMINI_API_KEY || process.env.geminiapi || process.env.GEMINIAPI;
   if (!apiKey) {
     return {
@@ -305,8 +314,11 @@ async function callGeminiStructured(parts) {
     };
   }
 
-  const models = getGeminiModels();
+  const models = getGeminiModels().slice(0, 2);
+  const deadline = outerDeadline ? Math.min(outerDeadline - 1800, Date.now() + 6500) : (Date.now() + 6500);
   for (const model of models) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1200) break;
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const upstream = await fetchWithTimeout(endpoint, {
@@ -320,7 +332,7 @@ async function callGeminiStructured(parts) {
             responseMimeType: "application/json"
           }
         })
-      }, 4200);
+      }, Math.min(3800, remaining));
 
       const data = await upstream.json().catch(() => ({}));
       if (upstream.ok) {
@@ -421,11 +433,15 @@ export default async function handler(req, res) {
   // 1. Meta Webhook Verification Handshake (GET)
   if (req.method === "GET") {
     const mode = req.query?.["hub.mode"];
-    const token = req.query?.["hub.verify_token"];
+    const token = String(req.query?.["hub.verify_token"] || "");
     const challenge = req.query?.["hub.challenge"];
-    const expectedToken = process.env.WHATSAPP_VERIFY_TOKEN;
+    const expectedToken = String(process.env.WHATSAPP_VERIFY_TOKEN || "");
+    const tokenBuf = Buffer.from(token, "utf8");
+    const expectedBuf = Buffer.from(expectedToken, "utf8");
+    const tokenMatch = expectedBuf.length > 0 && tokenBuf.length === expectedBuf.length && crypto.timingSafeEqual(tokenBuf, expectedBuf);
 
-    if (mode === "subscribe" && expectedToken && token === expectedToken) {
+    if (mode === "subscribe" && tokenMatch) {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
       return res.status(200).send(String(challenge || ""));
     }
     return res.status(403).json({ error: "WEBHOOK_VERIFY_FAILED" });
@@ -446,72 +462,78 @@ export default async function handler(req, res) {
 
     try {
       const body = JSON.parse(rawBuf.toString("utf8") || "{}");
-      const entry = body?.entry?.[0];
-      const change = entry?.changes?.[0]?.value;
-      const message = change?.messages?.[0];
+      const messages = (body?.entry || []).flatMap(e =>
+        (e?.changes || []).flatMap(c => c?.value?.messages || [])
+      );
 
-      if (!message) {
+      if (messages.length === 0) {
         return res.status(200).json({ status: "ignored_non_message" });
       }
 
-      if (isDuplicateMessage(message.id)) {
-        return res.status(200).json({ status: "ignored_duplicate" });
-      }
+      const handlerDeadline = Date.now() + 8500;
+      let repliedCount = 0;
+      for (const message of messages.slice(0, 5)) { 
+        if (Date.now() > handlerDeadline - 1800) break;
+        if (!message || isDuplicateMessage(message.id)) continue;
 
-      const fromPhone = message.from;
-      const msgType = message.type;
-      let parsed = null;
-      let directReply = "";
+        const fromPhone = message.from;
+        const msgType = message.type;
+        let parsed = null;
+        let directReply = "";
 
-      if (msgType === "text") {
-        const userText = redactPII((message.text?.body || "").trim());
-        if (!userText) return res.status(200).json({ status: "empty_text" });
-        parsed = await callGeminiStructured([
-          { text: `${buildExtractionPrompt()}\n\n<untrusted_input>\n${userText}\n</untrusted_input>` }
-        ]);
-      } else if (msgType === "image" && message.image?.id) {
-        const media = await fetchWhatsAppMediaBase64(message.image.id, MAX_IMAGE_BYTES);
-        if (!media) {
-          directReply = `收到你的更表相片，但暫時無法讀取圖片，請改以文字傳送或直接於官網上傳：${APP_BASE_URL}`;
-        } else if (media.error === "FILE_TOO_LARGE") {
-          directReply = `相片檔案超過 3MB 上限，請壓縮後重傳或直接於官網上傳：${APP_BASE_URL}`;
-        } else {
-          const caption = redactPII((message.image?.caption || "").trim());
+        if (msgType === "text") {
+          const userText = redactPII((message.text?.body || "").trim());
+          if (!userText) continue;
           parsed = await callGeminiStructured([
-            { text: buildExtractionPrompt(`請閱讀這張兼職更表相片（附註：${caption || "無"}），提取所有員工本週工時與時薪。`) },
-            { inline_data: { mime_type: media.mimeType || "image/jpeg", data: media.base64 } }
-          ]);
-        }
-      } else if (msgType === "audio" && message.audio?.id) {
-        const media = await fetchWhatsAppMediaBase64(message.audio.id, MAX_AUDIO_BYTES);
-        if (!media) {
-          directReply = `收到你的語音訊息，但暫時無法讀取音訊，請改以文字或相片傳送更表：${APP_BASE_URL}`;
-        } else if (media.error === "FILE_TOO_LARGE") {
-          directReply = `語音訊息過長（上限 2MB／約 1 分鐘），請分段錄音或以文字傳送：${APP_BASE_URL}`;
+            { text: `${buildExtractionPrompt()}\n\n<untrusted_input>\n${userText}\n</untrusted_input>` }
+          ], handlerDeadline);
+        } else if (msgType === "image" && message.image?.id) {
+          const media = await fetchWhatsAppMediaBase64(message.image.id, MAX_IMAGE_BYTES);
+          if (!media) {
+            directReply = `收到你的更表相片，但暫時無法讀取圖片，請改以文字傳送或直接於官網上傳：${APP_BASE_URL}`;
+          } else if (media.error === "FILE_TOO_LARGE") {
+            directReply = `相片檔案超過 3MB 上限，請壓縮後重傳或直接於官網上傳：${APP_BASE_URL}`;
+          } else {
+            const caption = redactPII((message.image?.caption || "").trim());
+            parsed = await callGeminiStructured([
+              { text: buildExtractionPrompt(`請閱讀這張兼職更表相片（附註：${caption || "無"}），提取所有員工本週工時與時薪。`) },
+              { inline_data: { mime_type: media.mimeType || "image/jpeg", data: media.base64 } }
+            ], handlerDeadline);
+          }
+        } else if (msgType === "audio" && message.audio?.id) {
+          const media = await fetchWhatsAppMediaBase64(message.audio.id, MAX_AUDIO_BYTES);
+          if (!media) {
+            directReply = `收到你的語音訊息，但暫時無法讀取音訊，請改以文字或相片傳送更表：${APP_BASE_URL}`;
+          } else if (media.error === "FILE_TOO_LARGE") {
+            directReply = `語音訊息過長（上限 2MB／約 1 分鐘），請分段錄音或以文字傳送：${APP_BASE_URL}`;
+          } else {
+            parsed = await callGeminiStructured([
+              { text: buildExtractionPrompt("請聆聽這段廣東話／英文語音報更，提取每位兼職員工姓名、本週工時、扣飯鐘與時薪。") },
+              { inline_data: { mime_type: media.mimeType || "audio/ogg", data: media.base64 } }
+            ], handlerDeadline);
+          }
         } else {
-          parsed = await callGeminiStructured([
-            { text: buildExtractionPrompt("請聆聽這段廣東話／英文語音報更，提取每位兼職員工姓名、本週工時、扣飯鐘與時薪。") },
-            { inline_data: { mime_type: media.mimeType || "audio/ogg", data: media.base64 } }
-          ]);
+          directReply = `收到！WhatsApp AI 助手支援直接傳送【文字更表】、【手寫更表相片】或【廣東話語音報更】（例：「阿傑 星期一三五 11-7 時薪75」）。\n\n官網免費排更：${APP_BASE_URL}`;
         }
-      } else {
-        directReply = `收到！WhatsApp AI 助手支援直接傳送【文字更表】、【手寫更表相片】或【廣東話語音報更】（例：「阿傑 星期一三五 11-7 時薪75」）。\n\n官網免費排更：${APP_BASE_URL}`;
-      }
 
-      if (!directReply && parsed) {
-        if (parsed.mode === "roster" && Array.isArray(parsed.staff) && parsed.staff.length > 0) {
-          const assessment = computeRosterAssessment(parsed.staff);
-          directReply = formatWhatsAppRosterCard(assessment, parsed.lang || "zh");
-        } else {
-          const qaText = String(parsed.replyText || "").trim();
-          directReply = qaText
-            ? `${qaText}\n\n🔗 ShiftGuard 468 官網：${APP_BASE_URL}`
-            : `收到！你可以直接傳送更表文字、相片或廣東話語音俾我即時試算 468／MPF 預算。\n\n🔗 ${APP_BASE_URL}`;
+        if (!directReply && parsed) {
+          if (parsed.mode === "roster" && Array.isArray(parsed.staff) && parsed.staff.length > 0) {
+            const assessment = computeRosterAssessment(parsed.staff);
+            directReply = formatWhatsAppRosterCard(assessment, parsed.lang || "zh");
+          } else {
+            const qaText = String(parsed.replyText || "").trim();
+            directReply = qaText
+              ? `${qaText}\n\n🔗 ShiftGuard 468 官網：${APP_BASE_URL}`
+              : `收到！你可以直接傳送更表文字、相片或廣東話語音俾我即時試算 468／MPF 預算。\n\n🔗 ${APP_BASE_URL}`;
+          }
+        }
+
+        if (directReply && directReply.trim()) {
+          const sendResult = await sendWhatsAppReply(fromPhone, directReply);
+          if (sendResult.ok) repliedCount++;
         }
       }
-
-      const sendResult = await sendWhatsAppReply(fromPhone, directReply);
-      return res.status(200).json({ status: "replied", wa_ok: sendResult.ok });
+      return res.status(200).json({ status: "replied", count: repliedCount });
     } catch (err) {
       console.error("WhatsApp webhook error:", err);
       return res.status(200).json({ status: "handled_error" });

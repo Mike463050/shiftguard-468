@@ -112,13 +112,18 @@ export default async function handler(req, res) {
     });
   }
 
+  const isPartner = rawCode.startsWith("PARTNER-");
   const isAnnual = rawCode.startsWith("ANNUAL-") || rawCode.startsWith("FOUNDER-");
+  const tier = isPartner ? "partner_monthly" : isAnnual ? "founder_annual" : "pro_monthly";
   return res.status(200).json({
     valid: true,
     plan: "pro",
-    tier: isAnnual ? "founder_annual" : "pro_monthly",
-    message: isAnnual
-      ? "驗證成功！已開通 Founder 年費 Pro 分店版（全年無限合規排更與出糧存證）。"
-      : "驗證成功！已開通 Pro 分店版。"
+    tier,
+    multiBranch: isPartner,
+    message: isPartner
+      ? "驗證成功！已開通合作夥伴多店 Pro 專屬版。"
+      : isAnnual
+        ? "驗證成功！已開通 Founder 年費 Pro 分店版（全年無限合規排更與出糧存證）。"
+        : "驗證成功！已開通 Pro 分店版。"
   });
 }
