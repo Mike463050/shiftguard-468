@@ -185,7 +185,7 @@ export function computeRosterAssessment(rawStaffList) {
         risk = "buffer";
         statusKey = "pace17";
         statusLabel = "🟡 單週 ≥17h（連 4 週將達 468）";
-      } else if (rolling4 >= 60 || netW >= 15) {
+      } else if (rolling4 >= 60) {
         risk = "buffer";
         statusKey = "buffer";
         statusLabel = "🟡 接近 68h 緩衝區";
