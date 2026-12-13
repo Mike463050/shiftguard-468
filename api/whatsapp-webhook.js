@@ -215,7 +215,7 @@ export function computeRosterAssessment(rawStaffList) {
         estAdw713
       };
     })
-    .filter(s => s.netW > 0);
+    .filter(s => s.netW > 0 || (s.hasPrev3 && s.rolling4 > 0));
 
   const riskRank = { triggered: 0, buffer: 1, safe: 2 };
   cleaned.sort((a, b) => (riskRank[a.risk] - riskRank[b.risk]) || (b.netW - a.netW));
