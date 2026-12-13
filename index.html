@@ -802,7 +802,8 @@
       display: none;
     }
     @media (max-width: 640px) {
-      body { padding-bottom: 74px; }
+      body { padding-bottom: 74px; overflow-x: clip; touch-action: manipulation; }
+      input, select, textarea { font-size: 16px !important; }
       .sg-cliff-hero { padding: 13px; }
       .sg-cliff-right { width: 100%; }
       .sg-cliff-cta { width: 100%; text-align: center; }
@@ -1305,6 +1306,9 @@
 
       <div class="sg-pay-urgency" id="payUrgencyPill">
         🔥 Talenox 免費版將於 2026 年 12 月 31 日退場，MPF 全自由行首階段於 12 月 21 日實施——鎖定按店一口價 HK$168/月（不限兼職人頭），比按人頭計薪軟件慳逾 60%。
+      </div>
+      <div class="sg-credit-note" id="payRoiAnchor" style="background:#fefce8;border-color:#fde047;color:#854d0e">
+        📊 <strong>2027 潛在法定撥備試算：</strong>本店涉 468 員工預估年假及法定假日風險約 <strong>HK$0</strong>（用 HK$388 審計包即可預先備妥 s.49A 紀錄，比傳統 HR 軟件年費 HK$3,600+ 慳逾 89%）。
       </div>
 
       <div class="plan-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
@@ -2490,10 +2494,27 @@
     }
 
     function copyPayPhone() {
+      const done = () => showToast(currentLang === "en" ? `Copied payment number: ${PAY_PHONE}` : t(`已複製收款電話：${PAY_PHONE}`, ""));
+      const fb = () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = PAY_PHONE;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;opacity:0;left:-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          document.execCommand("copy");
+          ta.remove();
+          done();
+        } catch (e) {
+          prompt(currentLang === "en" ? "Copy payment phone number:" : "請複製收款電話號碼：", PAY_PHONE);
+        }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(PAY_PHONE).then(() => showToast(`已複製收款電話：${PAY_PHONE}`));
+        navigator.clipboard.writeText(PAY_PHONE).then(done).catch(fb);
       } else {
-        prompt("請複製收款電話號碼：", PAY_PHONE);
+        fb();
       }
     }
 
@@ -4287,7 +4308,8 @@
         grandPay += ev.actualPayroll;
         return `<tr><td>${escapeHtml(e.name)}</td><td>HK$${e.rate}</td><td>${ev.scheduledNet4W}h</td><td>${ev.adjHrs >= 0 ? "+" + ev.adjHrs : ev.adjHrs}h</td><td><strong>${ev.totalNet4W}h</strong></td><td>HK$${e.allowance || 0}</td><td><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></td><td>HK$${ev.adw713}</td><td>${escapeHtml(ev.statusLabel)}</td><td>${escapeHtml(e.lastSigned?.hash || "待簽收")}</td></tr>`;
       }).join("");
-      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 出糧及勞工處合規審計糧單</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:28px;color:#14171a;line-height:1.6}h1{font-size:1.35rem;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:0.86rem}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.meta{font-size:0.84rem;color:#475569;margin-bottom:12px}.foot{margin-top:20px;font-size:0.8rem;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜兼職出糧及 468/713 合規審計報表</h1><div class="meta">結算週期：${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}｜報表產生時間（HKT）：${nowHKT}｜總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></div><table><thead><tr><th>兼職姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 合規狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="foot">本報表由 ShiftGuard 468（https://shiftguard-468.vercel.app/）依《僱傭條例》468 連續性合約、713 平均日薪及第 49A 條（2026-05-01 起工時紀錄上限 HK$17,600/月）生成；僅供預算與核對參考，並非正式法律或會計意見，如有爭議請諮詢香港執業律師或勞工處。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      const docHash = simpleSyncHash(`AUDIT|${b.name}|${cal[2].start}|${grandPay}|${b.employees.length}`);
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 Cap. 57 審計糧單</title><style>@page{size:A4 portrait;margin:12mm 14mm}body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:12px;color:#111827;line-height:1.5;font-variant-numeric:tabular-nums}h1{font-size:1.28rem;margin:0 0 4px;letter-spacing:0.01em}.sub-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#374151;border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:10px}.br-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.8rem;margin-bottom:10px;background:#f9fafb;border:1px solid #d1d5db;padding:8px 10px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.8rem}thead{display:table-header-group}tr,.sig-block{break-inside:avoid}th,td{border:1px solid #374151;padding:6px 7px;text-align:left}th{background:#f3f4f6;font-weight:700}.sig-block{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:0.78rem}.sig-box{border:1px solid #9ca3af;padding:10px;min-height:68px}.foot{margin-top:14px;font-size:0.74rem;color:#4b5563;border-top:1px solid #d1d5db;padding-top:8px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜香港《僱傭條例》Cap. 57 468/713 審計紀錄</h1><div class="sub-bar"><span>結算週期：<strong>${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}</strong></span><span>總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></span><span>報表核驗碼：<strong>#${docHash}</strong>｜${nowHKT}</span></div><div class="br-row"><div>商業登記證號碼 BR No.（離線手填）：______________________</div><div>Cap. 57 s.49A 備忘：月薪低於 <strong>HK$17,600</strong> 須保存總工時紀錄（2026-05-01 起生效，保留 12 個月）</div></div><table><thead><tr><th>兼職代號／姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="sig-block"><div class="sig-box"><strong>僱主／負責人核實簽署</strong><br/><br/>簽署／公司印章：______________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>會計／核數複核（選填）</strong><br/><br/>複核人：______________________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>零私隱離線補充欄（s.49A）</strong><br/>法定全名／HKID 尾4位由僱主離線存檔，本系統雲端零留存。</div></div><div class="foot">本報表由 ShiftGuard 468（https://shiftguard-468.vercel.app/）免費生成，依《僱傭條例》468 連續性合約、713 平均日薪及第 49A 條（月薪上限 HK$17,600）試算；僅供預算與核對參考，並非正式法律或會計意見。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
     }
 
@@ -5477,6 +5499,12 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
         `Est. Statutory Reserve (${qualCount} Staff)`
       );
       setTxt("sgCliffReserveVal", "HK$" + totalAnnualReserve.toLocaleString(), "HK$" + totalAnnualReserve.toLocaleString());
+      const roiMult = totalAnnualReserve > 0 ? (totalAnnualReserve / 388).toFixed(1) : "0";
+      setHtml(
+        "payRoiAnchor",
+        `📊 <strong>2027 潛在法定撥備試算：</strong>本店涉 468 員工（${qualCount}人）預估法定年假／假日風險約 <strong>HK$${totalAnnualReserve.toLocaleString()}</strong>${totalAnnualReserve > 0 ? `（為 HK$388 審計包的 ${roiMult} 倍）` : ""}，比傳統 HR 軟件年費 HK$3,600+ 慳逾 89%。`,
+        `📊 <strong>2027 Statutory Exposure:</strong> Your ${qualCount} 468-tracked staff carry ~<strong>HK$${totalAnnualReserve.toLocaleString()}</strong> in annual leave/holiday exposure${totalAnnualReserve > 0 ? ` (${roiMult}× the HK$388 Audit Pack)` : ""} — save 89%+ vs HK$3,600+/yr legacy HR suites.`
+      );
       setTxt("sgCliffCtaBtn", "📦 HK$388 年底 713 審計包", "📦 HK$388 Year-End Audit Pack");
 
       // Paywall urgency & add-ons localization
