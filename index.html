@@ -570,7 +570,7 @@
             <button id="printHeaderBtn" onclick="closeNavMenus();window.print()">列印／另存 PDF</button>
           </div>
         </div>
-        <button id="langBtn" onclick="toggleLang()" style="font-weight:600">🌐 English</button>
+        <select id="langSelect" onchange="setLang(this.value)" aria-label="Language" style="font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:0.82rem"><option value="zh-HK">🌐 繁體中文 (HK)</option><option value="en">🌐 English</option><option value="zh-CN">🌐 简体中文</option></select>
         <div class="nav-dropdown" id="ddSettings">
           <button id="ddSettingsBtn" onclick="toggleNavMenu('ddSettings')">帳號與設定 ▾</button>
           <div class="nav-menu">
@@ -781,6 +781,7 @@
         <div class="btn-row" style="align-items:center">
           <select id="voiceAccentSelect" onchange="updateVoiceHint()" style="font-size:0.78rem;padding:5px 8px">
             <option value="zh-HK">🇭🇰 廣東話（自然人聲優先）</option>
+            <option value="zh-CN">🇨🇳 普通话 / 简体中文</option>
             <option value="en-GB">🇬🇧 English (British Accent)</option>
             <option value="en-US">🇺🇸 English (American Accent)</option>
           </select>
@@ -2134,9 +2135,11 @@
       const acct = currentUserEmail || "訪客帳號";
       let partnerRef = "direct";
       try { partnerRef = localStorage.getItem("sg_partner_ref") || "direct"; } catch (e) {}
-      const msg = `【ShiftGuard 468 Pro 付款核實】\n分店：${b.name}\n帳號：${acct}\n合作夥伴來源：${partnerRef}\n方案：${amt}\n付款方式：${selectedPayMethod}（收款號碼 ${PAY_PHONE}）\n訂單編號：${currentOrderRef}\n轉帳參考編號：${txRef}\n請核實收款並發放 Pro 啟用碼，謝謝！`;
+      const msg = currentLang === "en"
+        ? `[ShiftGuard 468 Pro Payment Verification]\nShop: ${b.name}\nAccount: ${acct}\nPartner Ref: ${partnerRef}\nPlan: ${amt}\nMethod: ${selectedPayMethod} (${PAY_PHONE})\nOrder Ref: ${currentOrderRef}\nTransfer Ref: ${txRef}\nPlease verify payment and issue my Pro activation code. Thank you!`
+        : t(`【ShiftGuard 468 Pro 付款核實】\n分店：${b.name}\n帳號：${acct}\n合作夥伴來源：${partnerRef}\n方案：${amt}\n付款方式：${selectedPayMethod}（收款號碼 ${PAY_PHONE}）\n訂單編號：${currentOrderRef}\n轉帳參考編號：${txRef}\n請核實收款並發放 Pro 啟用碼，謝謝！`, "");
       window.open(`https://wa.me/${PAY_PHONE_DIGITS}?text=${encodeURIComponent(msg)}`, "_blank");
-      showToast("已開啟 WhatsApp 傳送付款憑證至 +852 9792 9656！");
+      showToast(t("已開啟 WhatsApp 傳送付款憑證至 +852 9792 9656！", "Opened WhatsApp to send payment receipt to +852 9792 9656!"));
     }
 
     async function activateProWithCode() {
@@ -2146,7 +2149,7 @@
         const res = await fetch("/api/redeem-code", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code })
+          body: JSON.stringify({ code, lang: currentLang })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.valid) {
@@ -2342,7 +2345,8 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               rawText: textForAI,
-              existingStaffNames: b.employees.map(e => e.name)
+              existingStaffNames: b.employees.map(e => e.name),
+              lang: currentLang
             })
           });
           const data = await resp.json().catch(() => ({}));
@@ -2563,8 +2567,164 @@
 
 
 
-    // === 雙語切換（繁體中文 zh-HK / English en）＋ AI 語音播報（Text-to-Speech） ===
-    let currentLang = "zh";
+    // === 全球多語言引擎（繁體中文 zh-HK / English en / 简体中文 zh-CN）＋ AI 語音播報 ===
+    function normalizeAppLang(raw) {
+      const s = String(raw || "").toLowerCase().trim();
+      if (s === "en" || s.startsWith("en-")) return "en";
+      if (s === "zh-cn" || s === "zh-sg" || s.includes("hans")) return "zh-CN";
+      return "zh-HK";
+    }
+    function detectInitialLang() {
+      try {
+        const saved = localStorage.getItem("sg_lang");
+        if (saved) return normalizeAppLang(saved);
+      } catch (e) {}
+      try {
+        const nav = (typeof navigator !== "undefined" && (navigator.language || (navigator.languages && navigator.languages[0]))) || "";
+        if (nav) return normalizeAppLang(nav);
+      } catch (e) {}
+      return "zh-HK";
+    }
+    let currentLang = detectInitialLang();
+
+    const ZH_CN_PHRASES = [
+      ["僱傭條例", "雇佣条例"], ["強積金", "强积金"], ["兼職", "兼职"], ["更表", "排班表"],
+      ["出糧", "发薪"], ["飯鐘", "饭钟"], ["簽收", "签收"], ["存證", "存证"],
+      ["實返", "实返"], ["射波", "临时请假"], ["頂更", "顶班"], ["替更", "替班"],
+      ["補水", "补贴"], ["轉數快", "转数快"], ["支付寶香港", "支付宝香港"], ["勞工處", "劳工处"],
+      ["舉證", "举证"], ["稽核", "审计"], ["歸檔", "归档"], ["護照", "护照"],
+      ["廣東話", "粤语"], ["語音報更", "语音报班"], ["間舖", "门店"], ["人頭", "人数"],
+      ["影手寫", "拍手写"], ["入機", "录入"], ["撳", "点"], ["喺", "在"],
+      ["嘅", "的"], ["俾", "给"], ["唔", "不"], ["睇", "看"], ["邊位", "哪位"],
+      ["點樣", "怎么"], ["搵出", "找出"], ["隨便", "随便"], ["唔跟", "不按"]
+    ];
+    const ZH_TRAD = "僱傭條強積職鐘簽證實補轉數寶勞處舉歸護廣語報開關設帳訂號單員時週匯計萬個裡與為對當後進現點還這會說請給從來經結紀錄統總覽資訊檔額費價錢銀聯銀戶業區權限鎖解驗確無誤錯敗連網線機電郵碼傳送複貼刪改寫載圖掃描縮清範試擬預警紅綠燈險問播報暫停讀講解視學畫演親手廳診舖幫補習社劃算觸發達標緩衝連續約法假年薪均剔除積累計總額增減單雙拆優化演算法則約定動歷區跨備份還原導入導出列印另存審計核對憑證發放啟用開通買賣購續約免費升級版專區條款隱私護衛士盾";
+    const ZH_SIMP = "雇佣条强积职钟签证实补转数宝劳处举归护广语报开关设账订号单员时周汇计万个里与为对当后进现点还这会说请给从来经结纪录统总览资讯档额费价钱银联银户业区权限锁解验确无误错败连网线机电邮码传送复贴删改写载图扫描缩清范试拟预警红绿灯险问播报暂停读讲解视学画演亲手厅诊铺帮补习社划算触发达标缓冲连续约法假年薪均剔除积累计总额增减单双拆优化演算法则约定动历区跨备份还原导入导出列印另存审计核对凭证发放启用开通买卖购续约免费升级版专区条款隐私护卫士盾";
+    const ZH_CHAR_MAP = {};
+    for (let i = 0; i < Math.min(ZH_TRAD.length, ZH_SIMP.length); i++) {
+      ZH_CHAR_MAP[ZH_TRAD[i]] = ZH_SIMP[i];
+    }
+    function toZhCN(str) {
+      if (typeof str !== "string" || !str) return str;
+      let out = str;
+      for (const [tr, sm] of ZH_CN_PHRASES) {
+        if (out.includes(tr)) out = out.split(tr).join(sm);
+      }
+      let res = "";
+      for (let i = 0; i < out.length; i++) {
+        res += ZH_CHAR_MAP[out[i]] || out[i];
+      }
+      return res;
+    }
+    function t(zhHK, enStr, zhCN) {
+      if (currentLang === "en") return enStr;
+      if (currentLang === "zh-CN") return zhCN != null ? zhCN : toZhCN(zhHK);
+      return zhHK;
+    }
+    const _origTextNodes = new WeakMap();
+    const _origPlaceholders = new WeakMap();
+    const _origModalHtml = new WeakMap();
+
+    const STATIC_EN_EXACT = {
+      "登入": "Sign In", "免費註冊": "Sign Up Free", "登出目前帳號": "Sign Out",
+      "公司／分店名稱：": "Company / Shop Name:", "電郵地址（Email）：": "Email Address:",
+      "密碼（至少 6 位，經加密雜湊儲存）：": "Password (min 6 chars, salted hash):",
+      "關閉": "Close", "立即登入": "Sign In Now", "取消": "Cancel",
+      "月費早鳥：HK$168 / 月": "Early Bird Monthly: HK$168 / mo",
+      "Founder 早鳥年費：HK$980 / 年（慳 51%・限首 50 店）": "Founder Yearly: HK$980 / yr (Save 51% · First 50 Shops)",
+      "AlipayHK 支付寶": "AlipayHK", "FPS 轉數快": "FPS (HK)",
+      "📋 複製號碼": "📋 Copy Number", "📲 WhatsApp 傳憑證": "📲 Send Receipt via WhatsApp",
+      "🔓 驗證並開通 Pro": "🔓 Verify & Activate Pro",
+      "步驟 1：完成 PayMe / AlipayHK 轉帳後，輸入轉帳參考編號並傳送憑證核實：": "Step 1: After PayMe / AlipayHK / FPS transfer, enter your transfer ref and send receipt:",
+      "步驟 2：核實收款後，輸入管理員發放的 Pro 啟用碼即時解鎖不限人頭：": "Step 2: Enter the Pro activation code issued after verification to unlock unlimited staff:",
+      "✍️ 兼職員工電子簽收確認": "✍️ Part-Time Staff E-Sign Confirmation",
+      "員工輸入全名作排班核對簽收：": "Enter staff full name to confirm hours:",
+      "⚠️ 請簡述工時或薪金出入（會寫入防偽存證並複製回傳訊息）：": "⚠️ Describe any hours or pay discrepancy (recorded in audit log & copied for WhatsApp):",
+      "複製 WhatsApp 確認文字": "Copy WhatsApp Confirmation",
+      "⚠️ 標記工時有出入": "⚠️ Flag Discrepancy",
+      "✅ 確認工時無誤並建立存證": "✅ Confirm Hours & Create Proof",
+      "📅 新增當日排班": "📅 Add Shift for This Date",
+      "選擇員工：": "Select Staff:", "開始時間": "Start Time", "結束時間": "End Time",
+      "扣飯鐘 (h)": "Meal Break (h)", "新增班次": "Add Shift",
+      "匯出會計出糧 CSV": "Export Payroll CSV", "列印／另存出糧審計包 PDF": "Print / Save Payroll Pack PDF",
+      "🔗 複製同步連結": "🔗 Copy Sync Link", "📲 WhatsApp 傳給老闆／店長": "📲 Send via WhatsApp",
+      "📥 匯出完整 JSON 備份": "📥 Export Full JSON Backup", "📤 匯入 JSON 備份還原": "📤 Import JSON Backup",
+      "關閉視窗": "Close", "收起": "Dismiss", "↩️ 復原匯入前狀態": "↩️ Undo Import"
+    };
+
+    function applyUniversalDOMLang() {
+      if (typeof document === "undefined" || !document.body) return;
+      const mode = currentLang;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent) continue;
+        const tag = parent.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") continue;
+        if (parent.closest && parent.closest("#langSelect")) continue;
+        const raw = node.nodeValue;
+        if (!raw || !raw.trim()) continue;
+        if (!_origTextNodes.has(node)) {
+          _origTextNodes.set(node, raw);
+        }
+        const orig = _origTextNodes.get(node);
+        const trimmed = orig.trim();
+        if (mode === "en") {
+          if (STATIC_EN_EXACT[trimmed]) {
+            node.nodeValue = orig.replace(trimmed, STATIC_EN_EXACT[trimmed]);
+          }
+        } else if (mode === "zh-CN") {
+          node.nodeValue = toZhCN(orig);
+        } else {
+          // zh-HK: restore if we previously transformed it
+          if (node.nodeValue !== orig && (STATIC_EN_EXACT[trimmed] || toZhCN(orig) === node.nodeValue)) {
+            node.nodeValue = orig;
+          }
+        }
+      }
+      // Placeholders
+      const waInput = document.getElementById("waInput");
+      if (waInput) {
+        if (!_origPlaceholders.has(waInput)) _origPlaceholders.set(waInput, waInput.placeholder);
+        const origPh = _origPlaceholders.get(waInput);
+        if (mode === "en") {
+          waInput.placeholder = "Paste any roster format or casual message in ANY language (English, Cantonese, Mandarin, Indonesian, Tagalog, Nepali, etc.), or click 'Scan Roster Photo':\n• Standard: Miss Chan: Mon Wed Fri 15:30-20:30 break 0.5h\n• Casual: Kevin Tue Thu 2pm-8pm, Amy Sat 10-6";
+        } else if (mode === "zh-CN") {
+          waInput.placeholder = toZhCN(origPh);
+        } else {
+          waInput.placeholder = origPh;
+        }
+      }
+      const demoBannerDiv = document.querySelector("#demoBanner > div");
+      if (demoBannerDiv) {
+        if (!_origModalHtml.has(demoBannerDiv)) _origModalHtml.set(demoBannerDiv, demoBannerDiv.innerHTML);
+        if (mode === "en") {
+          demoBannerDiv.innerHTML = "<strong>👋 Previewing sample shop (Mong Kok Starlight Tutoring)</strong> — Want to use your own shop? Click the button to clear samples and paste your WhatsApp roster.";
+        } else if (mode === "zh-CN") {
+          demoBannerDiv.innerHTML = toZhCN(_origModalHtml.get(demoBannerDiv));
+        } else {
+          demoBannerDiv.innerHTML = _origModalHtml.get(demoBannerDiv);
+        }
+      }
+      document.querySelectorAll("input[placeholder]").forEach(inp => {
+        if (!_origPlaceholders.has(inp)) _origPlaceholders.set(inp, inp.placeholder);
+        const orig = _origPlaceholders.get(inp);
+        if (mode === "en") {
+          const phMap = {
+            "例如：旺角星光補習中心": "e.g. Mong Kok Starlight Tutoring",
+            "輸入轉帳參考編號（如 PM123456）": "Enter transfer ref (e.g. PM123456)",
+            "輸入 Pro 啟用碼": "Enter Pro activation code",
+            "例：星期三加班多返 1.5h／未計法定假日": "e.g. Worked 1.5h overtime on Wed / statutory holiday missing"
+          };
+          if (phMap[orig]) inp.placeholder = phMap[orig];
+        } else if (mode === "zh-CN") {
+          inp.placeholder = toZhCN(orig);
+        } else {
+          inp.placeholder = orig;
+        }
+      });
+    }
     let lastAdvisorPlainZh = "";
     let lastAdvisorPlainEn = "";
 
@@ -2755,16 +2915,36 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function toggleLang() {
-      currentLang = currentLang === "zh" ? "en" : "zh";
+    function setLang(lang) {
+      currentLang = normalizeAppLang(lang);
+      try { localStorage.setItem("sg_lang", currentLang); } catch (e) {}
       applyLanguageUI();
       render();
-      showToast(currentLang === "en" ? "Switched to English mode (Times New Roman)" : "已切換為繁體中文（宋體）");
+      showToast(
+        currentLang === "en"
+          ? "Switched to English"
+          : (currentLang === "zh-CN" ? "已切换为简体中文" : "已切換為繁體中文（香港）")
+      );
+    }
+
+    function toggleLang() {
+      const order = ["zh-HK", "en", "zh-CN"];
+      const next = order[(order.indexOf(currentLang) + 1) % order.length];
+      setLang(next);
     }
 
     function applyLanguageUI() {
       const en = currentLang === "en";
-      document.getElementById("langBtn").textContent = en ? "🌐 繁體中文" : "🌐 English";
+      if (typeof document !== "undefined") {
+        document.documentElement.lang = currentLang;
+        document.title = en
+          ? "ShiftGuard 468 — HK Part-Time 468 Compliance & Payroll"
+          : (currentLang === "zh-CN"
+            ? "ShiftGuard 468 — 香港兼职 468 合规与排班发薪"
+            : "ShiftGuard 468 — 香港中小企兼職 468 合規＋勞資雙簽存證");
+      }
+      const langSel = document.getElementById("langSelect");
+      if (langSel) langSel.value = currentLang;
       const logoSvg = `<svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0"><rect width="64" height="64" rx="14" fill="#f6f5f1" stroke="#e5e2d9" stroke-width="2"/><path d="M32 10A22 22 0 0 0 18 49" fill="none" stroke="#c5923e" stroke-width="3.2" stroke-linecap="round"/><path d="M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z" fill="#ffffff" stroke="#0f4c3a" stroke-width="3.8" stroke-linejoin="round"/><path d="M32 23V33L39 29M32 33L26 29" fill="none" stroke="#c5923e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       document.getElementById("brandTitle").innerHTML = en
         ? `${logoSvg}<span>ShiftGuard <span style="color:#9a5b13">468</span></span> <span class="pill pro">HK SME Compliance Edition</span> <span class="pill">2026 468 Ordinance Ready</span>`
@@ -2801,8 +2981,9 @@
       document.getElementById("stopTtsBtn").textContent = en ? "⏹ Stop" : "⏹ 停止";
       const va = document.getElementById("voiceAccentSelect");
       if (va) {
-        if (en && va.value === "zh-HK") va.value = "en-GB";
-        if (!en && va.value.startsWith("en")) va.value = "zh-HK";
+        if (currentLang === "en" && !va.value.startsWith("en")) va.value = "en-GB";
+        else if (currentLang === "zh-CN" && va.value !== "zh-CN") va.value = "zh-CN";
+        else if (currentLang === "zh-HK" && va.value !== "zh-HK") va.value = "zh-HK";
       }
       const tab1 = document.getElementById("btab-overview");
       const tab2 = document.getElementById("btab-optimizer");
@@ -2922,10 +3103,9 @@
         return showToast(currentLang === "en" ? "Speech synthesis not supported." : "此瀏覽器不支援語音播報功能");
       }
       window.speechSynthesis.cancel();
-      const accent = document.getElementById("voiceAccentSelect")?.value || (currentLang === "en" ? "en-GB" : "zh-HK");
+      const accent = document.getElementById("voiceAccentSelect")?.value || (currentLang === "en" ? "en-GB" : (currentLang === "zh-CN" ? "zh-CN" : "zh-HK"));
       const speakEn = accent.startsWith("en");
-      // 根據所選口音即時對應中／英文播報稿
-      const text = speakEn ? lastAdvisorPlainEn : lastAdvisorPlainZh;
+      const text = speakEn ? lastAdvisorPlainEn : (accent === "zh-CN" ? toZhCN(lastAdvisorPlainZh) : lastAdvisorPlainZh);
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = accent;
       utter.rate = speakEn ? 0.96 : 0.98;
@@ -2934,8 +3114,8 @@
       if (best) utter.voice = best;
       window.speechSynthesis.speak(utter);
       updateVoiceHint();
-      const labelMap = { "zh-HK": "廣東話", "en-GB": "British English 🇬🇧", "en-US": "American English 🇺🇸" };
-      showToast(`🔊 正在播報：${labelMap[accent] || accent}`);
+      const labelMap = { "zh-HK": "廣東話", "zh-CN": "普通话 🇨🇳", "en-GB": "British English 🇬🇧", "en-US": "American English 🇺🇸" };
+      showToast(t(`🔊 正在播報：${labelMap[accent] || accent}`, `🔊 Playing briefing: ${labelMap[accent] || accent}`));
     }
 
     function startMyOwnShop() {
@@ -2971,7 +3151,7 @@
         return;
       }
       voiceRec = new SR();
-      voiceRec.lang = currentLang === "en" ? "en-US" : "zh-HK";
+      voiceRec.lang = currentLang === "en" ? "en-US" : (currentLang === "zh-CN" ? "zh-CN" : "zh-HK");
       voiceRec.continuous = false;
       voiceRec.interimResults = false;
       btn.textContent = "🔴 聆聽廣東話中…（再按停止）";
@@ -4321,7 +4501,7 @@
         const res = await fetch("/api/scan-roster", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ imageBase64: base64, mimeType: "image/jpeg" })
+          body: JSON.stringify({ imageBase64: base64, mimeType: "image/jpeg", lang: currentLang })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -4553,6 +4733,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
         applyLanguageUI = function(...args) {
           const r = origApplyLang.apply(this, args);
           syncUpgradeWidgetsLang();
+          applyUniversalDOMLang();
           return r;
         };
       }
@@ -4561,10 +4742,19 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
         render = function(...args) {
           const r = origRender.apply(this, args);
           applyRiskFilterToDOM();
+          applyUniversalDOMLang();
           return r;
         };
       }
-      syncUpgradeWidgetsLang();
+      if (typeof showToast === "function") {
+        const origToast = showToast;
+        showToast = function(msg, ...rest) {
+          const outMsg = (currentLang === "zh-CN" && typeof msg === "string") ? toZhCN(msg) : msg;
+          return origToast.call(this, outMsg, ...rest);
+        };
+      }
+      if (typeof applyLanguageUI === "function") applyLanguageUI();
+      else syncUpgradeWidgetsLang();
       initPartnerCoBrand();
     })();
 
@@ -4725,22 +4915,16 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
         const banner = document.getElementById("waImportBanner");
         if (banner) {
           const proNotice = skippedProCount > 0
-            ? `｜<strong style="color:#9a5b13">免費版已達 ${FREE_PLAN_LIMIT} 人上限，尚有 ${skippedProCount} 位員工待解鎖</strong> <button class="primary sm" style="margin-left:4px" onclick="openPaywall()">⚡ 升級 Pro 解鎖</button>`
+            ? (currentLang === "en"
+              ? ` | <strong style="color:#9a5b13">Free tier limit (${FREE_PLAN_LIMIT} staff) reached, ${skippedProCount} more waiting to unlock</strong> <button class="primary sm" style="margin-left:4px" onclick="openPaywall()">⚡ Upgrade Pro</button>`
+              : t(`｜<strong style="color:#9a5b13">免費版已達 ${FREE_PLAN_LIMIT} 人上限，尚有 ${skippedProCount} 位員工待解鎖</strong> <button class="primary sm" style="margin-left:4px" onclick="openPaywall()">⚡ 升級 Pro 解鎖</button>`, ""))
             : "";
-          banner.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-              <div>
-                <strong>✅ 已從 WhatsApp AI 助手安全匯入更表（不經伺服器留存）</strong>：新增 <strong>${importedCount}</strong> 人、更新 <strong>${updatedCount}</strong> 人｜目前全店 468 達標：<strong>${redCount}</strong> 人｜緩衝預警：<strong>${warnCount}</strong> 人${proNotice}
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <button class="sm" onclick="undoLastWaImport()">↩️ 復原匯入前狀態</button>
-                <button class="sm" onclick="dismissWaImportBanner()">收起</button>
-              </div>
-            </div>
-          `;
+          banner.innerHTML = currentLang === "en"
+            ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><strong>✅ Roster imported securely from WhatsApp AI (zero server storage)</strong>: <strong>${importedCount}</strong> added, <strong>${updatedCount}</strong> updated | 468 Triggered: <strong>${redCount}</strong> | Buffer Alert: <strong>${warnCount}</strong>${proNotice}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm" onclick="undoLastWaImport()">↩️ Undo Import</button><button class="sm" onclick="dismissWaImportBanner()">Dismiss</button></div></div>`
+            : t(`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><strong>✅ 已從 WhatsApp AI 助手安全匯入更表（不經伺服器留存）</strong>：新增 <strong>${importedCount}</strong> 人、更新 <strong>${updatedCount}</strong> 人｜目前全店 468 達標：<strong>${redCount}</strong> 人｜緩衝預警：<strong>${warnCount}</strong> 人${proNotice}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm" onclick="undoLastWaImport()">↩️ 復原匯入前狀態</button><button class="sm" onclick="dismissWaImportBanner()">收起</button></div></div>`, "");
           banner.classList.add("show");
         }
-        showToast(`✅ WhatsApp AI 更表已匯入（新增 ${importedCount}／更新 ${updatedCount}）`);
+        showToast(t(`✅ WhatsApp AI 更表已匯入（新增 ${importedCount}／更新 ${updatedCount}）`, `✅ WhatsApp AI roster imported (${importedCount} added, ${updatedCount} updated)`));
       } catch (e) {
         console.warn("WA import decode error:", e);
       }
