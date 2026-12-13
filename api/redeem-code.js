@@ -58,7 +58,7 @@ function constantTimeMatchAny(candidate, validCodes) {
 }
 
 function normalizeLang(raw) {
-  const s = String(raw || "").toLowerCase();
+  const s = String(raw || "").split(",")[0].split(";")[0].trim().toLowerCase();
   if (s.startsWith("en")) return "en";
   if (s.includes("zh-cn") || s.includes("zh-sg") || s.includes("hans")) return "zh-CN";
   if (s.startsWith("zh")) return "zh-HK";
@@ -111,23 +111,25 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  let body = req.body;
-  if (typeof body === "string") {
-    try { body = JSON.parse(body); } catch {
-      const lang = normalizeLang(req.headers["accept-language"]);
-      return res.status(400).json({ valid: false, message: REDEEM_MSG[lang].invalidJson });
-    }
-  }
-  const lang = normalizeLang(body?.lang || req.headers["accept-language"]);
-  const m = REDEEM_MSG[lang] || REDEEM_MSG["zh-HK"];
+  const hdrLang = normalizeLang(req.headers["accept-language"]);
+  const hm = REDEEM_MSG[hdrLang] || REDEEM_MSG["zh-HK"];
 
   const ip = getClientIp(req);
   if (!checkRateLimit(ip)) {
     return res.status(429).json({
       valid: false,
-      message: m.rateLimit
+      message: hm.rateLimit
     });
   }
+
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch {
+      return res.status(400).json({ valid: false, message: hm.invalidJson });
+    }
+  }
+  const lang = normalizeLang(body?.lang || req.headers["accept-language"]);
+  const m = REDEEM_MSG[lang] || REDEEM_MSG["zh-HK"];
 
   const rawCode = typeof body?.code === "string" ? body.code.trim().toUpperCase() : "";
   if (rawCode.length > 64) {

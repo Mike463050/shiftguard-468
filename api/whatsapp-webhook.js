@@ -97,9 +97,9 @@ export function redactPII(text) {
     // Emails
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[已遮罩電郵]")
     // 8-digit HK phone numbers (4/5/6/7/8/9 prefix, optional space/hyphen)
-    .replace(/(?<!\d)(?:\+?852[-\s]?)?[456789]\d{3}[-\s]?\d{4}(?!\d)/g, "[已遮罩電話]")
+    .replace(/(?<!\d)(?:\+\d{1,3}[-\s]?\d{6,14}|(?:\+?852[-\s]?)?[23456789]\d{3}[-\s]?\d{4})(?!\d)/g, "[已遮罩電話]")
     // HK bank account numbers (9-12 digits incl. XXX-XXXXXX-XXX format)
-    .replace(/\b\d{3}[-\s]?\d{6,9}(?:[-\s]?\d{1,3})?\b/g, "[已遮罩銀行戶口]");
+    .replace(/\b\d{3}[-\s]\d{3}[-\s]\d{6}(?:[-\s]\d{1,3})?\b|\b\d{3}[-\s]\d{6,9}(?:[-\s]\d{1,3})?\b/g, "[已遮罩銀行戶口]");
 }
 
 async function fetchWithTimeout(url, options, timeoutMs = 4500) {
@@ -113,7 +113,7 @@ async function fetchWithTimeout(url, options, timeoutMs = 4500) {
 }
 
 export function normalizeWaLang(raw) {
-  const s = String(raw || "").toLowerCase();
+  const s = String(raw || "").split(",")[0].split(";")[0].trim().toLowerCase();
   if (s === "en" || s.startsWith("en-")) return "en";
   if (s === "zh-cn" || s.includes("hans") || s === "zh-sg") return "zh-CN";
   if (s.startsWith("zh")) return "zh-HK";
@@ -164,12 +164,12 @@ export function computeRosterAssessment(rawStaffList) {
       const grossW = Math.max(0, Math.min(168, Number(item?.weekHours) || 0));
       const meal = Math.max(0, Math.min(grossW, Number(item?.mealDeductHours) || 0));
       const netW = round1(Math.max(0, grossW - meal));
-      const hasPrev3 = item?.prev3WeeksHours !== null && item?.prev3WeeksHours !== undefined && Number.isFinite(Number(item.prev3WeeksHours)) && (Number(item.prev3WeeksHours) > 0 || item?.prev3WeeksExplicit === true);
+      const hasPrev3 = item?.prev3WeeksHours !== null && item?.prev3WeeksHours !== undefined && Number.isFinite(Number(item.prev3WeeksHours)) && Number(item.prev3WeeksHours) >= 0;
       const prev3 = hasPrev3 ? Math.max(0, Number(item.prev3WeeksHours)) : null;
       const rolling4 = hasPrev3 ? round1(prev3 + netW) : round1(netW * 4);
       const rateProvided = item?.hourlyRate !== null && item?.hourlyRate !== undefined && Number(item.hourlyRate) > 0;
       const rate = rateProvided ? Math.round(Number(item.hourlyRate)) : DEFAULT_HOURLY_RATE;
-      const daysWorked = Math.max(1, Math.min(7, Math.round(Number(item?.daysWorked) || (netW > 0 ? Math.max(1, Math.round(netW / 6)) : 1))));
+      const daysWorked = netW === 0 ? 0 : Math.max(1, Math.min(7, Math.round(Number(item?.daysWorked) || Math.round(netW / 6))));
       const isIndustryScheme = item?.sector === "fnb_construction";
 
       // 2026-01-18 HK Cap. 57 468 Continuous Contract deterministic check
@@ -177,7 +177,7 @@ export function computeRosterAssessment(rawStaffList) {
       let risk = "safe";
       let statusKey = "safe";
       let statusLabel = "🟢 未達 468 門檻";
-      if (hasPrev3 && netW > 0 && rolling4 >= 68) {
+      if (hasPrev3 && rolling4 >= 68) {
         risk = "triggered";
         statusKey = "triggered";
         statusLabel = "🔴 達 468 連續合約門檻";

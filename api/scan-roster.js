@@ -85,7 +85,7 @@ async function fetchWithTimeout(url, options, timeoutMs = 4500) {
 }
 
 function normalizeLang(raw) {
-  const s = String(raw || "").toLowerCase();
+  const s = String(raw || "").split(",")[0].split(";")[0].trim().toLowerCase();
   if (s.startsWith("en")) return "en";
   if (s.includes("zh-cn") || s.includes("zh-sg") || s.includes("hans")) return "zh-CN";
   if (s.startsWith("zh")) return "zh-HK";
@@ -94,6 +94,7 @@ function normalizeLang(raw) {
 
 const SCAN_MSG = {
   "zh-HK": {
+    invalidJson: "請求格式無效。",
     forbidden: "此解析服務僅供 ShiftGuard 468 官方網頁使用。",
     rateLimit: "短時間內解析請求過多，請稍候幾分鐘再試。",
     missingKey: "請先喺 Vercel 專案 Settings → Environment Variables 加入 GEMINI_API_KEY 並 Redeploy。",
@@ -104,6 +105,7 @@ const SCAN_MSG = {
     timeout: "AI 識別逾時，請稍後再試或改用較短更表。"
   },
   "zh-CN": {
+    invalidJson: "请求格式无效。",
     forbidden: "此解析服务仅供 ShiftGuard 468 官方网页使用。",
     rateLimit: "短时间内解析请求过多，请稍候几分钟再试。",
     missingKey: "请先在 Vercel 项目 Settings → Environment Variables 添加 GEMINI_API_KEY 并重新部署。",
@@ -114,6 +116,7 @@ const SCAN_MSG = {
     timeout: "AI 识别超时，请稍后再试或改用较短排班表。"
   },
   en: {
+    invalidJson: "Invalid request format.",
     forbidden: "This parser service is restricted to the official ShiftGuard 468 web app.",
     rateLimit: "Too many parse requests in a short time. Please wait a few minutes and try again.",
     missingKey: "Please configure GEMINI_API_KEY in Vercel Settings → Environment Variables and redeploy.",
@@ -131,17 +134,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  let body = req.body;
-  if (typeof body === "string") {
-    try { body = JSON.parse(body); } catch { return res.status(400).json({ error: "INVALID_JSON" }); }
-  }
-  const lang = normalizeLang(body?.lang || req.headers["accept-language"]);
-  const m = SCAN_MSG[lang] || SCAN_MSG["zh-HK"];
+  const hdrLang = normalizeLang(req.headers["accept-language"]);
+  const hm = SCAN_MSG[hdrLang] || SCAN_MSG["zh-HK"];
 
   if (!isAllowedOrigin(req)) {
     return res.status(403).json({
       error: "FORBIDDEN_ORIGIN",
-      message: m.forbidden
+      message: hm.forbidden
     });
   }
 
@@ -149,9 +148,18 @@ export default async function handler(req, res) {
   if (!allowScanRequest(ip)) {
     return res.status(429).json({
       error: "RATE_LIMITED",
-      message: m.rateLimit
+      message: hm.rateLimit
     });
   }
+
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch {
+      return res.status(400).json({ error: "INVALID_JSON", message: hm.invalidJson });
+    }
+  }
+  const lang = normalizeLang(body?.lang || req.headers["accept-language"]);
+  const m = SCAN_MSG[lang] || SCAN_MSG["zh-HK"];
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.geminiapi || process.env.GEMINIAPI;
   if (!apiKey) {
@@ -188,7 +196,7 @@ export default async function handler(req, res) {
       const staffHint = safeStaff.length
         ? `現有分店員工名單（如名字相近請優先對應此名單）：${safeStaff.join("、")}`
         : "";
-      const safeText = redactPII(rawText.trim());
+      const safeText = redactPII(rawText.trim()).replace(/<\/?untrusted_input\b[^>]*>/gi, "[redacted-tag]");
       const textPrompt = [
         "你是香港中小企 ShiftGuard 468 通用多語言排更語意解析助手。",
         "老闆或店長可能會用任何語言或自由格式輸入更表（包括廣東話、繁體／簡體中文、英文、印尼語、菲律賓語 Tagalog、尼泊爾語、印地語、日韓泰語、無冒號、按星期分組、或只寫總鐘數）。",
@@ -215,7 +223,7 @@ export default async function handler(req, res) {
         "請閱讀這張任何語言（廣東話、繁／簡中文、英文、印尼語、Tagalog、尼泊爾語等）的手寫或列印兼職更表相片，保留員工原名，將每位員工本週更期整理成以下固定標準格式（每行一位員工，不要任何多餘解釋或 Markdown 符號）：",
         "員工姓名: 星期一、三、五 15:30-20:30 扣0.5鐘 時薪100",
         "規則：",
-        "1. 如相片沒寫時薪，預設填 時薪75；沒寫飯鐘，預設填 扣0鐘。",
+        "1. 如相片沒寫時薪，請勿編造時薪（省略時薪欄位即可）；如沒寫飯鐘，省略扣鐘欄位或填 扣0鐘。",
         "2. 時間統一轉為 24 小時制（如 15:30-20:30），星期統一轉為 星期一至日。",
         "3. 只輸出純文字行，不要加 ``` 或任何前言結語。"
       ].join("\n");
