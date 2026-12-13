@@ -753,10 +753,86 @@
       margin-bottom: 4px;
       font-size: 0.88rem;
     }
+    .sg-partner-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f4c3a;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .sg-partner-banner.show { display: flex; flex-wrap: wrap; }
+    .sg-cliff-hero.compact {
+      padding: 9px 14px;
+      gap: 8px;
+    }
+    .sg-cliff-hero.compact .sg-cliff-sub,
+    .sg-cliff-hero.compact .sg-cliff-stat {
+      display: none;
+    }
+    .sg-cliff-hero.compact .sg-cliff-title {
+      font-size: 0.88rem;
+      margin: 0;
+    }
+    .sg-cliff-toggle {
+      background: rgba(255,255,255,0.14);
+      color: #e2f1eb;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .sg-credit-note {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .sg-mobile-bar {
+      display: none;
+    }
     @media (max-width: 640px) {
+      body { padding-bottom: 74px; }
       .sg-cliff-hero { padding: 13px; }
       .sg-cliff-right { width: 100%; }
       .sg-cliff-cta { width: 100%; text-align: center; }
+      .sg-mobile-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 950;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border-strong);
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+      }
+      .sg-mobile-bar button {
+        min-height: 44px;
+        padding: 6px 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.2;
+      }
     }
   </style>
 </head>
@@ -822,6 +898,10 @@
     </nav>
 
         <!-- 10-Agent Debate Consensus: Trust Strip, 1-Tap Industry Presets & Jan 18, 2027 468 Cliff Hero -->
+    <div class="sg-partner-banner no-print" id="sgPartnerBanner" role="status">
+      <span id="sgPartnerBannerTxt"></span>
+      <span style="font-size:0.74rem;opacity:0.9" id="sgPartnerBannerTag">PDPO 零私隱合規夥伴版</span>
+    </div>
     <section class="sg-trust-strip no-print" id="sgTrustStrip" data-biztab="overview">
       <div class="sg-trust-pills">
         <span class="sg-trust-pill" id="sgTrustP1">⚖️ Cap. 57 合規預算・絕不教唆規避</span>
@@ -849,6 +929,7 @@
           <div class="sg-cliff-stat-val" id="sgCliffReserveVal">HK$0</div>
         </div>
         <button class="sg-cliff-cta" id="sgCliffCtaBtn" onclick="openPaywall('auditpack')">📦 HK$388 年底 713 審計包</button>
+        <button class="sg-cliff-toggle" id="sgCliffToggleBtn" onclick="toggleCliffHero()">收起</button>
       </div>
     </section>
 
@@ -1084,6 +1165,14 @@
     </section>
   </div>
 
+  <!-- Mobile-Only Sticky Thumb Action Bar (100-Perspective Debate P0) -->
+  <nav class="sg-mobile-bar no-print" id="sgMobileBar" aria-label="手機快捷操作列">
+    <button class="primary" id="mobRolloverBtn" onclick="clonePrevWeekToCurrent()">⚡ 沿用上週</button>
+    <button id="mobAddBtn" onclick="addEmployee()">➕ 加員工</button>
+    <button id="mobBackupBtn" onclick="exportBackupJSON()">💾 備份</button>
+    <button class="amber" id="mobAuditBtn" onclick="openPaywall('auditpack')">📦 審計包</button>
+  </nav>
+
     <!-- 內嵌整合雙語使用教學頁（零跳轉，即時與儀表板切換） -->
     <div id="tutorialView" style="display:none">
       <section class="card">
@@ -1232,6 +1321,10 @@
           <span id="planPartnerTxt">🏢 會計師樓／公司秘書 20 客批發版（每店僅 HK$90／月・專屬合作連結）</span>
           <span class="sg-addon-tag" id="planPartnerTag">HK$1,800/月</span>
         </button>
+      </div>
+
+      <div class="sg-credit-note" id="payCreditNote">
+        💡 <strong>14 天全額抵扣保證：</strong>先買 HK$388 單次審計包試用，14 天內升級 Founder 早鳥年費（HK$980）可全額扣減 HK$388，只需補差額 <strong>HK$592</strong>。
       </div>
 
       <div style="background:#faf9f6;border:1px solid var(--border-strong);border-radius:12px;padding:14px;margin-bottom:12px;font-size:0.85rem">
@@ -2826,7 +2919,10 @@
         const statusOut = en ? (ev.risk === "qualified" ? "468 Triggered" : (ev.risk === "warning" ? "Buffer Alert (60-67.9h)" : "Safe")) : t(ev.statusLabel, ev.statusLabel);
         return [b.name, e.name, e.isNewHire ? t("是", "Yes") : t("否", "No"), e.rate, e.breakPerWeek, e.allowance || 0, ...ev.net, ev.rolling4Latest, statusOut, ev.actualPayroll, ev.estAnnual713, e.lastSigned?.hash || t("未簽收", "Unsigned"), discStr];
       });
-      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(csvSafeCell).join(",")).join("\n");
+      const footerNote = en
+        ? ["NOTE", "Estimate only — not legal or accounting advice. Cap. 57 s.49A hours-record cap: HK$17,600/mo (eff. 2026-05-01, SMW HK$43.1/hr). Calculated free by ShiftGuard 468 · https://shiftguard-468.vercel.app/"]
+        : [t("聲明", "NOTE"), t("僅供合規預算參考，並非法律或會計意見。《僱傭條例》第49A條工時紀錄月薪上限已於2026年5月1日調整至HK$17,600（最低工資HK$43.1/時）。由 ShiftGuard 468 免費生成 · https://shiftguard-468.vercel.app/", "")];
+      const csv = "\uFEFF" + [headers, ...rows, footerNote].map(r => r.map(csvSafeCell).join(",")).join("\n");
       const safeBranch = String(b.name || "branch").replace(/[\\/:*?"<>|]/g, "_");
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       const a = document.createElement("a");
@@ -4191,7 +4287,7 @@
         grandPay += ev.actualPayroll;
         return `<tr><td>${escapeHtml(e.name)}</td><td>HK$${e.rate}</td><td>${ev.scheduledNet4W}h</td><td>${ev.adjHrs >= 0 ? "+" + ev.adjHrs : ev.adjHrs}h</td><td><strong>${ev.totalNet4W}h</strong></td><td>HK$${e.allowance || 0}</td><td><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></td><td>HK$${ev.adw713}</td><td>${escapeHtml(ev.statusLabel)}</td><td>${escapeHtml(e.lastSigned?.hash || "待簽收")}</td></tr>`;
       }).join("");
-      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 出糧及勞工處合規審計糧單</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:28px;color:#14171a;line-height:1.6}h1{font-size:1.35rem;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:0.86rem}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.meta{font-size:0.84rem;color:#475569;margin-bottom:12px}.foot{margin-top:20px;font-size:0.8rem;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜兼職出糧及 468/713 合規審計報表</h1><div class="meta">結算週期：${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}｜報表產生時間（HKT）：${nowHKT}｜總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></div><table><thead><tr><th>兼職姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 合規狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="foot">本報表由 ShiftGuard 468 依《2025 年僱傭（修訂）條例》468 連續性合約及 713 平均日薪準則生成，供僱主核對出糧及保留法定工時紀錄。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 出糧及勞工處合規審計糧單</title><style>body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:28px;color:#14171a;line-height:1.6}h1{font-size:1.35rem;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:0.86rem}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.meta{font-size:0.84rem;color:#475569;margin-bottom:12px}.foot{margin-top:20px;font-size:0.8rem;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜兼職出糧及 468/713 合規審計報表</h1><div class="meta">結算週期：${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}｜報表產生時間（HKT）：${nowHKT}｜總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></div><table><thead><tr><th>兼職姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 合規狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="foot">本報表由 ShiftGuard 468（https://shiftguard-468.vercel.app/）依《僱傭條例》468 連續性合約、713 平均日薪及第 49A 條（2026-05-01 起工時紀錄上限 HK$17,600/月）生成；僅供預算與核對參考，並非正式法律或會計意見，如有爭議請諮詢香港執業律師或勞工處。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
     }
 
@@ -5284,6 +5380,12 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       });
       saveDB();
       render();
+      const heroEl = document.getElementById("sgCliffHero");
+      if (heroEl && !heroEl.classList.contains("compact")) {
+        heroEl.classList.add("compact");
+        const tg = document.getElementById("sgCliffToggleBtn");
+        if (tg) tg.textContent = en ? "Expand" : t("展開", "Expand");
+      }
       showToast(en ? `✅ Loaded ${p.nameEn} preset!` : t(`✅ 已載入「${p.nameZh}」468 範例，立即查看合規風險！`, ""));
     }
 
@@ -5396,11 +5498,58 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       );
       setHtml(
         "sgEthicsBody",
-        "ShiftGuard 468 嚴格定位為<strong>香港中小企法定成本預算及合規稽核工具</strong>，絕不提供任何規避《僱傭條例》法定福利之建議。為兼顧個人資料私隱（PDPO）及《僱傭條例》第 49A 條 12 個月工資工時紀錄要求，雲端及瀏覽器一律不收集身份證號碼，匯出之審計 CSV 已預留離線手填「法定全名」及「身份證號碼」欄位。兼職員工亦可透過工時護照（Shift Passport）保留工時紀錄，協助申請在職家庭津貼（WFA）。",
-        "ShiftGuard 468 is strictly a <strong>HK SME statutory cost budgeting &amp; compliance audit tool</strong> and never advises evading Cap. 57 benefits. To uphold PDPO privacy alongside Cap. 57 s.49A 12-month wage/hours record rules, zero HKID data is collected online, while exported Audit CSVs include blank offline-fillable Legal Name &amp; HKID columns. Part-time workers can also retain portable hours records via Shift Passport to support Working Family Allowance (WFA) applications."
+        "ShiftGuard 468 嚴格定位為<strong>香港中小企法定成本預算及合規稽核工具（僅供預算參考，並非正式法律或會計意見）</strong>，絕不提供任何規避《僱傭條例》法定福利之建議。重點法例備忘：2027 年共有 <strong>15 天法定假日</strong>（連續受僱滿 <strong>3 個月</strong>即享假日薪酬，非 12 個月）；飲食／建造業臨時工須<strong>受僱首日</strong>安排強積金（與一般 60 日強積金及 468 規則獨立）；《僱傭條例》第 49A 條工時紀錄月薪上限已於 2026 年 5 月 1 日調整至 <strong>HK$17,600</strong>（最低工資 HK$43.1/時）。雲端及瀏覽器一律不收集身份證號碼，匯出 CSV 已預留離線手填欄位；兼職亦可透過工時護照保留工時紀錄協助申請在職家庭津貼（WFA）。",
+        "ShiftGuard 468 is strictly a <strong>HK SME statutory budgeting &amp; audit estimator (estimate only — not legal or payroll advice)</strong> and never advises evading Cap. 57 benefits. Key 2026/2027 reminders: 2027 has <strong>15 Statutory Holidays</strong> (paid after <strong>3 months</strong> continuous service, not 12); F&amp;B/construction casuals require <strong>Day-1 MPF</strong> (separate from the 60-day MPF &amp; 468 rules); Cap. 57 s.49A hours-tracking cap rose to <strong>HK$17,600/mo</strong> on 1 May 2026 (SMW HK$43.1/hr). Zero HKID data is stored online; exported CSVs provide blank offline-fillable s.49A columns, and workers can retain portable hours records via Shift Passport for WFA applications."
       );
+      setHtml(
+        "payCreditNote",
+        "💡 <strong>14 天全額抵扣保證：</strong>先買 HK$388 單次審計包試用，14 天內升級 Founder 早鳥年費（HK$980）可全額扣減 HK$388，只需補差額 <strong>HK$592</strong>。",
+        "💡 <strong>14-Day 100% Credit-Back:</strong> Start with the HK$388 Audit Pack and upgrade to the HK$980/yr Founder Annual Plan within 14 days for only <strong>HK$592 net</strong>."
+      );
+      setTxt("mobRolloverBtn", "⚡ 沿用上週", "⚡ Copy Wk");
+      setTxt("mobAddBtn", "➕ 加員工", "➕ Staff");
+      setTxt("mobBackupBtn", "💾 備份", "💾 Backup");
+      setTxt("mobAuditBtn", "📦 審計包", "📦 Audit");
+      const heroEl2 = document.getElementById("sgCliffHero");
+      setTxt("sgCliffToggleBtn", heroEl2 && heroEl2.classList.contains("compact") ? "展開" : "收起", heroEl2 && heroEl2.classList.contains("compact") ? "Expand" : "Hide");
+      renderPartnerCoBrandBanner();
       if (cn) {
         // Ensure simplified conversion applies via t() already handled above
+      }
+    }
+
+    function toggleCliffHero() {
+      const hero = document.getElementById("sgCliffHero");
+      if (!hero) return;
+      hero.classList.toggle("compact");
+      const en = currentLang === "en";
+      const tg = document.getElementById("sgCliffToggleBtn");
+      if (tg) tg.textContent = hero.classList.contains("compact") ? (en ? "Expand" : t("展開", "Expand")) : (en ? "Hide" : t("收起", "Hide"));
+    }
+
+    function renderPartnerCoBrandBanner() {
+      const banner = document.getElementById("sgPartnerBanner");
+      const txt = document.getElementById("sgPartnerBannerTxt");
+      const tag = document.getElementById("sgPartnerBannerTag");
+      if (!banner || !txt) return;
+      let ref = "";
+      try {
+        const qp = new URLSearchParams(window.location.search).get("partner");
+        if (qp) {
+          ref = qp.trim().replace(/[^a-zA-Z0-9_\-\u4e00-\u9fff ]/g, "").slice(0, 32);
+          if (ref) localStorage.setItem("sg_partner_ref", ref);
+        } else {
+          const saved = localStorage.getItem("sg_partner_ref") || "";
+          if (saved && saved !== "direct") ref = saved.slice(0, 32);
+        }
+      } catch (e) {}
+      if (ref) {
+        const en = currentLang === "en";
+        txt.textContent = en ? `🤝 Co-Branded Partner Edition: ${ref} × ShiftGuard 468` : t(`🤝 合作夥伴專屬版：${ref} × ShiftGuard 468`, "");
+        if (tag) tag.textContent = en ? "PDPO Zero-PII Partner Portal" : t("PDPO 零私隱合規夥伴版", "");
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
       }
     }
 
