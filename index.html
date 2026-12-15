@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>if(location.hostname==="mike463050.github.io"){location.replace("https://shiftguard-468.vercel.app/"+location.search+location.hash);}</script>
   <title>ShiftGuard 468｜香港中小企 468 合規排更、出糧與電子簽收平台</title>
+  <meta name="description" content="香港中小企 468 連續性合約合規排更、713 平均日薪（ADW）試算、電子簽收及勞工處 s.49A 離線審計 CSV 平台。PDPO 零 PII・本機優先。" />
+  <link rel="canonical" href="https://shiftguard-468.vercel.app/" />
+  <meta name="theme-color" content="#0f4c3a" />
+  <link rel="preload" as="image" href="./hero-bg.jpg" fetchpriority="high" type="image/jpeg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_HK" />
+  <meta property="og:url" content="https://shiftguard-468.vercel.app/" />
+  <meta property="og:title" content="ShiftGuard 468｜香港中小企 468 合規排更、出糧與電子簽收平台" />
+  <meta property="og:description" content="專為香港餐飲、零售及診所而設：自動監察 468 連續性合約、713 假日薪金撥備及 s.49A 審計紀錄，PDPO 零 PII 本機優先。" />
+  <meta property="og:image" content="https://shiftguard-468.vercel.app/hero-bg.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="ShiftGuard 468 香港中小企 468 合規排更與法定撥備平台" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ShiftGuard 468｜香港中小企 468 合規排更、出糧與電子簽收平台" />
+  <meta name="twitter:description" content="自動監察 468 連續性合約、713 假日薪金撥備及 s.49A 審計紀錄，PDPO 零 PII 本機優先。" />
+  <meta name="twitter:image" content="https://shiftguard-468.vercel.app/hero-bg.jpg" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6f5f1'/%3E%3Cpath d='M32 10A22 22 0 0 0 18 49' fill='none' stroke='%23c5923e' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M32 14L48 20V33C48 43 41 50 32 54C23 50 16 43 16 33V20L32 14Z' fill='%23ffffff' stroke='%230f4c3a' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 23V33L39 29M32 33L26 29' fill='none' stroke='%23c5923e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -610,14 +627,16 @@
     }
     .sg-cliff-hero {
       position: relative;
-      overflow: hidden;
+      overflow: clip;
+      clip-path: inset(0 round 14px);
       isolation: isolate;
+      contain: paint;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      background: #0f3d2e;
+      background: radial-gradient(circle at 82% 24%, #1b664c 0%, #0f3d2e 55%, #08221a 100%);
       color: #f8faf9;
       border-radius: 14px;
       padding: 20px 22px;
@@ -633,14 +652,18 @@
       background: url("./hero-bg.jpg") right center / cover no-repeat;
       transform-origin: right center;
       animation: sgHeroBreath 20s ease-in-out infinite alternate;
-      will-change: transform;
     }
     .sg-cliff-hero::after {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
-      background: linear-gradient(96deg, rgba(11, 46, 35, 0.94) 0%, rgba(15, 61, 46, 0.84) 56%, rgba(15, 61, 46, 0.34) 100%);
+      background: linear-gradient(96deg, rgba(11, 46, 35, 0.94) 0%, rgba(15, 61, 46, 0.84) 56%, rgba(15, 61, 46, 0.58) 100%);
+    }
+    .sg-cliff-hero :is(.sg-cliff-cta, .sg-cliff-toggle, a, button):focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 4px rgba(15, 61, 46, 0.9);
     }
     @keyframes sgHeroBreath {
       0% { transform: scale(1) translate3d(0, 0, 0); }
@@ -686,7 +709,7 @@
       gap: 10px;
     }
     .sg-cliff-stat {
-      background: rgba(11, 46, 35, 0.56);
+      background: rgba(11, 46, 35, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.24);
@@ -811,10 +834,18 @@
       font-size: 0.88rem;
       margin: 0;
     }
+    .sg-cliff-hero.compact::before {
+      animation: none;
+    }
+    .sg-cliff-hero.compact::after {
+      background: rgba(11, 46, 35, 0.90);
+    }
     .sg-cliff-toggle {
-      background: rgba(255,255,255,0.14);
-      color: #e2f1eb;
-      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(11, 46, 35, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f8faf9;
+      border: 1px solid rgba(255,255,255,0.34);
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 0.74rem;
@@ -837,8 +868,12 @@
       body { padding-bottom: 74px; overflow-x: clip; touch-action: manipulation; }
       input, select, textarea { font-size: 16px !important; }
       .sg-cliff-hero { padding: 13px; }
+      .sg-cliff-hero::before { background-position: 75% center; }
+      .sg-cliff-hero::after { background: rgba(11, 46, 35, 0.86); }
       .sg-cliff-right { width: 100%; }
+      .sg-cliff-stat { width: 100%; min-width: 0; }
       .sg-cliff-cta { width: 100%; text-align: center; }
+      .sg-cliff-toggle { min-width: 44px; min-height: 44px; touch-action: manipulation; }
       .sg-mobile-bar {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -933,12 +968,12 @@
         <!-- 10-Agent Debate Consensus: Trust Strip, 1-Tap Industry Presets & Jan 18, 2027 468 Cliff Hero -->
     <div class="sg-partner-banner no-print" id="sgPartnerBanner" role="status">
       <span id="sgPartnerBannerTxt"></span>
-      <span style="font-size:0.74rem;opacity:0.9" id="sgPartnerBannerTag">PDPO 零私隱合規夥伴版</span>
+      <span style="font-size:0.74rem;opacity:0.9" id="sgPartnerBannerTag">PDPO 零 PII 合規夥伴版</span>
     </div>
     <section class="sg-trust-strip no-print" id="sgTrustStrip" data-biztab="overview">
       <div class="sg-trust-pills">
         <span class="sg-trust-pill" id="sgTrustP1">⚖️ Cap. 57 合規預算・絕不教唆規避</span>
-        <span class="sg-trust-pill" id="sgTrustP2">🔒 PDPO 零私隱本機優先</span>
+        <span class="sg-trust-pill" id="sgTrustP2">🔒 PDPO 零 PII・本機優先</span>
         <span class="sg-trust-pill" id="sgTrustP3">📄 CSV 支援 s.49A 離線手填</span>
       </div>
       <div class="sg-preset-row">
@@ -954,7 +989,7 @@
       <div class="sg-cliff-main">
         <div class="sg-cliff-eyebrow" id="sgCliffEyebrow">⏳ 2027年1月18日・468 修例滿一週年有薪年假懸崖</div>
         <h2 class="sg-cliff-title" id="sgCliffTitle">首批 468 兼職即將觸發法定年假及 713 平均日薪，先預留現金流！</h2>
-        <p class="sg-cliff-sub" id="sgCliffSub">《僱傭條例》468 規則已於 2026 年 1 月 18 日生效；滿 12 個月起須計發 7 天有薪年假及 713 假日薪金。系統只作合規預算與稽核，助你零突擊支出。</p>
+        <p class="sg-cliff-sub" id="sgCliffSub">《僱傭條例》468 規則已於 2026 年 1 月 18 日生效；滿 3 個月即享 713 有薪法定假日，滿 12 個月起須計發 7 天有薪年假。系統只作合規預算與稽核，助你零突擊支出。</p>
       </div>
       <div class="sg-cliff-right">
         <div class="sg-cliff-stat">
@@ -962,7 +997,7 @@
           <div class="sg-cliff-stat-val" id="sgCliffReserveVal">HK$0</div>
         </div>
         <button class="sg-cliff-cta" id="sgCliffCtaBtn" onclick="openPaywall('auditpack')">📦 HK$388 年底 713 審計包</button>
-        <button class="sg-cliff-toggle" id="sgCliffToggleBtn" onclick="toggleCliffHero()">收起</button>
+        <button class="sg-cliff-toggle" id="sgCliffToggleBtn" aria-expanded="true" onclick="toggleCliffHero()">收起</button>
       </div>
     </section>
 
@@ -1194,7 +1229,7 @@
 
     <section class="sg-ethics-box no-print" id="sgEthicsBox">
       <div class="sg-ethics-title" id="sgEthicsTitle">⚖️ 公平勞工合規與社會影響力憲章（Zero-Evasion Pledge &amp; Cap. 57 s.49A）</div>
-      <div id="sgEthicsBody">ShiftGuard 468 嚴格定位為<strong>香港中小企法定成本預算及合規稽核工具</strong>，絕不提供任何規避《僱傭條例》法定福利之建議。為兼顧個人資料私隱（PDPO）及《僱傭條例》第 49A 條 12 個月工資工時紀錄要求，雲端及瀏覽器一律不收集身份證號碼，匯出之審計 CSV 已預留離線手填「法定全名」及「身份證號碼」欄位。兼職員工亦可透過工時護照（Shift Passport）保留工時紀錄，協助申請在職家庭津貼（WFA）。</div>
+      <div id="sgEthicsBody">ShiftGuard 468 嚴格定位為<strong>香港中小企法定成本預算及合規稽核工具</strong>，絕不提供任何規避《僱傭條例》法定福利之建議。為兼顧個人資料私隱（PDPO）及《僱傭條例》第 49A 條工資工時紀錄要求（僱主須離線保留最近 12 個月及離職後 6 個月紀錄），雲端及瀏覽器一律不收集身份證號碼，匯出之審計 CSV 已預留離線手填「法定全名」及「身份證號碼」欄位。兼職員工亦可透過工時護照（Shift Passport）保留工時紀錄，協助申請在職家庭津貼（WFA）。</div>
     </section>
   </div>
 
@@ -4341,7 +4376,7 @@
         return `<tr><td>${escapeHtml(e.name)}</td><td>HK$${e.rate}</td><td>${ev.scheduledNet4W}h</td><td>${ev.adjHrs >= 0 ? "+" + ev.adjHrs : ev.adjHrs}h</td><td><strong>${ev.totalNet4W}h</strong></td><td>HK$${e.allowance || 0}</td><td><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></td><td>HK$${ev.adw713}</td><td>${escapeHtml(ev.statusLabel)}</td><td>${escapeHtml(e.lastSigned?.hash || "待簽收")}</td></tr>`;
       }).join("");
       const docHash = simpleSyncHash(`AUDIT|${b.name}|${cal[2].start}|${grandPay}|${b.employees.length}`);
-      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 Cap. 57 審計糧單</title><style>@page{size:A4 portrait;margin:12mm 14mm}body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:12px;color:#111827;line-height:1.5;font-variant-numeric:tabular-nums}h1{font-size:1.28rem;margin:0 0 4px;letter-spacing:0.01em}.sub-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#374151;border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:10px}.br-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.8rem;margin-bottom:10px;background:#f9fafb;border:1px solid #d1d5db;padding:8px 10px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.8rem}thead{display:table-header-group}tr,.sig-block{break-inside:avoid}th,td{border:1px solid #374151;padding:6px 7px;text-align:left}th{background:#f3f4f6;font-weight:700}.sig-block{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:0.78rem}.sig-box{border:1px solid #9ca3af;padding:10px;min-height:68px}.foot{margin-top:14px;font-size:0.74rem;color:#4b5563;border-top:1px solid #d1d5db;padding-top:8px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜香港《僱傭條例》Cap. 57 468/713 審計紀錄</h1><div class="sub-bar"><span>結算週期：<strong>${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}</strong></span><span>總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></span><span>報表核驗碼：<strong>#${docHash}</strong>｜${nowHKT}</span></div><div class="br-row"><div>商業登記證號碼 BR No.（離線手填）：______________________</div><div>Cap. 57 s.49A 備忘：月薪低於 <strong>HK$17,600</strong> 須保存總工時紀錄（2026-05-01 起生效，保留 12 個月）</div></div><table><thead><tr><th>兼職代號／姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="sig-block"><div class="sig-box"><strong>僱主／負責人核實簽署</strong><br/><br/>簽署／公司印章：______________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>會計／核數複核（選填）</strong><br/><br/>複核人：______________________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>零私隱離線補充欄（s.49A）</strong><br/>法定全名／HKID 尾4位由僱主離線存檔，本系統雲端零留存。</div></div><div class="foot">本報表由 ShiftGuard 468（https://shiftguard-468.vercel.app/）免費生成，依《僱傭條例》468 連續性合約、713 平均日薪及第 49A 條（月薪上限 HK$17,600）試算；僅供預算與核對參考，並非正式法律或會計意見。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 Cap. 57 審計糧單</title><style>@page{size:A4 portrait;margin:12mm 14mm}body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:12px;color:#111827;line-height:1.5;font-variant-numeric:tabular-nums}h1{font-size:1.28rem;margin:0 0 4px;letter-spacing:0.01em}.sub-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#374151;border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:10px}.br-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.8rem;margin-bottom:10px;background:#f9fafb;border:1px solid #d1d5db;padding:8px 10px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.8rem}thead{display:table-header-group}tr,.sig-block{break-inside:avoid}th,td{border:1px solid #374151;padding:6px 7px;text-align:left}th{background:#f3f4f6;font-weight:700}.sig-block{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:0.78rem}.sig-box{border:1px solid #9ca3af;padding:10px;min-height:68px}.foot{margin-top:14px;font-size:0.74rem;color:#4b5563;border-top:1px solid #d1d5db;padding-top:8px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜香港《僱傭條例》Cap. 57 468/713 審計紀錄</h1><div class="sub-bar"><span>結算週期：<strong>${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}</strong></span><span>總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></span><span>報表核驗碼：<strong>#${docHash}</strong>｜${nowHKT}</span></div><div class="br-row"><div>商業登記證號碼 BR No.（離線手填）：______________________</div><div>Cap. 57 s.49A 備忘：月薪低於 <strong>HK$17,600</strong> 須保存總工時紀錄（2026-05-01 起生效，保留 12 個月）</div></div><table><thead><tr><th>兼職代號／姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="sig-block"><div class="sig-box"><strong>僱主／負責人核實簽署</strong><br/><br/>簽署／公司印章：______________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>會計／核數複核（選填）</strong><br/><br/>複核人：______________________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>零 PII 離線補充欄（s.49A）</strong><br/>法定全名／HKID 尾4位由僱主離線存檔，本系統雲端零留存。</div></div><div class="foot">本報表由 ShiftGuard 468（https://shiftguard-468.vercel.app/）免費生成，依《僱傭條例》468 連續性合約、713 平均日薪及第 49A 條（月薪上限 HK$17,600）試算；僅供預算與核對參考，並非正式法律或會計意見。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
     }
 
@@ -5438,7 +5473,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       if (heroEl && !heroEl.classList.contains("compact")) {
         heroEl.classList.add("compact");
         const tg = document.getElementById("sgCliffToggleBtn");
-        if (tg) tg.textContent = en ? "Expand" : t("展開", "Expand");
+        if (tg) { tg.textContent = en ? "Expand" : t("展開", "Expand"); tg.setAttribute("aria-expanded", "false"); }
       }
       showToast(en ? `✅ Loaded ${p.nameEn} preset!` : t(`✅ 已載入「${p.nameZh}」468 範例，立即查看合規風險！`, ""));
     }
@@ -5485,7 +5520,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
 
       setTxt("rolloverWeekBtn", "⚡ 一鍵沿用上週更表", "⚡ 1-Tap Copy Last Week");
       setTxt("sgTrustP1", "⚖️ Cap. 57 合規預算・絕不教唆規避", "⚖️ Cap. 57 Compliance Budget · Zero-Evasion");
-      setTxt("sgTrustP2", "🔒 PDPO 零私隱本機優先", "🔒 PDPO Zero-PII Local-First");
+      setTxt("sgTrustP2", "🔒 PDPO 零 PII・本機優先", "🔒 PDPO Zero-PII Local-First");
       setTxt("sgTrustP3", "📄 CSV 支援 s.49A 離線手填", "📄 s.49A Offline-Fillable CSV");
       setTxt("sgPresetLbl", "1 秒載入行業範例：", "1-Tap Industry Preset:");
       setTxt("presetTutorBtn", "📚 補習社", "📚 Tutoring");
@@ -5507,8 +5542,8 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       );
       setTxt(
         "sgCliffSub",
-        "《僱傭條例》468 規則已於 2026 年 1 月 18 日生效；滿 12 個月起須計發 7 天有薪年假及 713 假日薪金。系統只作合規預算與稽核，助你零突擊支出。",
-        "HK Cap. 57 468 took effect Jan 18, 2026. Staff crossing 12 months qualify for 7-day Paid Annual Leave & 713 ADW. Budget statutory reserves cleanly with zero surprise liabilities."
+        "《僱傭條例》468 規則已於 2026 年 1 月 18 日生效；滿 3 個月即享 713 有薪法定假日，滿 12 個月起須計發 7 天有薪年假。系統只作合規預算與稽核，助你零突擊支出。",
+        "HK Cap. 57 468 took effect Jan 18, 2026. Continuous staff qualify for 713 paid statutory holidays at 3 months and 7-day Paid Annual Leave at 12 months. Budget statutory reserves cleanly with zero surprise liabilities."
       );
 
       // Compute live statutory reserve estimate for current branch
@@ -5558,8 +5593,8 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       );
       setHtml(
         "sgEthicsBody",
-        "ShiftGuard 468 嚴格定位為<strong>香港中小企法定成本預算及合規稽核工具（僅供預算參考，並非正式法律或會計意見）</strong>，絕不提供任何規避《僱傭條例》法定福利之建議。重點法例備忘：2027 年共有 <strong>15 天法定假日</strong>（連續受僱滿 <strong>3 個月</strong>即享假日薪酬，非 12 個月）；飲食／建造業臨時工須<strong>受僱首日</strong>安排強積金（與一般 60 日強積金及 468 規則獨立）；《僱傭條例》第 49A 條工時紀錄月薪上限已於 2026 年 5 月 1 日調整至 <strong>HK$17,600</strong>（最低工資 HK$43.1/時）。雲端及瀏覽器一律不收集身份證號碼，匯出 CSV 已預留離線手填欄位；兼職亦可透過工時護照保留工時紀錄協助申請在職家庭津貼（WFA）。",
-        "ShiftGuard 468 is strictly a <strong>HK SME statutory budgeting &amp; audit estimator (estimate only — not legal or payroll advice)</strong> and never advises evading Cap. 57 benefits. Key 2026/2027 reminders: 2027 has <strong>15 Statutory Holidays</strong> (paid after <strong>3 months</strong> continuous service, not 12); F&amp;B/construction casuals require <strong>Day-1 MPF</strong> (separate from the 60-day MPF &amp; 468 rules); Cap. 57 s.49A hours-tracking cap rose to <strong>HK$17,600/mo</strong> on 1 May 2026 (SMW HK$43.1/hr). Zero HKID data is stored online; exported CSVs provide blank offline-fillable s.49A columns, and workers can retain portable hours records via Shift Passport for WFA applications."
+        "ShiftGuard 468 嚴格定位為<strong>香港中小企法定成本預算及合規稽核工具（僅供預算參考，並非正式法律或會計意見）</strong>，絕不提供任何規避《僱傭條例》法定福利之建議。重點法例備忘：2027 年共有 <strong>15 天法定假日</strong>（連續受僱滿 <strong>3 個月</strong>即享假日薪酬，非 12 個月）；飲食／建造業臨時工須<strong>受僱首日</strong>安排強積金（與一般 60 日強積金及 468 規則獨立）；《僱傭條例》第 49A 條工時紀錄月薪上限已於 2026 年 5 月 1 日調整至 <strong>HK$17,600</strong>（最低工資 HK$43.1/時），僱主須按第 49A 條離線保留最近 12 個月及離職後 6 個月紀錄。雲端及瀏覽器一律不收集身份證號碼，匯出 CSV 已預留離線手填欄位；兼職亦可透過工時護照保留工時紀錄協助申請在職家庭津貼（WFA）。",
+        "ShiftGuard 468 is strictly a <strong>HK SME statutory budgeting &amp; audit estimator (estimate only — not legal or payroll advice)</strong> and never advises evading Cap. 57 benefits. Key 2026/2027 reminders: 2027 has <strong>15 Statutory Holidays</strong> (paid after <strong>3 months</strong> continuous service, not 12); F&amp;B/construction casuals require <strong>Day-1 MPF</strong> (separate from the 60-day MPF &amp; 468 rules); Cap. 57 s.49A hours-tracking cap rose to <strong>HK$17,600/mo</strong> on 1 May 2026 (SMW HK$43.1/hr); employers must retain offline s.49A records for the preceding 12 months plus 6 months post-termination. Zero HKID data is stored online; exported CSVs provide blank offline-fillable s.49A columns, and workers can retain portable hours records via Shift Passport for WFA applications."
       );
       setHtml(
         "payCreditNote",
@@ -5571,7 +5606,10 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       setTxt("mobBackupBtn", "💾 備份", "💾 Backup");
       setTxt("mobAuditBtn", "📦 審計包", "📦 Audit");
       const heroEl2 = document.getElementById("sgCliffHero");
-      setTxt("sgCliffToggleBtn", heroEl2 && heroEl2.classList.contains("compact") ? "展開" : "收起", heroEl2 && heroEl2.classList.contains("compact") ? "Expand" : "Hide");
+      const isCompact2 = !!(heroEl2 && heroEl2.classList.contains("compact"));
+      setTxt("sgCliffToggleBtn", isCompact2 ? "展開" : "收起", isCompact2 ? "Expand" : "Hide");
+      const tg2 = document.getElementById("sgCliffToggleBtn");
+      if (tg2) tg2.setAttribute("aria-expanded", String(!isCompact2));
       renderPartnerCoBrandBanner();
       if (cn) {
         // Ensure simplified conversion applies via t() already handled above
@@ -5584,7 +5622,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       hero.classList.toggle("compact");
       const en = currentLang === "en";
       const tg = document.getElementById("sgCliffToggleBtn");
-      if (tg) tg.textContent = hero.classList.contains("compact") ? (en ? "Expand" : t("展開", "Expand")) : (en ? "Hide" : t("收起", "Hide"));
+      if (tg) { const isComp = hero.classList.contains("compact"); tg.textContent = isComp ? (en ? "Expand" : t("展開", "Expand")) : (en ? "Hide" : t("收起", "Hide")); tg.setAttribute("aria-expanded", String(!isComp)); }
     }
 
     function renderPartnerCoBrandBanner() {
@@ -5606,7 +5644,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       if (ref) {
         const en = currentLang === "en";
         txt.textContent = en ? `🤝 Co-Branded Partner Edition: ${ref} × ShiftGuard 468` : t(`🤝 合作夥伴專屬版：${ref} × ShiftGuard 468`, "");
-        if (tag) tag.textContent = en ? "PDPO Zero-PII Partner Portal" : t("PDPO 零私隱合規夥伴版", "");
+        if (tag) tag.textContent = en ? "PDPO Zero-PII Partner Portal" : t("PDPO 零 PII 合規夥伴版", "");
         banner.classList.add("show");
       } else {
         banner.classList.remove("show");
