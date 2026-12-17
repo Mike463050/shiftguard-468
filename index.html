@@ -7,6 +7,20 @@
   <title>ShiftGuard 468｜香港中小企 468 合規排更、出糧與電子簽收平台</title>
   <meta name="description" content="香港中小企 468 連續性合約合規排更、713 平均日薪（ADW）試算、電子簽收及勞工處 s.49A 離線審計 CSV 平台。PDPO 零 PII・本機優先。" />
   <link rel="canonical" href="https://shiftguard-468.vercel.app/" />
+  <script id="aiSeoJsonLd" type="application/ld+json">
+  {
+    "@type": "SoftwareApplication",
+    "name": "ShiftGuard 468｜香港中小企 468 合規排更、713 計糧與積金易審計平台",
+    "operatingSystem": "Web, iOS, Android",
+    "applicationCategory": "BusinessApplication",
+    "url": "https://shiftguard-468.vercel.app/",
+    "offers": [
+      {"@type": "Offer", "name": "免費體驗版（3名兼職）", "price": "0", "priceCurrency": "HKD"},
+      {"@type": "Offer", "name": "468/713 勞工處審計懶人包（30日）", "price": "388", "priceCurrency": "HKD"},
+      {"@type": "Offer", "name": "Founder 早鳥年費版（不限兼職人頭）", "price": "980", "priceCurrency": "HKD"}
+    ]
+  }
+  </script>
   <meta name="theme-color" content="#0f4c3a" />
   <link rel="preload" as="image" href="./hero-bg.jpg" fetchpriority="high" type="image/jpeg" />
   <meta property="og:type" content="website" />
@@ -977,11 +991,13 @@
         <span class="sg-trust-pill" id="sgTrustP3">📄 CSV 支援 s.49A 離線手填</span>
       </div>
       <div class="sg-preset-row">
-        <span class="sg-preset-lbl" id="sgPresetLbl">1 秒載入行業範例：</span>
+        <span class="sg-preset-lbl" id="sgPresetLbl">1 秒載入範例：</span>
         <button class="sg-preset-btn" id="presetTutorBtn" onclick="loadIndustryPreset('tutor')">📚 補習社</button>
         <button class="sg-preset-btn" id="presetFnbBtn" onclick="loadIndustryPreset('fnb')">🍜 餐廳 F&amp;B</button>
         <button class="sg-preset-btn" id="presetClinicBtn" onclick="loadIndustryPreset('clinic')">🩺 診所</button>
         <button class="sg-preset-btn" id="presetRetailBtn" onclick="loadIndustryPreset('retail')">🛍️ 零售</button>
+        <button class="sg-preset-btn" id="bossDiagShareBtn" onclick="shareBoss468DiagWA()" style="border-color:#0f4c3a;color:#0f4c3a;font-weight:700">📤 老闆 468 診斷卡</button>
+        <button class="sg-preset-btn" id="cpaLinkGenBtn" onclick="generateCpaPartnerLink()" style="border-color:#9a5b13;color:#9a5b13;font-weight:700">🤝 會計師合作連結</button>
       </div>
     </section>
 
@@ -1094,6 +1110,7 @@
           <button class="primary" id="addEmpBtn" onclick="addEmployee()">＋ 新增兼職員工</button>
         </div>
       </div>
+      <div id="lockedRiskBanner" class="sg-pay-urgency no-print" style="display:none;margin-bottom:10px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"></div>
             <div class="risk-filter-bar no-print" id="riskFilterBar">
         <button class="risk-pill active" id="rfAll" onclick="setRiskFilter('all')">全部員工</button>
         <button class="risk-pill" id="rfAlert" onclick="setRiskFilter('alert')">468 達標與預警</button>
@@ -1371,8 +1388,8 @@
         免費版上限為 <strong>3 名兼職</strong>。升級按店一口價方案，不限兼職人頭數目，支援 <strong>PayMe</strong>、<strong>AlipayHK（支付寶香港）</strong>及 <strong>FPS 轉數快</strong>。
       </p>
 
-      <div class="sg-pay-urgency" id="payUrgencyPill">
-        🔥 Talenox 免費版將於 2026 年 12 月 31 日退場，MPF 全自由行首階段於 12 月 21 日實施——鎖定按店一口價 HK$168/月（不限兼職人頭），比按人頭計薪軟件慳逾 60%。
+      <div class="sg-pay-urgency" id="payUrgencyPill" style="font-variant-numeric:tabular-nums">
+        ⚖️ 強積金全自由行首階段（12月21日）及首輪 468 七天年假結算（2027年1月18日）將至｜實測對比：按 5 人一組收費系統（15 人年費 HK$14,220），轉用 ShiftGuard 早鳥年費 HK$980 即慳 HK$13,240（93%）。
       </div>
       <div class="sg-credit-note" id="payRoiAnchor" style="background:#fefce8;border-color:#fde047;color:#854d0e">
         📊 <strong>2027 潛在法定撥備試算：</strong>本店涉 468 員工預估年假及法定假日風險約 <strong>HK$0</strong>（用 HK$388 審計包即可預先備妥 s.49A 紀錄，比傳統 HR 軟件年費 HK$3,600+ 慳逾 89%）。
@@ -1501,6 +1518,8 @@
               <th>實返總工時</th>
               <th>津貼／補水</th>
               <th>713 平均日薪</th>
+              <th>MPF／積金易模式</th>
+              <th>僱主 MPF 預留</th>
               <th>最終實發薪金</th>
               <th>468 狀態</th>
             </tr>
@@ -1508,11 +1527,15 @@
           <tbody id="payrollModalBody"></tbody>
         </table>
       </div>
-      <div id="payrollSummaryBar" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px"></div>
+      <div class="small-note" id="s41eWarningBar" style="background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:8px;padding:8px 11px;margin-bottom:10px;line-height:1.5">
+        ⚖️ <strong>《僱傭條例》第 41E 條及積金易提醒：</strong>首 10 天法定有薪年假<strong>嚴禁「貼錢買假／以薪代假」</strong>（除非合約終止），須安排放假並按 713 平均日薪支薪；一般兼職滿 60 日（不論是否達 468）須供 5% MPF，飲食／建造業散工須由首日按行業計劃或集成信託供款。
+      </div>
+      <div id="payrollSummaryBar" style="background:#faf9f6;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"></div>
       <div class="btn-row" style="justify-content:space-between">
         <div class="btn-row">
-          <button class="success" onclick="exportPayrollCSV()">📊 匯出會計出糧 Excel (CSV)</button>
-          <button class="primary" onclick="printPayrollPack()">🖨️ 列印／另存 PDF 審計糧單</button>
+          <button class="success" onclick="exportPayrollCSV()">📊 匯出 s.49A 會計審計包 (CSV)</button>
+          <button class="amber" onclick="exportBankFpsMpfCSV()">🏦 匯出銀行 FPS／積金易表 (CSV)</button>
+          <button class="primary" onclick="printPayrollPack()">🖨️ 列印／另存 A4 審計糧單</button>
         </div>
         <button onclick="closePayrollModal()">完成並關閉</button>
       </div>
@@ -1660,32 +1683,75 @@
       "2026-10-01": "國慶日", "2026-10-18": "重陽節", "2026-12-25": "聖誕節"
     };
 
+    function isValidLicenseReceipt(receipt) {
+      if (typeof receipt !== "string") return false;
+      const m = receipt.match(/^(auditpack|pro_monthly|founder_annual|partner_monthly)\.(\d{13})\.([A-F0-9]{12})$/);
+      if (!m) return false;
+      const exp = Number(m[2]);
+      return Number.isFinite(exp) && exp > Date.now();
+    }
+
+    function isPaidBranch(branch) {
+      if (!branch || branch.plan !== "pro") return false;
+      if (branch.licenseReceipt) return isValidLicenseReceipt(branch.licenseReceipt);
+      if (branch.expiresAt && Number(branch.expiresAt) <= Date.now()) return false;
+      return true;
+    }
+
+    // Cap. 485 MPFSO Dual-Scheme Estimator (Master Trust 60-day 5% vs F&B/Construction Industry Scheme Day-1 daily scale)
+    function computeEmployeeMPF(emp, ev) {
+      const mode = emp.mpfMode || "regular_60d";
+      const pay4W = Number(ev.actualPayroll || 0);
+      const estMonthlyRI = pay4W * (30.4375 / 28);
+      if (mode === "exempt_lt60d") {
+        return { mode, erMpf: 0, eeMpf: 0, labelZh: "未滿60日(暫免)", labelEn: "<60d Exempt" };
+      }
+      if (mode === "industry_casual") {
+        const estDays = Math.max(1, Math.round((ev.totalNet4W || 0) / 6.5));
+        const dailyRI = estDays > 0 ? (pay4W / estDays) : 0;
+        let dEr = 0, dEe = 0;
+        if (dailyRI > 0) {
+          if (dailyRI < 280) { dEr = 10; dEe = 0; }
+          else if (dailyRI < 350) { dEr = 15; dEe = 15; }
+          else {
+            const band = Math.min(50, 20 + Math.floor((dailyRI - 350) / 100) * 5);
+            dEr = band; dEe = band;
+          }
+        }
+        return { mode, erMpf: Math.round(dEr * estDays), eeMpf: Math.round(dEe * estDays), labelZh: "飲食/建造日薪制", labelEn: "Industry Daily" };
+      }
+      const erMpf = Math.min(1500, Math.round(pay4W * 0.05));
+      const eeMpf = estMonthlyRI < 7100 ? 0 : Math.min(1500, Math.round(pay4W * 0.05));
+      return { mode: "regular_60d", erMpf, eeMpf, labelZh: "滿60日標準5%", labelEn: "60d+ 5% MPF" };
+    }
+
     function createInitialState() {
       return {
         activeBranchId: 1,
         branches: [
           {
             id: 1,
-            name: "旺角星光補習中心",
-            plan: "pro",
+            name: "旺角星光補習中心（示範）",
+            plan: "free",
+            isDemo: true,
             currentWeekStart: getRealTodayMondayISO(),
             employees: [
-              { id: 101, name: "Miss Chan", isNewHire: true, rate: 120, breakPerWeek: 0, allowance: 200, weeks: [18, 18, 18, 14, 19, 17] },
-              { id: 102, name: "阿軒導師", isNewHire: false, rate: 100, breakPerWeek: 3, allowance: 0, weeks: [19, 19, 19, 19, 19, 19] },
-              { id: 103, name: "Chloe", isNewHire: true, rate: 110, breakPerWeek: 0, allowance: 150, weeks: [10, 20, 20, 20, 18, 12] },
-              { id: 104, name: "Kevin", isNewHire: false, rate: 95, breakPerWeek: 0, allowance: 0, weeks: [14, 15, 16, 16, 15, 14] }
+              { id: 101, name: "Miss Chan", isNewHire: false, employedWeeks: 8, mpfMode: "regular_60d", rate: 120, breakPerWeek: 0, allowance: 200, weeks: [18, 18, 18, 14, 19, 17] },
+              { id: 102, name: "阿軒導師", isNewHire: false, employedWeeks: 12, mpfMode: "regular_60d", rate: 100, breakPerWeek: 3, allowance: 0, weeks: [19, 19, 19, 19, 19, 19] },
+              { id: 103, name: "Chloe", isNewHire: true, employedWeeks: 2, mpfMode: "exempt_lt60d", rate: 110, breakPerWeek: 0, allowance: 150, weeks: [10, 20, 20, 20, 18, 12] }
             ],
             auditLogs: []
           },
           {
             id: 2,
-            name: "銅鑼灣街角咖啡（免費試用）",
+            name: "銅鑼灣街角咖啡（示範）",
             plan: "free",
+            isDemo: true,
             currentWeekStart: getRealTodayMondayISO(),
             employees: [
-              { id: 201, name: "阿傑", isNewHire: false, rate: 75, breakPerWeek: 1, allowance: 100, weeks: [18, 18, 17, 16, 18, 17] },
-              { id: 202, name: "Mandy", isNewHire: true, rate: 72, breakPerWeek: 0, allowance: 0, weeks: [18, 18, 18, 14, 16, 15] },
-              { id: 203, name: "阿豪", isNewHire: false, rate: 70, breakPerWeek: 1, allowance: 0, weeks: [15, 14, 15, 14, 15, 14] }
+              { id: 201, name: "阿傑", isNewHire: false, employedWeeks: 10, mpfMode: "industry_casual", rate: 75, breakPerWeek: 1, allowance: 100, weeks: [18, 18, 17, 16, 18, 17] },
+              { id: 202, name: "Mandy", isNewHire: true, employedWeeks: 2, mpfMode: "industry_casual", rate: 72, breakPerWeek: 0, allowance: 0, weeks: [18, 18, 18, 14, 16, 15] },
+              { id: 203, name: "阿豪", isNewHire: false, employedWeeks: 6, mpfMode: "industry_casual", rate: 70, breakPerWeek: 1, allowance: 0, weeks: [15, 14, 15, 14, 15, 14] }
             ],
             auditLogs: []
           }
@@ -1763,8 +1829,12 @@
         const wNum = i + 1;
         const h = net[i];
         const r4 = i >= 3 ? Number((net[i-3] + net[i-2] + net[i-1] + net[i]).toFixed(2)) : null;
-        if (emp.isNewHire && wNum <= 3) {
+        const tenureAtWeek = typeof emp.employedWeeks === "number"
+          ? Math.max(1, emp.employedWeeks - (net.length - 1 - i))
+          : (emp.isNewHire ? wNum : 4 + wNum);
+        if ((emp.isNewHire && wNum <= 3) || tenureAtWeek <= 3) {
           qualFlags.push(h >= 17);
+          if (h >= 17 && i === net.length - 1) latestQualBy = "單週 ≥17h";
         } else {
           if (h >= 17) {
             qualFlags.push(true);
@@ -2104,6 +2174,7 @@
     // 指定單週匯入（絕不覆蓋歷史 W1-W5，自動同步下方月曆，並回傳未能本地解析的行供 AI 自動接手）
     function applyWhatsAppToBranch(branch, rawText, targetWeekIdx) {
       let updated = 0, created = 0, paywallHit = false, calendarSyncedCount = 0;
+      branch.lockedPreview = null;
       const unparsedLines = [];
       const cal = get6WeekCalendar(branch.currentWeekStart);
       const targetWeekStart = cal[targetWeekIdx]?.start || null;
@@ -2173,14 +2244,23 @@
           }
           updated++;
         } else {
-          if (branch.plan === "free" && branch.employees.length >= FREE_PLAN_LIMIT) {
-            paywallHit = true;
-            break;
-          }
           const wks = [0, 0, 0, 0, 0, 0];
           if (parsedH !== null) wks[targetWeekIdx] = parsedH;
           else if (nums.length >= 4) { while (nums.length < 6) nums.push(nums[nums.length - 1]); for (let i=0;i<6;i++) wks[i]=nums[i]; }
-          targetEmp = { id: Date.now() + Math.floor(Math.random()*1000), name, isNewHire: false, rate, breakPerWeek: brk, allowance: 0, weeks: wks };
+          const candEmp = { id: Date.now() + Math.floor(Math.random()*1000), name, isNewHire: false, employedWeeks: 6, mpfMode: "regular_60d", rate, breakPerWeek: brk, allowance: 0, weeks: wks };
+          if (!isPaidBranch(branch) && branch.employees.length >= FREE_PLAN_LIMIT) {
+            paywallHit = true;
+            const candEv = evaluateEmployee468(candEmp);
+            if (!branch.lockedPreview) branch.lockedPreview = { count: 0, riskCount: 0, est713: 0 };
+            branch.lockedPreview.count += 1;
+            if (candEv.risk === "qualified" || candEv.risk === "warning") {
+              branch.lockedPreview.riskCount += 1;
+              branch.lockedPreview.est713 += candEv.estAnnual713;
+            }
+            continue;
+          }
+          targetEmp = candEmp;
+          branch.isDemo = false;
           branch.employees.push(targetEmp);
           created++;
         }
@@ -2215,6 +2295,8 @@
       branch.currentWeekStart = addDaysISO(branch.currentWeekStart, 7);
       branch.employees.forEach(e => {
         e.weeks = [...e.weeks.slice(1, 6), 0];
+        e.employedWeeks = (typeof e.employedWeeks === "number" ? e.employedWeeks : (e.isNewHire ? 1 : 4)) + 1;
+        if (e.employedWeeks > 3) e.isNewHire = false;
         e.actualAdj = 0;
         e.lastSigned = null;
       });
@@ -2727,12 +2809,25 @@
     function confirmUpgrade(data = {}) {
       const b = getActiveBranch();
       b.plan = "pro";
+      b.isDemo = false;
+      b.lockedPreview = null;
       b.planTier = data.tier || "pro_monthly";
+      b.expiresAt = data.expiresAt || (Date.now() + 31 * 86400 * 1000);
+      b.upgradeOfferEndsAt = data.upgradeOfferEndsAt || null;
+      b.licenseReceipt = data.licenseReceipt || null;
       if (data.multiBranch) {
         b.multiBranch = true;
-        state.branches.forEach(br => { br.plan = "pro"; br.planTier = b.planTier; br.multiBranch = true; });
+        state.branches.forEach(br => {
+          br.plan = "pro";
+          br.isDemo = false;
+          br.lockedPreview = null;
+          br.planTier = b.planTier;
+          br.expiresAt = b.expiresAt;
+          br.licenseReceipt = b.licenseReceipt;
+          br.multiBranch = true;
+        });
       }
-      const label = b.planTier === "partner_monthly" ? "合作夥伴多店 Pro 版" : b.planTier === "founder_annual" ? "Founder 早鳥年費版（HK$980/年）" : "HK$168/月按店一口價";
+      const label = b.planTier === "partner_monthly" ? "合作夥伴多店 Pro 版" : b.planTier === "founder_annual" ? "Founder 早鳥年費版（HK$980/年）" : b.planTier === "auditpack" ? "30 日 468/713 勞工處審計包（HK$388）" : "HK$168/月按店一口價";
       b.auditLogs.unshift({
         type: "BILLING",
         time: new Date().toLocaleString("zh-HK", { hour12: false }),
@@ -2753,12 +2848,13 @@
 
     function addEmployee() {
       const b = getActiveBranch();
-      if (b.plan === "free" && b.employees.length >= FREE_PLAN_LIMIT) {
-        openPaywall();
-        showToast(`免費版上限為 ${FREE_PLAN_LIMIT} 名兼職，請升級 Pro 版！`);
+      if (!isPaidBranch(b) && b.employees.length >= FREE_PLAN_LIMIT) {
+        openPaywall("auditpack");
+        showToast(`免費版上限為 ${FREE_PLAN_LIMIT} 名兼職，開通 HK$388 審計包或 HK$980 年費版即可不限人數！`);
         return;
       }
-      b.employees.push({ id: Date.now(), name: "新兼職", isNewHire: true, rate: 75, breakPerWeek: 0, allowance: 0, weeks: [15,15,15,15,15,15] });
+      b.isDemo = false;
+      b.employees.push({ id: Date.now(), name: "新兼職", isNewHire: true, employedWeeks: 1, mpfMode: "exempt_lt60d", rate: 75, breakPerWeek: 0, allowance: 0, weeks: [15,15,15,15,15,15] });
       saveDB(); render(); showToast("已新增兼職員工並自動儲存");
     }
 
@@ -2979,9 +3075,12 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed.branches?.length) {
-            state = parsed;
-            saveDB(); render(); showToast("已成功還原跨裝置分店資料庫！");
+          const clean = sanitizeSyncState(parsed);
+          if (clean && clean.branches?.length) {
+            state = clean;
+            saveDB(); render(); showToast("已安全驗證並還原跨裝置分店資料庫！");
+          } else {
+            showToast("備份檔案結構無效");
           }
         } catch (e) { showToast("檔案格式錯誤"); }
       };
@@ -3597,7 +3696,8 @@
       state.activeBranchId = nb.id;
       saveDB();
       render();
-      showToast(en ? "Sample cleared! Ready to add your own staff." : "已清空範例！現在可直接匯入或新增你的兼職員工。");
+      showToast(en ? "Sample cleared! Paste your WhatsApp roster below." : "已清空示範！請直接喺下方貼上本店 WhatsApp 更表試算。");
+      setTimeout(() => document.getElementById("waInput")?.focus(), 80);
     }
 
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -4101,11 +4201,27 @@
       ).join("");
 
       const en = currentLang === "en";
-      const isPro = b.plan === "pro";
+      const isPro = isPaidBranch(b);
+      if (!isPro && b.plan === "pro") b.plan = "free";
+      const tierBadgeZh = b.planTier === "auditpack" ? "30日審計包（不限人頭）" : b.planTier === "founder_annual" ? "Founder 年費 Pro" : b.planTier === "partner_monthly" ? "會計師多店 Pro" : "PRO 版（不限人頭）";
+      const tierBadgeEn = b.planTier === "auditpack" ? "30d Audit Pack" : b.planTier === "founder_annual" ? "Founder Annual Pro" : b.planTier === "partner_monthly" ? "Partner Multi-Shop Pro" : "PRO (Unlimited Staff)";
       document.getElementById("planBadge").innerHTML = isPro
-        ? `<span class="pill pro">${en ? "PRO (Unlimited Staff)" : "PRO 版（不限人頭）"}</span>`
+        ? `<span class="pill pro">${en ? tierBadgeEn : tierBadgeZh}</span>`
         : `<span class="pill free">${en ? `Free (${b.employees.length} / ${FREE_PLAN_LIMIT} staff)` : `免費版（${b.employees.length} / ${FREE_PLAN_LIMIT} 人）`}</span>`;
       document.getElementById("upgradeBtn").style.display = isPro ? "none" : "inline-block";
+      const demoEl = document.getElementById("demoBanner");
+      if (demoEl) demoEl.style.display = b.isDemo ? "flex" : "none";
+      const lockedEl = document.getElementById("lockedRiskBanner");
+      if (lockedEl) {
+        if (!isPro && b.lockedPreview && b.lockedPreview.count > 0) {
+          lockedEl.style.display = "flex";
+          lockedEl.innerHTML = en
+            ? `<span>⚠️ <strong>${b.lockedPreview.count} extra staff</strong> from your pasted roster (${b.lockedPreview.riskCount} at 468 risk · ~<strong>HK$${b.lockedPreview.est713.toLocaleString()}/yr</strong> statutory reserve) are locked on Free tier.</span><button class="primary sm" onclick="openPaywall('auditpack')">📦 Unlock Full Roster (HK$388)</button>`
+            : `<span>⚠️ 你剛貼上的更表另有 <strong>${b.lockedPreview.count} 名兼職</strong>（其中 <strong>${b.lockedPreview.riskCount} 人</strong>達標或逼近 468，涉約 <strong>HK$${b.lockedPreview.est713.toLocaleString()}/年</strong> 法定撥備）待解鎖！</span><button class="primary sm" onclick="openPaywall('auditpack')">📦 開通 HK$388 審計包解鎖全店</button>`;
+        } else {
+          lockedEl.style.display = "none";
+        }
+      }
 
       const compCost = Math.max(5, b.employees.length) * 71;
       const saved = Math.max(0, compCost - 168);
@@ -4303,7 +4419,11 @@
     function editEmpPayrollAdj(empId, field, val) {
       const e = getActiveBranch().employees.find(x => x.id === empId);
       if (!e) return;
-      e[field] = field === "actualAdj" ? (parseFloat(val) || 0) : Math.max(0, parseFloat(val) || 0);
+      if (field === "mpfMode") {
+        e.mpfMode = ["regular_60d", "industry_casual", "exempt_lt60d"].includes(val) ? val : "regular_60d";
+      } else {
+        e[field] = field === "actualAdj" ? (parseFloat(val) || 0) : Math.max(0, parseFloat(val) || 0);
+      }
       saveDB();
       renderPayrollModal();
       render();
@@ -4314,53 +4434,103 @@
       const cal = get6WeekCalendar(b.currentWeekStart);
       const tbody = document.getElementById("payrollModalBody");
       if (!tbody) return;
-      let grandPay = 0, grandHrs = 0, ccCount = 0;
+      let grandPay = 0, grandHrs = 0, grandErMpf = 0, ccCount = 0;
       tbody.innerHTML = b.employees.map(e => {
         const ev = evaluateEmployee468(e);
+        const mpf = computeEmployeeMPF(e, ev);
         grandPay += ev.actualPayroll;
         grandHrs += ev.totalNet4W;
+        grandErMpf += mpf.erMpf;
         if (ev.isCC) ccCount++;
         return `<tr>
           <td><strong>${escapeHtml(e.name)}</strong><span class="small-note">HK$${e.rate}/h</span></td>
           <td>${ev.scheduledNet4W}h</td>
-          <td><input type="number" step="0.5" value="${ev.adjHrs}" style="width:68px" onchange='editEmpPayrollAdj(${e.id},"actualAdj",this.value)' /></td>
+          <td><input type="number" step="0.5" value="${ev.adjHrs}" style="width:64px" onchange='editEmpPayrollAdj(${e.id},"actualAdj",this.value)' /></td>
           <td><strong>${ev.totalNet4W}h</strong></td>
-          <td><input type="number" step="50" value="${e.allowance || 0}" style="width:72px" onchange='editEmpPayrollAdj(${e.id},"allowance",this.value)' /></td>
+          <td><input type="number" step="50" value="${e.allowance || 0}" style="width:68px" onchange='editEmpPayrollAdj(${e.id},"allowance",this.value)' /></td>
           <td>HK$${ev.adw713.toLocaleString()}/日</td>
+          <td>
+            <select style="font-size:0.76rem;padding:4px 6px" onchange='editEmpPayrollAdj(${e.id},"mpfMode",this.value)'>
+              <option value="regular_60d" ${mpf.mode === "regular_60d" ? "selected" : ""}>滿60日標準5%</option>
+              <option value="industry_casual" ${mpf.mode === "industry_casual" ? "selected" : ""}>飲食/建造日薪</option>
+              <option value="exempt_lt60d" ${mpf.mode === "exempt_lt60d" ? "selected" : ""}>未滿60日暫免</option>
+            </select>
+          </td>
+          <td>HK$${mpf.erMpf.toLocaleString()}<span class="small-note">僱員扣 HK$${mpf.eeMpf}</span></td>
           <td><strong style="color:var(--primary)">HK$${ev.actualPayroll.toLocaleString()}</strong></td>
           <td><span class="badge ${ev.risk}">${escapeHtml(ev.statusLabel)}</span></td>
         </tr>`;
       }).join("");
+      const sampleTag = isPaidBranch(b) ? `<span class="pill pro">正式授權 s.49A 審計版</span>` : `<span class="pill free" style="cursor:pointer" onclick="closePayrollModal();openPaywall('auditpack')">試算樣本預覽（按此 HK$388 解鎖去水印正式版）</span>`;
       document.getElementById("payrollSummaryBar").innerHTML = `
-        <div><strong>分店：</strong>${escapeHtml(b.name)}｜<strong>結算週期：</strong>${cal[2].label.slice(0,5)} 至 ${cal[5].label.slice(-5)}</div>
-        <div><strong>總實返工時：</strong>${grandHrs.toFixed(1)}h｜<strong>468 合資格：</strong>${ccCount} 人｜<strong style="color:var(--primary);font-size:1rem">本期總出糧：HK$${grandPay.toLocaleString()}</strong></div>
+        <div><strong>分店：</strong>${escapeHtml(b.name)} ${sampleTag}｜<strong>週期：</strong>${cal[2].label.slice(0,5)} 至 ${cal[5].label.slice(-5)}</div>
+        <div><strong>總工時：</strong>${grandHrs.toFixed(1)}h｜<strong>468 合資格：</strong>${ccCount} 人｜<strong>僱主 MPF 預留：</strong>HK$${grandErMpf.toLocaleString()}｜<strong style="color:var(--primary);font-size:1rem">總出糧：HK$${grandPay.toLocaleString()}</strong></div>
       `;
     }
 
     function exportPayrollCSV() {
       const b = getActiveBranch();
+      const paid = isPaidBranch(b);
       const cal = get6WeekCalendar(b.currentWeekStart);
       const en = currentLang === "en";
       const period = `${cal[2].start}${en ? " to " : " 至 "}${addDaysISO(cal[5].start, 6)}`;
       const nowHKT = new Date().toLocaleString(en ? "en-HK" : currentLang, { hour12: false });
       const headers = en
-        ? ["Branch", "Pay Period", "Staff Alias", "Legal Name (Offline s.49A)", "HKID No. (Offline s.49A)", "Rate (HK$)", "Scheduled 4W Net Hrs", "Actual Adj (±h)", "Final Net Hrs", "Allowance (HK$)", "Final Payroll (HK$)", "713 ADW (HK$)", "468 Contract Status", "E-Sign Proof Hash", "Discrepancy Flag", "Exported At"]
-        : ["分店", "結算週期", "兼職代號／姓名", "法定全名(離線手填 s.49A)", "身份證號碼(離線手填 s.49A)", "時薪(HK$)", "近4週原排淨工時", "月底實返微調(±h)", "最終實返總工時", "津貼補水(HK$)", "最終應付薪金(HK$)", "713每日平均工資ADW(HK$)", "468連續性合約狀態", "電子簽收存證碼", "工時差異標記", "匯出時間戳"].map(h => t(h, h));
+        ? ["Branch", "Pay Period", "Staff Alias", "Legal Name (Offline s.49A)", "HKID No. (Offline s.49A)", "Rate (HK$)", "Scheduled 4W Net Hrs", "Actual Adj (±h)", "Final Net Hrs", "Allowance (HK$)", "Gross Payroll (HK$)", "MPF Scheme", "Employer MPF (HK$)", "Employee MPF Deduct (HK$)", "Net Payout After EE MPF (HK$)", "713 ADW (HK$)", "Est. 22d Statutory Reserve (HK$)", "468 Contract Status", "E-Sign Proof Hash", "Discrepancy Flag", "License Status", "Exported At"]
+        : ["分店", "結算週期", "兼職代號／姓名", "法定全名(離線手填 s.49A)", "身份證號碼(離線手填 s.49A)", "時薪(HK$)", "近4週原排淨工時", "月底實返微調(±h)", "最終實返總工時", "津貼補水(HK$)", "應付總薪金(HK$)", "MPF／積金易類別", "僱主強積金供款(HK$)", "僱員強積金扣款(HK$)", "扣MPF後實發淨額(HK$)", "713每日平均工資ADW(HK$)", "22日法定年假假日撥備參考(HK$)", "468連續性合約狀態", "電子簽收存證碼", "工時差異標記", "授權狀態", "匯出時間戳"].map(h => t(h, h));
       const rows = b.employees.map(e => {
         const ev = evaluateEmployee468(e);
+        const mpf = computeEmployeeMPF(e, ev);
+        const netPayout = Math.max(0, Number((ev.actualPayroll - mpf.eeMpf).toFixed(2)));
         const discStr = e.lastDiscrepancy ? `⚠️ ${e.lastDiscrepancy.note} (#${e.lastDiscrepancy.hash})` : t("無", "None");
         const statusOut = en ? (ev.risk === "qualified" ? "468 Triggered" : (ev.risk === "warning" ? "Buffer Alert (60-67.9h)" : "Safe")) : t(ev.statusLabel, ev.statusLabel);
-        return [b.name, period, e.name, "", "", e.rate, ev.scheduledNet4W, ev.adjHrs, ev.totalNet4W, e.allowance || 0, ev.actualPayroll, ev.adw713, statusOut, e.lastSigned?.hash || t("待簽收", "Pending"), discStr, nowHKT];
+        const licOut = paid ? (en ? "Licensed Official s.49A Audit" : "正式授權 s.49A 審計版") : (en ? "SAMPLE PREVIEW — UNLICENSED FOR OFFICIAL FILING" : "試算預覽樣本（未開通正式審計授權）");
+        return [b.name, period, e.name, "", "", e.rate, ev.scheduledNet4W, ev.adjHrs, ev.totalNet4W, e.allowance || 0, ev.actualPayroll, en ? mpf.labelEn : mpf.labelZh, mpf.erMpf, mpf.eeMpf, netPayout, ev.adw713, ev.estAnnual713, statusOut, e.lastSigned?.hash || t("待簽收", "Pending"), discStr, licOut, nowHKT];
       });
-      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(csvSafeCell).join(",")).join("\n");
+      const siteOrigin = window.location.origin || "ShiftGuard 468";
+      const bannerRow = paid ? [] : [[en ? "SAMPLE WATERMARK" : "試算樣本水印", en ? `Trial preview only. Unlock HK$388 Audit Pack or HK$980/yr Founder Plan (${siteOrigin}) for clean official s.49A export.` : `此檔案為免費試算樣本；請開通 HK$388 審計包或 HK$980 年費版（${siteOrigin}）以移除樣本標記並解鎖不限人數。`]];
+      const disclaimerRow = [en ? "DISCLAIMER" : "合規聲明", en ? "Calculation reference only; not legal/CPA/EAA/MSO service. First 10 statutory annual leave days cannot be bought out in cash (Cap. 57 s.41E). Retain s.49A records offline for 12m + 6m post-termination." : "僅供合規預算參考，並非法律、會計、職業介紹或金錢服務意見。首10天法定年假嚴禁以薪代假（第41E條）；僱主須離線保存第49A條紀錄12個月及離職後6個月。"];
+      const csv = "\uFEFF" + [...bannerRow, headers, ...rows, disclaimerRow].map(r => r.map(csvSafeCell).join(",")).join("\n");
       const safeName = String(b.name || "branch").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40);
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = en ? `ShiftGuard_468_Payroll_Audit_${safeName}_${b.currentWeekStart}.csv` : t(`ShiftGuard_468_會計出糧審計包_${safeName}_${b.currentWeekStart}.csv`, "");
+      a.download = en ? `ShiftGuard_468_${paid ? "Official" : "SAMPLE"}_Audit_${safeName}_${b.currentWeekStart}.csv` : t(`ShiftGuard_468_${paid ? "正式" : "樣本"}會計審計包_${safeName}_${b.currentWeekStart}.csv`, "");
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(t("📊 已匯出會計出糧與 468/713 審計 Excel (CSV)！", "📊 Exported Payroll & 468/713 Audit CSV!"));
+      showToast(paid ? t("📊 已匯出正式授權 s.49A 會計與 MPF 審計包 (CSV)！", "📊 Exported Official s.49A & MPF Audit CSV!") : t("📊 已匯出試算樣本 CSV（開通 HK$388 審計包即可移除樣本水印並解鎖全店）", "📊 Exported Sample Preview CSV (unlock HK$388 Audit Pack for official clean export)"));
+    }
+
+    function exportBankFpsMpfCSV() {
+      const b = getActiveBranch();
+      const paid = isPaidBranch(b);
+      const cal = get6WeekCalendar(b.currentWeekStart);
+      const en = currentLang === "en";
+      const period = `${cal[2].start}..${addDaysISO(cal[5].start, 6)}`;
+      const headers = en
+        ? ["Payee Alias", "Payee Legal Name (Fill Offline)", "FPS ID / Mobile / Bank Acct (Fill Offline)", "Net Payout Amount (HKD)", "Employer MPF Contribution (HKD)", "Employee MPF Deduction (HKD)", "eMPF Scheme Type", "Payment Reference", "License Status"]
+        : ["收款員工代號", "法定全名(由僱主離線填寫)", "轉數快識別碼／電話／銀行戶口(離線填寫)", "實發轉帳淨額(HKD)", "僱主積金易MPF供款(HKD)", "僱員MPF扣款(HKD)", "強積金計劃類別", "銀行出糧備註", "授權狀態"];
+      const rows = b.employees.map(e => {
+        const ev = evaluateEmployee468(e);
+        const mpf = computeEmployeeMPF(e, ev);
+        const netPayout = Math.max(0, Number((ev.actualPayroll - mpf.eeMpf).toFixed(2)));
+        return [
+          e.name, "", "", netPayout, mpf.erMpf, mpf.eeMpf,
+          en ? mpf.labelEn : mpf.labelZh,
+          `SALARY_${period}_${e.name}`,
+          paid ? "OFFICIAL" : "SAMPLE_PREVIEW"
+        ];
+      });
+      const note = [en ? "ZERO_FUND_CUSTODY_NOTE" : "零資金託管聲明", en ? "Upload directly to employer online banking FPS batch payout & eMPF portal. ShiftGuard never holds or routes payroll funds." : "請由僱主填妥收款帳戶後直接上傳至公司網上銀行轉數快批次出糧及積金易平台；本系統絕不代收或託管任何薪金資金。"];
+      const csv = "\uFEFF" + [headers, ...rows, note].map(r => r.map(csvSafeCell).join(",")).join("\n");
+      const safeName = String(b.name || "branch").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40);
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ShiftGuard_468_${paid ? "FPS_eMPF" : "SAMPLE_FPS_eMPF"}_${safeName}_${b.currentWeekStart}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(paid ? "🏦 已匯出公司網銀 FPS 批次出糧及積金易 eMPF 供款表！" : "🏦 已匯出 FPS／積金易試算樣本表（開通 HK$388 審計包即可移除 SAMPLE 標記）");
     }
 
     function printPayrollPack() {
@@ -4376,7 +4546,8 @@
         return `<tr><td>${escapeHtml(e.name)}</td><td>HK$${e.rate}</td><td>${ev.scheduledNet4W}h</td><td>${ev.adjHrs >= 0 ? "+" + ev.adjHrs : ev.adjHrs}h</td><td><strong>${ev.totalNet4W}h</strong></td><td>HK$${e.allowance || 0}</td><td><strong>HK$${ev.actualPayroll.toLocaleString()}</strong></td><td>HK$${ev.adw713}</td><td>${escapeHtml(ev.statusLabel)}</td><td>${escapeHtml(e.lastSigned?.hash || "待簽收")}</td></tr>`;
       }).join("");
       const docHash = simpleSyncHash(`AUDIT|${b.name}|${cal[2].start}|${grandPay}|${b.employees.length}`);
-      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 Cap. 57 審計糧單</title><style>@page{size:A4 portrait;margin:12mm 14mm}body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:12px;color:#111827;line-height:1.5;font-variant-numeric:tabular-nums}h1{font-size:1.28rem;margin:0 0 4px;letter-spacing:0.01em}.sub-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#374151;border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:10px}.br-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.8rem;margin-bottom:10px;background:#f9fafb;border:1px solid #d1d5db;padding:8px 10px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.8rem}thead{display:table-header-group}tr,.sig-block{break-inside:avoid}th,td{border:1px solid #374151;padding:6px 7px;text-align:left}th{background:#f3f4f6;font-weight:700}.sig-block{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:0.78rem}.sig-box{border:1px solid #9ca3af;padding:10px;min-height:68px}.foot{margin-top:14px;font-size:0.74rem;color:#4b5563;border-top:1px solid #d1d5db;padding-top:8px}</style></head><body><h1>🛡️ ${escapeHtml(b.name)}｜香港《僱傭條例》Cap. 57 468/713 審計紀錄</h1><div class="sub-bar"><span>結算週期：<strong>${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}</strong></span><span>總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></span><span>報表核驗碼：<strong>#${docHash}</strong>｜${nowHKT}</span></div><div class="br-row"><div>商業登記證號碼 BR No.（離線手填）：______________________</div><div>Cap. 57 s.49A 備忘：月薪低於 <strong>HK$17,600</strong> 須保存總工時紀錄（2026-05-01 起生效，保留 12 個月）</div></div><table><thead><tr><th>兼職代號／姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="sig-block"><div class="sig-box"><strong>僱主／負責人核實簽署</strong><br/><br/>簽署／公司印章：______________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>會計／核數複核（選填）</strong><br/><br/>複核人：______________________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>零 PII 離線補充欄（s.49A）</strong><br/>法定全名／HKID 尾4位由僱主離線存檔，本系統雲端零留存。</div></div><div class="foot">本報表由 ShiftGuard 468（https://shiftguard-468.vercel.app/）免費生成，依《僱傭條例》468 連續性合約、713 平均日薪及第 49A 條（月薪上限 HK$17,600）試算；僅供預算與核對參考，並非正式法律或會計意見。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      const sampleWatermarkHtml = isPaidBranch(b) ? "" : `<div style="background:#fef3c7;border:2px dashed #d97706;color:#92400e;padding:8px 12px;margin-bottom:10px;font-weight:700;text-align:center">【試算預覽樣本 SAMPLE PREVIEW】未開通正式 s.49A 審計授權 — 開通 HK$388 審計包或 HK$980 年費版即可移除此樣本標記（首10天法定年假嚴禁以薪代假，第41E條）</div>`;
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>ShiftGuard 468 Cap. 57 審計糧單</title><style>@page{size:A4 portrait;margin:12mm 14mm}body{font-family:"Times New Roman","Songti TC","STSong",serif;padding:12px;color:#111827;line-height:1.5;font-variant-numeric:tabular-nums}h1{font-size:1.28rem;margin:0 0 4px;letter-spacing:0.01em}.sub-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#374151;border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:10px}.br-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.8rem;margin-bottom:10px;background:#f9fafb;border:1px solid #d1d5db;padding:8px 10px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.8rem}thead{display:table-header-group}tr,.sig-block{break-inside:avoid}th,td{border:1px solid #374151;padding:6px 7px;text-align:left}th{background:#f3f4f6;font-weight:700}.sig-block{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:0.78rem}.sig-box{border:1px solid #9ca3af;padding:10px;min-height:68px}.foot{margin-top:14px;font-size:0.74rem;color:#4b5563;border-top:1px solid #d1d5db;padding-top:8px}</style></head><body>${sampleWatermarkHtml}<h1>🛡️ ${escapeHtml(b.name)}｜香港《僱傭條例》Cap. 57 468/713 審計紀錄</h1><div class="sub-bar"><span>結算週期：<strong>${cal[2].start} 至 ${addDaysISO(cal[5].start, 6)}</strong></span><span>總應付薪金：<strong>HK$${grandPay.toLocaleString()}</strong></span><span>報表核驗碼：<strong>#${docHash}</strong>｜${nowHKT}</span></div><div class="br-row"><div>商業登記證號碼 BR No.（離線手填）：______________________</div><div>Cap. 57 s.49A 備忘：月薪低於 <strong>HK$17,600</strong> 須保存總工時紀錄（2026-05-01 起生效，保留 12 個月）</div></div><table><thead><tr><th>兼職代號／姓名</th><th>時薪</th><th>原排淨工時</th><th>實返微調</th><th>實返總工時</th><th>津貼</th><th>實發薪金</th><th>713 ADW</th><th>468 狀態</th><th>簽收存證碼</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="sig-block"><div class="sig-box"><strong>僱主／負責人核實簽署</strong><br/><br/>簽署／公司印章：______________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>會計／核數複核（選填）</strong><br/><br/>複核人：______________________<br/>日期：____ / ____ / ______</div><div class="sig-box"><strong>零 PII 離線補充欄（s.49A）</strong><br/>法定全名／HKID 尾4位由僱主離線存檔，本系統雲端零留存。</div></div><div class="foot">本報表由 ShiftGuard 468（https://shiftguard-468.vercel.app/）免費生成，依《僱傭條例》468 連續性合約、713 平均日薪及第 49A 條（月薪上限 HK$17,600）試算；僅供預算與核對參考，並非正式法律或會計意見。</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
     }
 
@@ -4428,8 +4599,10 @@
             isNewHire: Boolean(re.isNewHire),
             rate: Math.max(1, Math.min(5000, Number(re.rate) || 75)),
             breakPerWeek: Math.max(0, Math.min(24, Number(re.breakPerWeek) || 0)),
+            employedWeeks: Number.isFinite(Number(re.employedWeeks)) ? Math.max(1, Math.min(520, Math.round(Number(re.employedWeeks)))) : (re.isNewHire ? 1 : 6),
+            mpfMode: ["regular_60d", "industry_casual", "exempt_lt60d"].includes(re.mpfMode) ? re.mpfMode : "regular_60d",
             allowance: Math.max(0, Math.min(200000, Number(re.allowance) || 0)),
-            actualAdjust: Math.max(-200, Math.min(200, Number(re.actualAdjust) || 0)),
+            actualAdj: Math.max(-200, Math.min(200, Number(re.actualAdj ?? re.actualAdjust) || 0)),
             weeks,
             lastSigned: (re.lastSigned && typeof re.lastSigned === "object") ? {
               signer: String(re.lastSigned.signer || "").slice(0, 40),
@@ -4453,12 +4626,15 @@
           hash: String(l?.hash || "").slice(0, 32)
         })) : [];
         const bId = Number.isFinite(Number(rb.id)) ? Number(rb.id) : (Date.now() + cleanBranches.length + 1);
+        const hasValidReceipt = rb.plan === "pro" && isValidLicenseReceipt(rb.licenseReceipt);
         cleanBranches.push({
           id: bId,
           name: String(rb.name || "未命名分店").replace(/[\r\n<>]/g, "").trim().slice(0, 40) || "未命名分店",
-          plan: rb.plan === "pro" ? "pro" : "free",
-          planTier: rb.planTier ? String(rb.planTier).slice(0, 32) : undefined,
-          multiBranch: Boolean(rb.multiBranch),
+          plan: hasValidReceipt ? "pro" : "free",
+          planTier: hasValidReceipt && rb.planTier ? String(rb.planTier).slice(0, 32) : undefined,
+          expiresAt: hasValidReceipt ? Number(rb.expiresAt) : undefined,
+          licenseReceipt: hasValidReceipt ? String(rb.licenseReceipt) : undefined,
+          multiBranch: hasValidReceipt && Boolean(rb.multiBranch),
           currentWeekStart: /^\d{4}-\d{2}-\d{2}$/.test(String(rb.currentWeekStart || "")) ? String(rb.currentWeekStart) : getRealTodayMondayISO(),
           employees: emps,
           auditLogs: logs
@@ -4890,30 +5066,47 @@
       }
     }
 
-    // === 跨店合規急補更撮合 ＋ FPS 即日出糧結算（12% 撮合與 FPS 代結算原型） ===
-    const CROSS_POOL_DEMO = {
-      care: [
-        { name: "陳姑娘（持護理員證書）", rate: 135, safeHeadroom: 22, rating: "4.9★", dist: "距 1.2km" },
-        { name: "阿銘（城大社工系兼職）", rate: 115, safeHeadroom: 28, rating: "5.0★", dist: "距 1.8km" }
-      ],
-      tutor: [
-        { name: "Jason（港大數理導師）", rate: 130, safeHeadroom: 24, rating: "4.9★", dist: "距 0.9km" },
-        { name: "Emily（城大英文專科）", rate: 120, safeHeadroom: 30, rating: "4.8★", dist: "距 1.5km" }
-      ],
-      fnb: [
-        { name: "阿樂（3年咖啡師經驗）", rate: 90, safeHeadroom: 26, rating: "4.9★", dist: "距 0.7km" },
-        { name: "Suki（收銀＋樓面熟手）", rate: 82, safeHeadroom: 32, rating: "4.8★", dist: "距 1.1km" }
-      ]
-    };
+    // === 零廣告費病毒式增長引擎：老闆 468 風險診斷 WhatsApp 卡 ＋ 會計師樓專屬合作連結產生器 ===
+    async function shareBoss468DiagWA() {
+      const b = getActiveBranch();
+      const en = currentLang === "en";
+      let cc = 0, warn = 0, reserve22 = 0, mpfEr = 0;
+      (b.employees || []).forEach(e => {
+        const ev = evaluateEmployee468(e);
+        const mpf = computeEmployeeMPF(e, ev);
+        mpfEr += mpf.erMpf;
+        if (ev.isCC) { cc++; reserve22 += ev.estAnnual713; }
+        else if (ev.risk === "warning") warn++;
+      });
+      const seats = Math.ceil(Math.max((b.employees || []).length, 5) / 5) * 5;
+      const wsAnnual = seats * 79 * 12;
+      const saveVsWs = Math.max(0, wsAnnual - 980);
+      const appBase = (window.location.origin + window.location.pathname).replace(/\/$/, "");
+      const card = en
+        ? `【ShiftGuard 468 Statutory Risk Diagnostic】\nShop: ${b.name}\n• 468 Qualified Staff: ${cc} (+${warn} near 68h cliff)\n• Est. 22-Day 713 Reserve (15 Holidays + 7 AL): HK$${reserve22.toLocaleString()}/yr\n• 4W Employer MPF Est.: HK$${mpfEr.toLocaleString()}\n• Software Savings vs 5-seat HR Suites: Save HK$${saveVsWs.toLocaleString()}/yr\nFree 30s Check: ${appBase}/`
+        : `【ShiftGuard 468 法定撥備及積金易風險診斷卡】\n分店：${b.name}\n• 已達 468 連續性合約：${cc} 人（另 ${warn} 人逼近 68h 臨界線）\n• 預估 22 日法定假日及有薪年假（713 ADW）撥備：HK$${reserve22.toLocaleString()}/年\n• 本期僱主 MPF／積金易預留：HK$${mpfEr.toLocaleString()}\n• 對比按 5 人組收費 HR 系統每年可慳：HK$${saveVsWs.toLocaleString()}\n👉 30 秒免費貼更表自測：${appBase}/`;
+      await deliverWorkerReceipt(card, en ? "📤 Copied Boss 468 Risk Diagnostic Card!" : "📤 已複製老闆 468 風險診斷卡！");
+    }
 
-    // Cross-shop marketplace demo helpers removed in V3.3 (unused dead DOM bindings)
-
-    function requestPartnerOffer(offerName) {
-      const name = document.getElementById("ppEmpSelect")?.value || "兼職員工";
-      const p = getPassportSummary(name);
-      const msg = `【ShiftGuard 468 兼職工時護照合作查詢】\n項目：${offerName}\n持有人：${p.empName}\n已核實近 4 週入息：HK$${p.totalPay.toLocaleString()}（${p.combinedHrs}h）\n防偽存證碼：#${p.verifyHash}\n請安排合作夥伴跟進，謝謝！`;
-      window.open(`https://wa.me/${PAY_PHONE_DIGITS}?text=${encodeURIComponent(msg)}`, "_blank");
-      showToast(`已開啟 ${offerName} 護照核實申請通道！`);
+    async function generateCpaPartnerLink() {
+      const en = currentLang === "en";
+      const firm = prompt(
+        en ? "Enter Accounting / CoSec Firm Name to generate your co-branded client link:" : "請輸入會計師樓／公司秘書名稱，即刻生成專屬聯名客戶連結：",
+        en ? "HK CPA Partners" : "香港合規會計師事務所"
+      );
+      if (!firm || !firm.trim()) return;
+      const cleanFirm = firm.trim().replace(/[^a-zA-Z0-9_\-\u4e00-\u9fff ]/g, "").slice(0, 32);
+      if (!cleanFirm) return;
+      const appBase = (window.location.origin + window.location.pathname).replace(/\/$/, "");
+      const link = `${appBase}/?partner=${encodeURIComponent(cleanFirm)}`;
+      await copyTextWithFallback(link);
+      try { localStorage.setItem("sg_partner_ref", cleanFirm); } catch (e) {}
+      renderPartnerCoBrandBanner();
+      showToast(
+        en
+          ? `🤝 Copied Partner Link! Wholesale 20 shops @ HK$90/shop/mo (retail HK$168–238 = HK$1,560–2,960/mo margin)`
+          : `🤝 已複製「${cleanFirm}」專屬聯名連結！20 店批發每店僅 HK$90/月，包入月費服務可創每店 HK$78–148 經常性毛利`
+      );
     }
 
     // === 影手寫更表自動識別入機（前端 Canvas 壓縮 ＋ 每月防爆 Token 配額盾 ＋ Vercel 安全後端） ===
@@ -4930,7 +5123,7 @@
 
     function triggerRosterPhotoScan() {
       const b = getActiveBranch();
-      const limit = b.plan === "pro" ? 50 : 3;
+      const limit = isPaidBranch(b) ? 50 : 3;
       const used = getPhotoScanCount();
       if (used >= limit) {
         showToast(`本月免費影相識別配額已達上限（${used}/${limit} 張），升級 Pro 每月享 50 張！`);
@@ -4991,7 +5184,7 @@
           const box = document.getElementById("waInput");
           box.value = data.rosterText;
           await submitWhatsApp();
-          const limit = getActiveBranch().plan === "pro" ? 50 : 3;
+          const limit = isPaidBranch(getActiveBranch()) ? 50 : 3;
           showToast(`📷 手寫更表識別成功並已寫入！（本月已用 ${getPhotoScanCount()}/${limit} 張）`);
         } else {
           showToast("未能喺相片中識別到更表文字，請對焦清晰再影一次");
@@ -5353,7 +5546,7 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
             if (rateExplicit || !existing.rate) existing.rate = rate;
             updatedCount++;
           } else {
-            if (b.plan === "free" && b.employees.length >= FREE_PLAN_LIMIT) {
+            if (!isPaidBranch(b) && b.employees.length >= FREE_PLAN_LIMIT) {
               skippedProCount++;
               continue;
             }
@@ -5451,6 +5644,8 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
       const baseId = Date.now();
       const b = getActiveBranch();
       b.name = en ? p.nameEn : t(p.nameZh, p.nameEn);
+      b.isDemo = true;
+      b.lockedPreview = null;
       b.employees = p.emps.map((e, idx) => ({
         id: baseId + idx + 1,
         name: e.name,
@@ -5546,40 +5741,49 @@ Full 6-Week Rolling Alerts & Audit Sign-Off: https://shiftguard-468.vercel.app/`
         "HK Cap. 57 468 took effect Jan 18, 2026. Continuous staff qualify for 713 paid statutory holidays at 3 months and 7-day Paid Annual Leave at 12 months. Budget statutory reserves cleanly with zero surprise liabilities."
       );
 
-      // Compute live statutory reserve estimate for current branch
+      // Compute live 22-day (15 Statutory Holidays + 7 Annual Leave Days) statutory reserve estimate — 100% synced with KPI card
       const b = getActiveBranch();
       let qualCount = 0;
+      let warnOnlyCount = 0;
       let totalAnnualReserve = 0;
       if (b && Array.isArray(b.employees)) {
         b.employees.forEach(e => {
           const ev = evaluateEmployee468(e);
-          if (ev.risk === "qualified" || ev.risk === "warning") {
+          if (ev.isCC) {
             qualCount++;
-            // Conservative 12-month reserve: 7 days Paid Annual Leave + 14 Statutory Holidays at 713 ADW (approx 21 ADW days for full-year exposure)
-            totalAnnualReserve += Math.round((Number(ev.adw713) || 0) * 14);
+            totalAnnualReserve += ev.estAnnual713;
+          } else if (ev.risk === "warning") {
+            warnOnlyCount++;
           }
         });
       }
+      const staffForAnchor = Math.max((b?.employees?.length || 0) + (b?.lockedPreview?.count || 0), 12);
+      const wsBlocks = Math.ceil(staffForAnchor / 5) * 5;
+      const wsYrCost = wsBlocks * 79 * 12;
+      const wsSaveYr = Math.max(0, wsYrCost - 980);
+      const wsSavePct = Math.round((wsSaveYr / wsYrCost) * 100);
       setTxt(
         "sgCliffReserveLbl",
-        `本店涉 468 員工 (${qualCount}人) 預估法定撥備`,
-        `Est. Statutory Reserve (${qualCount} Staff)`
+        `已達 468 (${qualCount}人${warnOnlyCount > 0 ? ` · 另${warnOnlyCount}人預警` : ""}) 22日法定撥備`,
+        `468 Reserve (${qualCount} CC${warnOnlyCount > 0 ? ` · +${warnOnlyCount} Alert` : ""} · 22d)`
       );
       setTxt("sgCliffReserveVal", "HK$" + totalAnnualReserve.toLocaleString(), "HK$" + totalAnnualReserve.toLocaleString());
       const roiMult = totalAnnualReserve > 0 ? (totalAnnualReserve / 388).toFixed(1) : "0";
       setHtml(
         "payRoiAnchor",
-        `📊 <strong>2027 潛在法定撥備試算：</strong>本店涉 468 員工（${qualCount}人）預估法定年假／假日風險約 <strong>HK$${totalAnnualReserve.toLocaleString()}</strong>${totalAnnualReserve > 0 ? `（為 HK$388 審計包的 ${roiMult} 倍）` : ""}，比傳統 HR 軟件年費 HK$3,600+ 慳逾 89%。`,
-        `📊 <strong>2027 Statutory Exposure:</strong> Your ${qualCount} 468-tracked staff carry ~<strong>HK$${totalAnnualReserve.toLocaleString()}</strong> in annual leave/holiday exposure${totalAnnualReserve > 0 ? ` (${roiMult}× the HK$388 Audit Pack)` : ""} — save 89%+ vs HK$3,600+/yr legacy HR suites.`
+        `📊 <strong>2027 法定 22 日撥備試算（15 天法定假日＋7 天有薪年假）：</strong>本店已達 468 員工（${qualCount}人）年度撥備約 <strong>HK$${totalAnnualReserve.toLocaleString()}</strong>${totalAnnualReserve > 0 ? `（為 HK$388 審計包的 ${roiMult} 倍）` : ""}。`,
+        `📊 <strong>2027 22-Day Statutory Reserve (15 Holidays + 7 AL):</strong> Your ${qualCount} qualified 468 staff carry ~<strong>HK$${totalAnnualReserve.toLocaleString()}</strong>/yr${totalAnnualReserve > 0 ? ` (${roiMult}× the HK$388 Audit Pack)` : ""}.`
       );
       setTxt("sgCliffCtaBtn", "📦 HK$388 年底 713 審計包", "📦 HK$388 Year-End Audit Pack");
 
-      // Paywall urgency & add-ons localization
+      // Paywall urgency & add-ons localization (100% verified Dec 2026 facts + live 5-seat block math)
       setTxt(
         "payUrgencyPill",
-        "🔥 Talenox 免費版將於 2026 年 12 月 31 日退場，MPF 全自由行首階段於 12 月 21 日實施——鎖定按店一口價 HK$168/月（不限兼職人頭），比按人頭計薪軟件慳逾 60%。",
-        "🔥 Talenox Free Tier retires Dec 31, 2026 & MPF Full Portability Phase 1 starts Dec 21 — lock in HK$168/mo flat per shop (unlimited part-timers) and save 60%+ vs per-seat payroll apps."
+        `⚖️ 強積金全自由行首階段（12月21日）及首輪 468 年假結算（2027-01-18）將至｜實測對比：按 5 人組收費 HR 系統（${wsBlocks} 人位年費 HK$${wsYrCost.toLocaleString()}），轉用 ShiftGuard 年費 HK$980 即慳 HK$${wsSaveYr.toLocaleString()}（慳 ${wsSavePct}%）。`,
+        `⚖️ MPF Full Portability Phase 1 (Dec 21) & 1st-Yr 468 Annual Leave Cliff (Jan 18, 2027) — vs 5-seat block HR suites (${wsBlocks} seats = HK$${wsYrCost.toLocaleString()}/yr), ShiftGuard HK$980/yr saves HK$${wsSaveYr.toLocaleString()}/yr (${wsSavePct}%).`
       );
+      setTxt("bossDiagShareBtn", "📤 老闆 468 診斷卡", "📤 Boss 468 Risk Card");
+      setTxt("cpaLinkGenBtn", "🤝 會計師合作連結", "🤝 CPA Partner Link");
       setTxt("planAuditTxt", "📦 單次買斷：年底 468/713 勞工處審計懶人包（HK$388 一次過・免訂閱）", "📦 One-Off: Year-End 468/713 Labour Dept Audit Pack (HK$388 · No Subscription)");
       setTxt("planAuditTag", "HK$388 買斷", "HK$388 One-Off");
       setTxt("planPartnerTxt", "🏢 會計師樓／公司秘書 20 客批發版（每店僅 HK$90／月・專屬合作連結）", "🏢 CPA / CoSec 20-Client Wholesale (HK$90/shop/mo · Partner Link)");

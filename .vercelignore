@@ -7,3 +7,4 @@ scripts/
 ai_studio_shiftguard_prompt.json
 .last_deploy_check.log
 .DS_Store
+.cron_limit_state.json
